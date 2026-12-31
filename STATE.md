@@ -10,8 +10,13 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   `docs/worst-kept-secret-production.md` is the manual. His script (`docs/shows/worst-kept-secret-script.md`) and his recordings are never committed.
 - **The second round** (#218 to #223 and the house hook): the opening and title card, the show's screen as its curtain (every change, the interval, the end), the gauze, the
   proscenium and house dressed, YouTube house music. Seen by its makers only as stills; the timings want his eye and ear.
-- **Open**: the company's walk to and from the dressing rooms (`wks-bows` cues `off` 57, `screen` 61 are theirs); dances that shake back and forth (his words); no voices for
-  the talk. **The pass through the whole show** is `docs/worst-kept-secret-pass.md`: what is fixed, what is open, what is for Jack.
+- **The night of 12-30 to 12-31** (#224 to #230): the full-show pass (five batches and the coats) and the company's life off the stage (#228). The dances that shook are mended
+  (the blocking tool read a line's sort number as the playback speed; a `dances` check row guards it). All of it was judged from stills and measurements: nobody has watched or heard it.
+- **Open**: no voices for the talk (new spoken lines, times and spoken previews exist outside the repository, in his Music folder's `talk\`; the show file takes one `"voice"` line per scene;
+  the mouths still follow the old talk times; do not re-run `tools/worst-kept-secret-show.py` on the new script, it would move every song); about 20 seconds of black after the finale;
+  crew still walking off up to 3 seconds into some scenes; Len's 14 minutes in the wing; props vanish in a hand off stage; no bicycles in song 1; Colin's knitted hat under his cap.
+  His friend has new whole-act Synthesizer V files (song 4 has a new chorus and tune): when new recordings come back, the game's song 4 and talk change with them.
+  **The pass through the whole show** is `docs/worst-kept-secret-pass.md`: what is fixed, what is open, and the list of what only Jack's eyes and ears can judge.
 - **Not in the money** and not on the timetable; the main session decides with Jack.
 - After any change to the scenery's moves: the crew's plan again (`tools/worst-kept-secret-crew.js`), and the company's (`node tools/worst-kept-secret-choreo.mjs`).
 
