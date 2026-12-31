@@ -117,7 +117,7 @@ export function pageAt(part, t, B = BEATS) {
     if (at(t, b.question)) { P.big = [[3, on('SECURITY QUESTION:', t, b.question, .034), GREEN]]; L(6.6, LEFT + 4, on('DOES ANYBODY ELSE KNOW YOUR PASSWORD?', t, b.question + .8, .034), PALE); const s = at(t, b.o) ? 'NO' : at(t, b.n) ? 'N' : ''; P.huge = { y: 610, dot: 22, s, col: PALE, cursor: s.length < 2 && blink }; return P; }
     L(1, LEFT, HEAD, PALE);
     if (at(t, b.turn)) { P.turn = [...'COLIN!'].map((c, i) => [c, clamp((t - b.turn - i * b.turnEach) / b.turnEach)]); L(3, LEFT, 'PASSWORD:'); if (at(t, b.granted)) P.big = [[10.4, on('ACCESS GRANTED.', t, b.granted, .034), PALE]]; return P; }
-    L(3, LEFT, 'USERNAME:  MABEL'); L(4, LEFT, on('WELCOME BACK, MABEL.', t, b.welcome)); const second = at(t, b.clear), n = second ? typed(b.keys2, t) : typed(b.keys1, t); if (at(t, b.password)) { L(5.6, LEFT, 'PASSWORD:  ' + '*'.repeat(n)); if (blink) P.cursor = [5.6, LEFT + 11 + n]; }
+    L(2.8, LEFT, 'USERNAME:  MABEL'); L(4.2, LEFT, on('WELCOME BACK, MABEL.', t, b.welcome)); const second = at(t, b.clear), n = second ? typed(b.keys2, t) : typed(b.keys1, t); if (at(t, b.password)) { L(5.6, LEFT, 'PASSWORD:  ' + '*'.repeat(n)); if (blink) P.cursor = [5.6, LEFT + 11 + n]; }
     if (!second && at(t, b.buzz1)) { L(7.6, LEFT, 'INCORRECT.', RED); L(9, LEFT, on('PASSWORDS HAVE SIX CHARACTERS. YOU HAVE TYPED FIVE.', t, b.six)); L(10.4, LEFT, on('YOUR HINT IS:  "THE USUAL"', t, b.hint), PALE); } jolt(b.buzz1);
   }
   return P;

@@ -3875,3 +3875,13 @@ include the place a failure would show — the corridor behind the house, not on
   is `lxSelf`, and `lxSkip` once open, so the light lands on what is behind it.
 - **A key for "has the scene moved" must hold everything the scene is asked for.** `wksDrive`'s was id and seconds; after the bows both stand still, so the screen and the company
   froze. `closing`, `after` and `pre` are in it now.
+
+## From the pass through The Worst-Kept Secret (2026-12-31, `wks-full-pass`)
+
+- **A thing moved by a special case inside a scene must keep its place until its own track takes over.** The hedge that sidesteps 0.8 m lost the sidestep for the
+  3.2 s between the end of the scene and its way off: it jumped back and forth, the crew's planner saw a move no one could reach in time, and put a man on the lit stage.
+- **A flat colour beside a shader's sky needs `toneMapped: false` too**, or the two blues never match.
+- **A lamp level of 0 is not dark**: the window panes carry the daylight at level 0. The light tells the scenery how much day there is (`outdoors.dim`).
+- **A seek stops at the end of the bows**: the end screens only run while the show plays on past them.
+- **Test harness: `checkAll()`'s rows are `{ check, result }`.** Filtering on `verdict` or `pass` finds no failure at all.
+- **`trapdoor` fails after closing time**: the go-karts will not start at one in the morning. Not a fault.

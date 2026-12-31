@@ -17,7 +17,7 @@ export function townMaterials(K) {
   material('welsh', { ...pic('city/streets/granite_tile.jpg'), roughness: .62, envMapIntensity: .5 }, 1.1);
   material('paving', { ...pic('city/streets/concrete_pavement.jpg'), roughness: .9, envMapIntensity: .2 }, 1.8);
   material('setts', { ...pic('city/streets/herringbone_pavement.jpg'), roughness: .88, envMapIntensity: .25 }, 1.7);
-  material('lampglass', {}, 1, 'Basic'); material('lampglow', { map: K.MAT.halo ? K.MAT.halo.map : null, transparent: true, opacity: 0, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }, 1, 'Basic'); material('skyborder', {}, 1, 'Basic');
+  material('lampglass', {}, 1, 'Basic'); material('lampglow', { map: K.MAT.halo ? K.MAT.halo.map : null, transparent: true, opacity: 0, depthWrite: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }, 1, 'Basic'); material('skyborder', { toneMapped: false }, 1, 'Basic');
   K.practicals['street lamps'] = { level: 0, setLevel(v) { this.level = v; K.MAT.lampglass.color.setScalar(.42 + 1.2 * v); K.MAT.lampglow.color.setScalar(v); } };
   material('road', { ...pic('city/streets/asphalt_02.jpg'), roughness: .94, envMapIntensity: .2 }, 3.2);
 }

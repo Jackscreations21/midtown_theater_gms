@@ -7394,7 +7394,7 @@ const UAIR_LIGHT_FS = `
 uniform sampler2D uDepth; uniform sampler2D uAlbedo; uniform mat4 uInvPV; uniform vec2 uRes;
 uniform vec4 uP[${UAIR_N}]; uniform vec4 uC[${UAIR_N}]; uniform vec4 uD[${UAIR_N}]; uniform int uN; uniform vec4 uKA[${UAIR_N}]; uniform vec4 uKB[${UAIR_N}];   // (uKA.w > 0.5: a source kept to a box, WRONG WAY's three areas)
 uniform vec3 uAmb; uniform vec3 uAmbH; uniform vec3 uBoxA; uniform vec3 uBoxB; uniform vec3 uHouseA; uniform vec3 uHouseB;
-uniform vec4 uBall; uniform vec3 uBallC; uniform float uBallT; uniform float uBodyK; uniform vec3 uFlash; uniform float uLip;
+uniform vec4 uBall; uniform vec3 uBallA; uniform vec3 uBallB; uniform vec3 uBallC; uniform float uBallT; uniform float uBodyK; uniform vec3 uFlash; uniform float uLip;
 uniform ivec2 uShI; uniform sampler2D uShM0; uniform sampler2D uShM1; uniform mat4 uShP0; uniform mat4 uShP1; uniform vec4 uShN0; uniform vec4 uShN1;   // THE UNDERSTUDY'S SHADOWS: the specials' maps (USH)
 ${USH_FN}
 vec3 at(vec2 sv){ float d = texture2D(uDepth, sv).r; vec4 h = uInvPV * vec4(vec3(sv, d) * 2.0 - 1.0, 1.0); return h.xyz / h.w; }
@@ -7429,7 +7429,7 @@ void main(){
     L += uC[i].rgb * c * att * sp;
   }
   L -= uAmb * boxK(W, uBoxA, uBoxB, 1.5) * (1.0 - shMin) * 0.6;   // and the stage's soft ambient does not fill it back in
-  if (uBall.w > 0.0) {                                     // the mirror ball's dots, turning
+  if (uBall.w > 0.0 && all(greaterThan(W, uBallA)) && all(lessThan(W, uBallB))) {                                     // the mirror ball's dots, turning
     vec3 v = W - uBall.xyz; float dd = length(v); v /= dd;
     float cs = cos(uBallT), sn = sin(uBallT); v = vec3(cs * v.x - sn * v.z, v.y, sn * v.x + cs * v.z);
     vec2 g = vec2(atan(v.z, v.x) * 15.28, asin(clamp(v.y, -1.0, 1.0)) * 15.28);
@@ -7487,7 +7487,7 @@ function undAirBuild() {
   const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3));
   const v3 = (x, y, z) => ({ value: new THREE.Vector3(x, y, z) });
   UAIR.U = { uDepth: LXDEP.uDepth, uAlbedo: LXDEP.uAlbedo, uInvPV: LXDEP.uInvPV, uRes: LXDEP.uRes, uP: { value: UAIR.P }, uC: { value: UAIR.C }, uD: { value: UAIR.D }, uN: { value: 0 }, uKA: { value: UAIR.KA }, uKB: { value: UAIR.KB },
-    uAmb: v3(0, 0, 0), uAmbH: v3(0, 0, 0), uBoxA: v3(0, 0, 0), uBoxB: v3(1, 1, 1), uHouseA: v3(0, 0, 0), uHouseB: v3(1, 1, 1), uBall: { value: new THREE.Vector4() }, uBallC: v3(1, 1, 1), uBallT: { value: 0 }, uBodyK: { value: 3 }, uFlash: v3(0, 0, 0), uLip: { value: -0.8 },
+    uAmb: v3(0, 0, 0), uAmbH: v3(0, 0, 0), uBoxA: v3(0, 0, 0), uBoxB: v3(1, 1, 1), uHouseA: v3(0, 0, 0), uHouseB: v3(1, 1, 1), uBall: { value: new THREE.Vector4() }, uBallA: v3(-1e4, -1e4, -1e4), uBallB: v3(1e4, 1e4, 1e4), uBallC: v3(1, 1, 1), uBallT: { value: 0 }, uBodyK: { value: 3 }, uFlash: v3(0, 0, 0), uLip: { value: -0.8 },
     uShI: { value: new Int32Array([-1, -1]) }, uShM0: { value: null }, uShM1: { value: null }, uShP0: { value: new THREE.Matrix4() }, uShP1: { value: new THREE.Matrix4() }, uShN0: { value: new THREE.Vector4(1, 40, 1, 0.15) }, uShN1: { value: new THREE.Vector4(1, 40, 1, 0.15) } };   // THE UNDERSTUDY'S SHADOWS (USH)
   UAIR.light = new THREE.Mesh(tri, new THREE.ShaderMaterial({ vertexShader: UAIR_FULL_VS, fragmentShader: UAIR_LIGHT_FS, uniforms: UAIR.U, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }));
   UAIR.HU = { uDepth: LXDEP.uDepth, uInvPV: LXDEP.uInvPV, uRes: LXDEP.uRes, uBoxA: UAIR.U.uBoxA, uBoxB: UAIR.U.uBoxB, uHouseA: UAIR.U.uHouseA, uHouseB: UAIR.U.uHouseB, uHz: v3(0, 0, 0), uHzH: v3(0, 0, 0), uTime: LX_TIME, uAcc: LXACC.uAcc, uAccK: { value: 0 }, uEdge: { value: 0 }, uFog: { value: new THREE.Vector4(0, 2.557, 0.32, 0) }, uFogC: { value: new THREE.Color(0, 0, 0) } };
@@ -46795,7 +46795,7 @@ function wwLightTick(dt) {
     for (let i = 0; i < n; i++) { const s = S[i]; UAIR.P[i].set(s.p[0] + o.x, s.p[1] + o.y, s.p[2] + o.z, s.r); UAIR.C[i].set(s.c[0] * G.src, s.c[1] * G.src, s.c[2] * G.src, s.fall); if (s.d) UAIR.D[i].set(...s.d); else UAIR.D[i].set(0, -1, 0, -2);
       if (s.box) { UAIR.KA[i].set(s.box[0][0] + o.x, s.box[0][1] + o.y, s.box[0][2], 1); UAIR.KB[i].set(s.box[1][0] + o.x, s.box[1][1] + o.y, s.box[1][2], 1); } else UAIR.KA[i].w = 0;
       src.push({ id: s.id || 'ww', p: UAIR.P[i].toArray().slice(0, 3), r: s.r, c: s.c, fall: s.fall, d: s.d, w: s.w }); }
-    U.uN.value = n; UAIR.n = n; UAIR.dropped = S.length - n; U.uBodyK.value = G.body; U.uFlash.value.set(0, 0, 0); U.uBall.value.w = 0; if (L.ballAt) { const b = L.ballAt; U.uBall.value.set(b.p[0] + o.x, b.p[1] + o.y, b.p[2], b.w); U.uBallC.value.set(...b.c); U.uBallT.value = b.turn; }   // (the colander in Dot's club)
+    U.uN.value = n; UAIR.n = n; UAIR.dropped = S.length - n; U.uBodyK.value = G.body; U.uFlash.value.set(0, 0, 0); U.uBall.value.w = 0; if (L.ballAt) { const b = L.ballAt; U.uBall.value.set(b.p[0] + o.x, b.p[1] + o.y, b.p[2], b.w); U.uBallC.value.set(...b.c); U.uBallT.value = b.turn; U.uBallA.value.set(o.x - 6.4, o.y - 0.4, 0.9); U.uBallB.value.set(o.x + 6.4, o.y + 7, 4.7); }   // (the colander in Dot's club)
     U.uAmb.value.set(...L.amb).multiplyScalar(G.amb); U.uAmbH.value.set(...(L.ambH || [0, 0, 0]));
     const hz = LX.hazeNow * G.haze; let ar = 0, ag = 0, ab = 0; for (const s of S) { ar += s.c[0]; ag += s.c[1]; ab += s.c[2]; } const am = Math.max(1, ar, ag, ab), lit = Math.min(1, sum / 3);
     UAIR.HU.uHz.value.set(ar / am * lit * hz, ag / am * lit * hz, ab / am * lit * hz); UAIR.HU.uHzH.value.set(0, 0, 0); UAIR.HU.uAccK.value = G.hazeAcc * LX.hazeNow; UAIR.HU.uFog.value.x = 0; UAIR.HU.uEdge.value = 0.012;
@@ -46823,7 +46823,7 @@ function wwLightTick(dt) {
 function wwLightOff() {
   if (!WW.lit) return; WW.lit = false; WW.look = null; WW.lookP = NaN;
   if (WW.rig) for (const e of WW.rig.values()) if (e.l > 0) { e.l = 0; e.f = ''; lxSet(e.r.unit, { level: 0 }, 0); }
-  if (UAIR.HU) UAIR.HU.uEdge.value = 0; for (const k of UAIR.KA) k.w = 0; undAirOff(); UAIR.src.length = 0; UAIR.n = 0; if (UAIR.U) { UAIR.U.uN.value = 0; UAIR.U.uBall.value.w = 0; UAIR.U.uBallC.value.set(1, 1, 1); }
+  if (UAIR.HU) UAIR.HU.uEdge.value = 0; for (const k of UAIR.KA) k.w = 0; undAirOff(); UAIR.src.length = 0; UAIR.n = 0; if (UAIR.U) { UAIR.U.uN.value = 0; UAIR.U.uBall.value.w = 0; UAIR.U.uBallC.value.set(1, 1, 1); UAIR.U.uBallA.value.setScalar(-1e4); UAIR.U.uBallB.value.setScalar(1e4); }
   if (WW.save) { lxWorkApply(WW.save.work); LX_API.haze(WW.save.haze); COS_FILL.value = WW.save.fill; } WW.save = null; UHDR.snap = true; requestRender();
 }
 // the shadow maps' casters while Wrong Way is on (THE UNDERSTUDY'S SHADOWS asks): what stands on its deck
@@ -46858,6 +46858,7 @@ function wwTick(dt) {
     if (WW.sfx) WW.sfx.tick(WW.show.P, on, dt);
     if (WW.grid && seen && (walking || camera.position.z > -4) && WW.grid.work(2.5)) lxStale();
     const st = WW.S; if (st && (st.id === 'curtain-call' || st.id === 'wks-bows') && on && !WW.clapped) { WW.clapped = true; const A = VAN_WEZEL_API.audience; if (VWOD.n && A.applause) A.applause.test(34); } else if (st && st.id !== 'curtain-call' && st.id !== 'wks-bows') WW.clapped = false;
+    if (st && st.id === 'wks-a2-s6' && on && WW.look && WW.look.name === 'dark') { if (!WW.clap6) { WW.clap6 = true; const A = VAN_WEZEL_API.audience; if (VWOD.n && A.applause) A.applause.test(13); } } else WW.clap6 = false;   // (the finale's blackout is twenty seconds of nothing: the house claps through it)
   }
   if (WW.which === WKS && WW.show && WW.phase === 'on' && seen) { WW.amb = (WW.amb || 0) + Math.min(dt, 0.1); const q = WW.show.P < WW.D.byId.get('wks-a1-s1').P || WW.show.mode === 'after'; WW.anim = q && WW.show.mode !== 'pause'; if (WW.anim) { if (WW.api.indoors.opening) WW.api.indoors.opening.update(dt, WW.show.mode === 'after'); on = true; } } else WW.anim = false;   // (THE OPENING: the machine's idle picture and the green lights over the house run while the show stands at the top)
   wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') { wwClear(true); wwChain(true); if (WW.which === WKS) { wksLift(true); const k = seen ? (WW.S ? WW.S.id : '') : null; if (k !== null && k !== WW.undAt) wksUnd(true); WW.undAt = k; } else wwDock(WW.S); }
@@ -47007,7 +47008,7 @@ function wksDrive(force) {
   // (their lamps and the painted sky as the scenery itself has just set them: wksGlow takes them down with the look)
   { const G = WW.glow || (WW.glow = { p: [], m: [], sky: null, k: 1 }); if (!G.p.length) for (const m of [A.outdoors, A.indoors]) { for (const [n, x] of Object.entries(m.practicals || {})) G.p.push({ n, x, base: 0, at: -1 }); m.group.traverse(o => { if (o.material && o.material.userData.lxSelf && o.material.uniforms && o.material.uniforms.k) G.sky = o.material.uniforms.k; else if (o.material && o.material.userData.lxSelf && o.material.color && !G.m.some(q => q.m === o.material)) G.m.push({ m: o.material, base: o.material.color.clone(), set: null }); }); } for (const q of G.p) { q.base = q.x.level ?? 1; q.at = q.base; } if (G.sky) { G.k = G.sky.value; } for (const q of G.m) if (!q.set || !q.set.equals(q.m.color)) { q.base.copy(q.m.color); q.set = null; } }
   if (A.company) { if (!A.company.ride && !A.company.stub) A.company.ride = wksRide; A.company.setScene(S.id, S.t, S); if (A.company.group) A.company.group.visible = !(S.closing > 5 || S.after !== undefined || (S.id === 'wks-bows' && S.t > 64.6)); }   // (once the screen is in at the end of an act, whoever is still on is out of sight: some stand in front of it)
-  if (A.crew) { const L = WW.D.scenes, i = L.findIndex(s => s.id === S.id), p = L[i - 1]; if (!S.change && S.t < 4 && p && p.work) A.crew.setScene(p.id, p.seconds + WW.D.segs.find(g => g.k === 'change' && g.scene === p).dur + S.t); else A.crew.setScene(S.id, S.t); }   // (the last of the crew are still walking off as the next scene's light comes up)
+  if (A.crew) { const L = WW.D.scenes, i = L.findIndex(s => s.id === S.id), p = L[i - 1]; if (!S.change && S.t < 4 && p && p.work) A.crew.setScene(p.id, p.seconds + WW.D.segs.find(g => g.k === 'change' && g.scene === p).dur + S.t); else A.crew.setScene(S.id, S.t); if (A.crew.group) A.crew.group.visible = !(S.change && S.change.t < 0.9); }   // (not in the wings before the light has gone down on them; the last of the crew are still walking off as the next scene's light comes up)
   if (idNow !== S.id || WW.part !== part || S.t < WW.gridAt || S.t > WW.gridAt + 8) { WW.part = part; WW.gridAt = S.t; if (WW.grid) { if (WW.phase === 'on') WW.grid.want(); } else if (WW.phase === 'on') colliderStale(); }
   requestRender(); return S;
 }
@@ -47034,6 +47035,7 @@ function wksRide(who, s, id, t) {
 }
 function wksGlow(L) {
   const G = WW.glow; if (!G) return; if (G.sky) { const v = G.k * L.sky; if (Math.abs(G.sky.value - v) > 1e-3) G.sky.value = v; }
+  if (WW.api.outdoors && WW.api.outdoors.dim) WW.api.outdoors.dim(Math.min(1, L.sky) * Math.min(1, L.glow));   // (the day on the window panes: none in a blackout)
   for (const q of G.m) { q.set = (q.set || new THREE.Color()).copy(q.base).multiplyScalar(L.sky); q.m.color.copy(q.set); }
   for (const q of G.p) { const v = q.base * L.glow * (/lamps|sign/.test(q.n) ? Math.min(1, L.pulse) : 1); if (Math.abs(q.at - v) > 0.004) { q.at = v; q.x.setLevel(v); } }
 }
@@ -47092,15 +47094,15 @@ function wksTop() {
 wksTop();
 // THE CREW against the scenery as it moves: hands on everything that travels over the floor, staying within reach of it all the way; no jumps; everybody off
 function wksCrewCheck() {
-  const A = WW.api, C = A.crew.compiled, D = WW.D, H = A.indoors.handling || {}, of = m => { const n = m.replace('@out', ''), q = m === n ? H[n] : null, p = q ? A.indoors.pieces[n] : A.outdoors.pieces[n]; return p ? { g: p.group, r: Math.hypot((p.w || (q && q.w) || 1) / 2, (p.d || (q && q.d) || 1) / 2) } : null; }, none = [], away = [], fast = [], on = [], keep = [A.outdoors.backstage, A.indoors.backstage]; let holds = 0, most = 0; A.outdoors.backstage = A.indoors.backstage = true;
+  const A = WW.api, C = A.crew.compiled, D = WW.D, H = A.indoors.handling || {}, of = m => { const n = m.replace('@out', ''), q = m === n ? H[n] : null, p = q ? A.indoors.pieces[n] : A.outdoors.pieces[n]; return p ? { g: p.group, r: Math.hypot((p.w || (q && q.w) || 1) / 2, (p.d || (q && q.d) || 1) / 2) } : null; }, none = [], away = [], fast = [], on = [], front = [], keep = [A.outdoors.backstage, A.indoors.backstage]; let holds = 0, most = 0; A.outdoors.backstage = A.indoors.backstage = true;
   const at = (q, t) => { const p = q.p; let i = 1; while (i < p.length - 1 && p[i][0] < t) i++; const a = p[i - 1], b = p[i], u = THREE.MathUtils.clamp((t - a[0]) / Math.max(1e-6, b[0] - a[0]), 0, 1); return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]; };
   for (const [id, c] of Object.entries(C.changes)) {
     const s0 = id === 'wks-intermission' ? 0 : D.byId.get(id).len, end = id === 'wks-intermission' ? 900 : D.segs.find(g => g.k === 'change' && g.scene.id === id).dur; most = Math.max(most, c.crew.length);
     const moves = A.outdoors.moves ? A.outdoors.moves.filter(m => m.scene === id && !m.flown && A.outdoors.pieces[m.piece] && A.outdoors.pieces[m.piece].hands).map(m => m.piece + (H[m.piece] ? '@out' : '')) : []; for (const n of new Set(moves)) if (!c.crew.some(q => q.h.some(h => h[2] === n))) none.push(`${id} ${n}`);
-    c.crew.forEach((q, k) => { let l = null; for (let t = 0; t <= c.dur; t += 0.5) { const p = at(q, t); if (l && Math.hypot(p[0] - l[0], p[1] - l[1]) > 1.35) fast.push(`${id} ${k + 1} at ${t} s`); l = p; } if (Math.abs(at(q, c.dur)[0]) < 9.2) on.push(`${id} ${k + 1}`);
+    c.crew.forEach((q, k) => { let l = null; for (let t = 0; t <= c.dur; t += 0.5) { const p = at(q, t); if (l && Math.hypot(p[0] - l[0], p[1] - l[1]) > 1.35) fast.push(`${id} ${k + 1} at ${t} s`); l = p; } if (Math.abs(at(q, c.dur)[0]) < 9.2) on.push(`${id} ${k + 1}`); if (id !== 'wks-intermission' && Math.abs(at(q, 0)[0]) < 9.2) on.push(`${id} ${k + 1}, there before the change begins`); for (let t = 0; t <= c.dur; t += 0.25) { const p = at(q, t); if (Math.abs(p[0]) < 8.3 && p[1] < 0.9) { front.push(`${id} ${k + 1} at ${t} s`); break; } }
       for (const h of q.h) { holds++; const p = of(h[2]); if (!p) { none.push(`${id}: no ${h[2]}`); continue; } for (let k = 1; k < 6; k++) { const t = h[0] + (h[1] - h[0]) * k / 6; if (t >= end) break; A.outdoors.setScene(id, s0 + t); A.indoors.setScene(id, s0 + t); const m = at(q, t), d = Math.hypot(-p.g.position.x - m[0], -p.g.position.z - m[1]); if (d > p.r + 0.95) { away.push(`${id} ${h[2]} at ${t.toFixed(0)} s, ${d.toFixed(1)} m`); break; } } } });
   }
-  A.outdoors.backstage = keep[0]; A.indoors.backstage = keep[1]; WW.scene = null; WW.dirty = true; const bad = [['no hands on', none], ['let go of', away], ['too fast', fast], ['left on the stage', on]].filter(q => q[1].length);
+  A.outdoors.backstage = keep[0]; A.indoors.backstage = keep[1]; WW.scene = null; WW.dirty = true; const bad = [['no hands on', none], ['let go of', away], ['too fast', fast], ['on the stage before or after', on], ['in front of the screen', front]].filter(q => q[1].length);
   return { pass: !bad.length, summary: `${holds} holds by up to ${most} crew, each within reach of what it moves all the way, everybody off at the end${bad.length ? ' — NOT ' + bad.map(q => q[0] + ': ' + q[1].slice(0, 5).join('; ')).join(' | ') : ''}` };
 }
 // ---- THE CHECK: { swap: false } the show file only; full: twelve pictures measured, the frame timed. Leaves the stage as it found it.

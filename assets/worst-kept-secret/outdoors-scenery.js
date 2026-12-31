@@ -25,7 +25,7 @@ export async function build(ctx) {
   K.sheets.forEach(s => { if (s.used() > 1) K.warnings.push(s.name + ' overfull'); }); await Promise.all(K.pending);
   const batches = K.batch(root), { T, start } = plot(), X = makeTracks(T), { clamp, span, ease } = X, N = SCENES.length, first = n => SCENES.findIndex(s => s.id === n), nInt = first('wks-intermission'), nS = Object.fromEntries(SCENES.map(s => [s.id, s.n]));
   const state = { n: sceneOf('wks-a1-s1').n, id: 'wks-a1-s1', t: 0, x: -1, time: 0 }, tmp = [0, 0, 0, 0], held = new Set(), hand = {};
-  const api = { kit: K, look, group, root, pieces, practicals: K.practicals, warnings: K.warnings, auto: true, backstage: false, state, marks: MARKS, scenes: SCENES.map(s => s.id), timing: SCENES, cue };
+  const api = { kit: K, look, group, root, pieces, practicals: K.practicals, warnings: K.warnings, auto: true, backstage: false, state, marks: MARKS, scenes: SCENES.map(s => s.id), timing: SCENES, cue, daylight: 1 };
 
   /* the moves' clock: seconds past the scene's end, but in the intermission the seconds of the intermission itself */
   const clockOf = (s, t) => (s.n === nInt ? t : workOf(s, t));
@@ -42,7 +42,7 @@ export async function build(ctx) {
     const { n, t, x } = state, s = SCENES[n], id = s.id, P = K.practicals;
     for (const [name, p] of Object.entries(pieces)) { if (held.has(name)) continue; const g = p.group; if (FLOWN[name]) { const q = T[name + '^'] ? X.at(name + '^', n, x, undefined, tmp)[0] : 0; g.position.set(POSE[name][0], q, POSE[name][1]); g.rotation.y = 0; g.visible = api.backstage || q < OUT - .01; } else { X.at(name, n, x, start[name], tmp); g.position.set(tmp[0], 0, tmp[1]); g.rotation.set(0, tmp[2] * D2R, 0); g.visible = api.backstage || !FOOT[name] || tmp[3] > 0 || Math.abs(tmp[0]) < 9.3; } }
     /* the hedge with shoes sidesteps; the crew's hand is the actress inside */
-    if (!held.has('hedgeShoes')) { const g = pieces.hedgeShoes.group; if (id === 'wks-a1-s1' && x <= 0) { const c = cue(id, 'hedge'), u = clamp((t - c) / 3.2); g.position.x -= .8 * u; g.position.y = u > 0 && u < 1 ? .035 * Math.abs(Math.sin(u * Math.PI * 4)) : 0; } }
+    if (!held.has('hedgeShoes')) { const g = pieces.hedgeShoes.group; if (id === 'wks-a1-s1' && x <= 3.2) { /* (3.2: its own way off begins there, from where it sidestepped to) */ const c = cue(id, 'hedge'), u = clamp((t - c) / 3.2); g.position.x -= .8 * u; g.position.y = u > 0 && u < 1 ? .035 * Math.abs(Math.sin(u * Math.PI * 4)) : 0; } }
     /* the postbox sneezes */
     { const g = pieces.postbox.group, c = id === 'wks-a1-s1' ? cue(id, 'sneeze') : Infinity, u = t - c; g.rotation.z = u > 0 && u < 1.1 ? Math.sin(u * 19) * .06 * (1 - u / 1.1) : 0; g.scale.y = u > -.5 && u < 0 ? 1 - .05 * span(u, -.5, -.05) : u >= 0 && u < .35 ? .95 + .1 * Math.sin(Math.min(1, u / .3) * Math.PI / 2) * (1 - span(u, .15, .35) * .5) : 1; }
     /* the bus: along one curve, its nose following it; it backs away along the same */
@@ -67,7 +67,9 @@ export async function build(ctx) {
     idle(); group.updateMatrixWorld(true); batches.sync();
   }
   /* the practicals whose colour also carries the daylight on them */
-  const glowMat = (name, m, day, on) => { K.practicals[name] = { level: 0, setLevel(v) { this.level = v; m.color.setRGB(...day.map((d, i) => d * Y.k * (1 - v) + on[i] * v)); } }; }; glowMat('village windows', K.MAT.pane, town ? [.16, .19, .24] : [.30, .34, .40], [1.25, 1.1, .88]); glowMat('church glass', K.MAT.stained, [.22, .22, .25], [1.0, .92, .8]); K.practicals['fete lamps'] = { level: 0, setLevel(v) { this.level = v; K.MAT.bulb.color.setScalar(.34 * Y.k + 1.5 * v); K.MAT.halo.color.setScalar(v); } };
+  const glowMat = (name, m, day, on) => { K.practicals[name] = { level: 0, setLevel(v) { this.level = v; m.color.setRGB(...day.map((d, i) => d * Y.k * api.daylight * (1 - v) + on[i] * v)); } }; }; glowMat('village windows', K.MAT.pane, town ? [.16, .19, .24] : [.30, .34, .40], [1.25, 1.1, .88]); glowMat('church glass', K.MAT.stained, [.22, .22, .25], [1.0, .92, .8]); K.practicals['fete lamps'] = { level: 0, setLevel(v) { this.level = v; K.MAT.bulb.color.setScalar(.34 * Y.k * api.daylight + 1.5 * v); K.MAT.halo.color.setScalar(v); } };
+  // how much of the day is let onto what glows by itself (window panes, bulbs): the light's own sky level. In a blackout they are as dark as the rest
+  api.dim = v => { if (Math.abs(v - api.daylight) < .004) return; api.daylight = v; for (const n of ['village windows', 'church glass', 'fete lamps']) K.practicals[n].setLevel(K.practicals[n].level); };
   function idle() { const a = state.time; G.sky.drift.value = (a * .00045) % 1; const w = K.MAT.water.normalMap; void w; K.MAT.water.normalScale.setScalar(.35 + .06 * Math.sin(a * .8)); const d = pieces.duck.group; if (!held.has('duck')) { const r = 1 - dragged, th = a * .16; d.position.set(POSE.pond[0] + Math.cos(th) * .5 * r - .1, .006 * Math.sin(a * 2.1), POSE.pond[1] + .05 + Math.sin(th) * .22 * r); d.rotation.set(.03 * Math.sin(a * 1.7), (state.id === 'wks-a2-s5' || dragged > 0 ? -Math.PI / 2 + Math.PI * dragged + .1 : -th - Math.PI / 2), .02 * Math.sin(a * 2.3)); } swing(G.cock, .5 + .35 * Math.sin(a * .21) + .12 * Math.sin(a * .83)); }
 
   api.setScene = (id, t = 0) => { const s = sceneOf(id); if (!s) return false; state.n = s.n; state.id = id; state.t = Math.max(0, Math.min(t, s.seconds + changeOf(s))); state.x = clockOf(s, state.t); pose(); return true; };

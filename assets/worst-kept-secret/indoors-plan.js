@@ -46,9 +46,9 @@ export function tracks() {
   number();
   const T = {}, put = (p, n, a, b, w, own) => { (T[p] || (T[p] = [])).push({ c: own ? n - .5 : n, t0: a, t1: b, w }); }, tr = (p, n, a, b, ...w) => put(p, n, a, b, w, 0), own = (p, n, a, b, ...w) => put(p, n, a, b, w, 1);
   const P = POSE, Q = STORE, turn = SHARED.shopTurn, { s1, s2, s3, s4, s5, t1, t2, t3, t4, t6 } = N, out = SHARED.shopOut, split = SHARED.shopSplit, at = (p, a) => [p[0], p[1], a];
-  /* The ways from the two stores to the stage. Right: a lane 80 cm upstage of the proscenium line, between the gauzes' rollers and the bus
+  /* The ways from the two stores to the stage. Right: a lane 86 cm upstage of the proscenium line, between the gauzes' rollers and the bus
      shelter, for what is under half a metre deep. Left: a lane at 1.0, in front of the shop's bay and of the turn it makes. */
-  const LR = -.80, LL = -1.0, way = (p, via) => { const s = Q[p], R = s[0] < 0; let w;
+  const LR = -.86, LL = -1.0, way = (p, via) => { const s = Q[p], R = s[0] < 0; let w;
     if (p === 'crispHedge') w = [[13.0, LL, 0], [9.7, LL, 0]]; else if (R && s[0] > -14) w = [[-9.0, s[1]], [-8.98, LR], [-5.25, LR]]; else w = R ? [[s[0], LR], [-5.25, LR]] : [[s[0], LL], [9.7, LL]];
     return [...w, ...via].map(q => [q[0], q[1], q[2] ?? s[2]]); };
   const on = (p, n, a, b, via = [], o) => put(p, n, a, b, [Q[p], ...way(p, via), P[p]], o), off = (p, n, a, b, via = [], o) => put(p, n, a, b, [P[p], ...way(p, via).reverse(), Q[p]], o);
@@ -66,7 +66,7 @@ export function tracks() {
   tr('shop', t4, 26, 32.5, Q.shop, at(turn, 0)); tr('shop', t4, 32.5, 40, at(turn, 0), at(turn, 165)); tr('shop', t4, 40, 43.5, at(turn, 165), out);
   // its deck tables and chairs, carried: from the left except the set that plays right
   for (const n of [s1, s4]) { on('ch2a', n, 7.4, 22.6, [[6.8, -1.1]]); on('tb2', n, 8.4, 23.4, [[6.8, -1.2]]); on('ch2b', n, 9.6, 24, [[4.6, -1.02]]); on('tb3', n, 12, 24); on('ch3a', n, 10.8, 23.6, [[6.5, -1.0]]); on('ch3b', n, 13, 24); on('ch4a', n, 3.6, 23.4, [[-2.6, -.98]]); on('tb4', n, 2.8, 22.4); on('ch4b', n, 4.2, 23.4); }
-  for (const n of [s2, s5]) { off('tb3', n, 0, 12.4); off('ch3b', n, .3, 11.8); off('ch3a', n, .8, 13.6, [[5.4, -1.0]]); off('tb2', n, 1.2, 15.4, [[5.6, -1.3]]); off('ch2b', n, 1.6, 15.2, [[6, -1.4]]); off('ch2a', n, 2, 16.6, [[4.4, -1.15]]); off('ch4b', n, 2.6, 22.4, [[-1.7, LL]]); off('tb4', n, 3.6, 23.4, [[-2.2, LL]]); off('ch4a', n, 4.6, 24, [[-2.6, -.98]]); }
+  for (const n of [s2, s5]) { off('tb3', n, 0, 12.4); off('ch3b', n, .3, 11.8); off('ch3a', n, .8, 13.6, [[5.4, -1.0]]); off('tb2', n, 1.2, 15.4, [[5.6, -1.3]]); off('ch2b', n, 1.6, 15.2, [[6, -1.4]]); off('ch2a', n, 2, 16.6, [[4.4, -1.15]]); off('ch4b', n, 2.6, 22.4, [[-1.7, LL]]); off('tb4', n, 3.6, 23.4, [[4.0, -1.0], [2.6, -1.05], [-2.2, -1.05]]); off('ch4a', n, 4.6, 24, [[-2.6, -.98]]); }
   /* THE HALL. Its twelve chairs come on in the villagers' own hands (scene 3 begins with the whole village) and go the same way. */
   const chair = (i, n, dir, a, b, o) => (dir > 0 ? on : off)('hc' + i, n, a, b, i > 6 ? [[-4.9, -1.3], [-2.62, -2.55], [-2.42, -3.02]] : [[-4.9, -1.15], [POSE['hc' + i][0] - .45, -2.02]], o);
   const hallIn = (n, b) => { fly('hallWall', n, b, b + 10.5, OUT_Y, 0); fly('truss', n, b + 2, b + 12, OUT_Y, 0); fly('buntingB', n, b + 2.5, b + 12.5, OUT_Y, 0); for (let i = 1; i <= 12; i++) { const k = (i - 1) % 6; chair(i, n, 1, (i > 6 ? 0 : 4.3) + (5 - k) * .54, (i > 6 ? 11.2 : 16) + (5 - k) * .54); } on('rostB', n, 5.2, 19.4, [[-5.15, -2.05]]); on('rostA', n, 6.4, 20.8, [[-5.2, -2.1]]); tr('rostB~', n, 19.4, 21, [1], [0]); tr('rostA~', n, 20.8, 22.4, [1], [0]); on('rostStep', n, 7.6, 23.2, [[-4.6, -1.5], [-2.41, -2.3, 90]]); on('trestle', n, 9.6, 22.8, [[-4.6, -1.4]]); tr('trestle~', n, 22.8, 24, [1], [0]); on('trestleTop', n, 10.8, 24, [[-4.6, -1.2]]); };
