@@ -46,8 +46,8 @@ scenes · Epilogue 93 · bows 66 · house up. About 1 hour 41 minutes with the i
 4. **Her computer** (`wks-code`, 25.9 s): the title goes up (4.5 to 7.7 s) on Mabel at her desk, facing the house, and behind her what is on her computer. She types KNOWS? NO against
    five people; behind her back each turns to YES. The band's first note is her last flourish (14.6 s); the duck looks into the camera; ACCESS GRANTED, TO EVERYBODY.
    Song 1's recording starts 11.9 s in (its own silence first).
-5. On the band's bar 8 that screen goes up on the town: Scene 1's t = 0, verse 1 4.2 s later, so song 1's `at` there is below zero (-13.95). Mabel waves and goes down with her desk on
-   the lift, and is next seen as the hedge. `BAND`, `TITLE`, `TITLE_LEN` and `REVEAL_BAR` in the tool set it.
+5. On the band's bar 8 that screen goes up on the town: Scene 1's t = 0, verse 1 4.2 s later, so song 1's `at` there is below zero (-13.95). Mabel waves and runs for the
+   hedge (offstage.js: nobody is in two places); the desk goes down on the lift without her. `BAND`, `TITLE`, `TITLE_LEN` and `REVEAL_BAR` in the tool set it.
 
 ### THE SCREEN IS THE CURTAIN (Jack, 2026-12-30)
 
