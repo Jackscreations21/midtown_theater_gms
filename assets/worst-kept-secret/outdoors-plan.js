@@ -87,7 +87,7 @@ export function plot() {
   tr('trestle', N, 3, 23, S.trestle, col(-12.6), UP2, GR, GR2, P.trestle); tr('packed', N, 9, 27.5, S.packed, col(-11.8), UP2, GR, GR2, P.packed);
   // 4 to 5: the strike, overnight
   const K = 'wks-a2-s4'; tr('marquee^', K, 0, 8, [0], [OUT]); tr('buntingA^', K, 1, 9, [0], [OUT]); tr('buntingB^', K, 1.6, 9.6, [0], [OUT]);
-  tr('coconut', K, 3, 13, A.coconutNight, [7.4, -4.0, -20], [9.3, -4.62, 0], [10.7, -6.42, 0], S.coconut); tr('tombola', K, 5, 18.5, A.tombolaNight, [6.4, -4.3, 0], [9.4, -4.62, 0], S.tombola); tr('tent', K, 9, 25, P.tent, [7.6, -3.55, 0], [8.44, -4.2, 0], [8.44, -8.20, 0], S.tent); tr('bandstand', K, 22, 33, P.bandstand, [7.2, -4.92, 0], S.bandstand);
+  tr('coconut', K, 3, 13, A.coconutNight, [7.4, -4.0, -20], [9.3, -4.62, 0], [10.7, -6.42, 0], S.coconut); tr('tombola', K, 5, 18.5, A.tombolaNight, [6.4, -4.3, 0], [9.4, -4.62, 0], S.tombola); tr('tent', K, 8.2, 22.5, P.tent, [7.6, -3.55, 0], [8.44, -4.2, 0], [8.44, -8.20, 0], S.tent); tr('bandstand', K, 17.5, 27.5, P.bandstand, [7.2, -4.92, 0], S.bandstand);
   tr('packed', K, 0, 16, P.packed, GR2, GR, UP2, col(-11.8), S.packed); tr('trestle', K, 2, 22.5, P.trestle, GR2, GR, UP2, col(-12.6), S.trestle); tr('air', K, 0, 13, [1], [0]);
   tr('castle', K, 15.5, 33, P.castle, [-7.3, -4.5, 45], [-8.50, -4.6, 90], [-8.50, -8.25, 90], [-12.97, -8.25, 90], [-12.97, -10.6, 90], S.castle); tr('hedgeC', K, 31, 53.8, HU.hedgeC, col(-12.6), UP2, GR, GR2, GH, A.hedgeCbus);
   const start = {}; for (const p in P) start[p] = /^hedge/.test(p) ? P[p] : S[p] || P[p];

@@ -88,16 +88,16 @@ export const KEEP = { village: [-9.3, 9.3, -11.9, -4.62], shelter: [-8.40, -6.30
 /* WHO HAS THE FLOOR IN A CHANGE: seconds of the change's own clock (workOf). Outdoors clears before indoors enters, and the other way
    round; the shop's lane is z 1.4..4.6 from X -2 to the stage-left wing, the garden's z 2.0..4.1 from the stage-right wing to X -0.4. */
 export const WINDOWS = {
-  'wks-a1-s1': { outdoors: [0, 9, 'the hedges off right'], indoors: [7, 24, 'the shop: 7-15 to shopTurn and round, 15-24 to shopIn'] },
+  'wks-a1-s1': { outdoors: [0, 21, 'the hedges off right, upstage of z 3.4; clear of the shop by 7'], indoors: [7, 24, 'the shop: 7-15 to shopTurn and round, 15-24 to shopIn'] },
   'wks-a1-s2': { outdoors: null, indoors: [0, 24, 'the shop 0-10 to shopSplit; the hall in 9-20, its chairs on'] },
-  'wks-a1-s3': { outdoors: [20, 30, 'the hedges on'], indoors: [0, 24, 'the hall out 0-10 (its chairs first), the shop 10-24 round to shopOut'] },
-  'wks-a1-s4': { outdoors: [0, 9, 'the hedges off right'], indoors: [7, 24, 'as after scene 1'] },
+  'wks-a1-s3': { outdoors: [11, 30, 'one hedge on from the right, along z 4.0'], indoors: [0, 24, 'the hall out 0-10 (its chairs first), the shop 10-24 round to shopOut'] },
+  'wks-a1-s4': { outdoors: [0, 19, 'the hedge off right'], indoors: [7, 24, 'as after scene 1'] },
   'wks-a1-s5': { outdoors: null, indoors: [0, 24, 'the shop 0-12 to its store; the hall in 10-20, its chairs on'] },
   'wks-intermission': { outdoors: [100, 700, 'the fete built'], indoors: [10, 95, 'the hall out, its chairs off; the shop is in its store already'] },
-  'wks-a2-s1': { outdoors: [0, 14, 'the stalls to the wings, the tea tent to the right'], indoors: [13, 28, 'the shop from its store to shopIn'] },
+  'wks-a2-s1': { outdoors: [0, 24, 'the stalls to the wings, clear of the shop by 14; the tea tent to the right'], indoors: [13, 28, 'the shop from its store to shopIn'] },
   'wks-a2-s2': { outdoors: [10, 18, 'the tea tent across to the left, upstage of z 2.2'], indoors: [0, 28, 'the shop off 0-10; the garden on 18-28'] },
-  'wks-a2-s3': { outdoors: [10, 28, 'the tent back to the middle, the half-packed stalls on'], indoors: [0, 11, 'the garden off'] },
-  'wks-a2-s4': { outdoors: [0, 26, 'the fete struck'], indoors: [26, 46, 'the shop from its store to shopTurn, round, to shopOut'] },
+  'wks-a2-s3': { outdoors: [3, 28, 'the tent back to the middle, the half-packed stalls on'], indoors: [0, 11, 'the garden off'] },
+  'wks-a2-s4': { outdoors: [0, 54, 'the fete struck, the stage-left side clear by 27.5; a hedge on from the right 31-54'], indoors: [26, 46, 'the shop from its store to shopTurn, round, to shopOut'] },
   'wks-a2-s6': { outdoors: null, indoors: [0, 8, 'the gauze in, the desk on, in the blackout'] },
 };
 /* THE FRONT OF THE STAGE. The storybook portal (OUTDOORS: two oaks and a canopy, always in view, in front of the house curtain): z 0.47..0.55.

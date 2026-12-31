@@ -24,6 +24,7 @@ const entr = E => { const at = n => E.sections.find(s => s[1] === n)[0], bar = 2
 export function compile(show) {
   const J = new Map(show.scenes.map(s => [s.id, s])), songs = new Map(show.songs.map(s => [s.id, s])), E = Object.assign({}, show.entracte, entr(show.entracte));
   const bow = (() => { const s = songs.get('wks-13'), a = s.sections.find(q => /at last/.test(q[1])); return { song: s, from: a[0] - 0.1, len: s.seconds - a[0] + 0.1 }; })();
+  if (!SCENES.some(s => s.id === 'wks-code')) { SCENES.splice(1, 0, { id: 'wks-code', act: 1, place: 'login', sky: 'morning', work: 0, cues: {} }); SCENES.forEach((s, i) => { s.n = i; }); }
   for (const s of SCENES) {
     const q = J.get(s.id), g = q && q.song && songs.get(q.song.id); if (q) { s.seconds = q.seconds; s.cues = Object.assign({}, q.cues); s.talk = q.talk; }
     if (g) { s.song = q.song.at; s.songSeconds = g.seconds; s.songId = g.id; }
@@ -39,7 +40,7 @@ export function compile(show) {
   for (const s of SCENES) {
     if (s.id === 'wks-intermission') { add('close', TIMES.close, { act: 1, scene: SCENES[s.n - 1], name: 'The end of Act One' }); add('interval', s.seconds, { act: 0, scene: s, name: 'The intermission' }); continue; }
     const kind = s.id === 'wks-a2-entracte' ? 'entracte' : s.id === 'wks-bows' ? 'bows' : 'scene', q = J.get(s.id);
-    const title = kind === 'entracte' ? "Entr'acte" : kind === 'bows' ? 'The bows' : /prologue/.test(s.id) ? 'Prologue: The login' : /epilogue/.test(s.id) ? 'Epilogue: The login' : `Scene ${++n[s.act]}. ${q.title}`;
+    const title = kind === 'entracte' ? "Entr'acte" : kind === 'bows' ? 'The bows' : /prologue/.test(s.id) ? 'Prologue: The login' : s.id === 'wks-code' ? 'Prologue: The code' : /epilogue/.test(s.id) ? 'Epilogue: The login' : `Scene ${++n[s.act]}. ${q.title}`;
     const it = { i: items.length, id: s.id, kind: 'scene', act: s.act, title, len: s.seconds, at: 0 }; items.push(it); byId.set(it.id, it);
     const g = add(kind, s.seconds, { act: s.act, scene: s, item: it, name: title }); it.P = g.t0;
     if (s.songId) { const o = songs.get(s.songId), u = { i: items.length, id: o.id, kind: 'song', act: s.act, title: `${o.n}. ${o.title}`, len: o.seconds, at: s.song, song: o, scene: s, P: g.t0 + s.song }; items.push(u); byId.set(u.id, u); clip(o.id, o.file, u.P, 0, o.seconds, null, u); }
@@ -73,9 +74,9 @@ const houseEnt = (E, t) => 1 - ramp(t, E.fade, E.black);
 export function curtainAt(D, P) {
   if (P < 0) return 1; const { seg, t } = at(D, P), id = seg.scene && seg.scene.id;
   if (seg.k === 'open' || seg.k === 'interval' || id === 'wks-prologue' || id === 'wks-epilogue') return 1;
+  if (id === 'wks-code') return 1 - ramp(t, seg.scene.cues.loginGone + 1, seg.scene.cues.loginGone + 6);   // (behind the code, which hides it: the town is waiting when that goes up)
   if (seg.k === 'close') return ramp(t, 1, 6.5);
   if (seg.k === 'entracte') return 1 - ramp(t, D.entr.curtain, D.entr.curtain + 4.6);
-  if (seg.k === 'scene' && id === 'wks-a1-s1') return 1 - ramp(t, 0.1, 4.6);
   if (seg.k === 'change' && id === 'wks-a2-s6') return ramp(t, 1, 6);
   if (seg.k === 'bows') return 1 - ramp(t, 0.2, 3.6);
   if (seg.k === 'after') return ramp(t, 3, 11);
@@ -99,7 +100,7 @@ export const noise = (t, seed = 0) => { const i = Math.floor(t), f = sm(t - i); 
 const BOX = { stage: [[-16, -0.2, -3.2], [16, 16, 15]], front: [[-16, -3, -6.5], [16, 12, 0.9]], shop: [[-2.9, -0.1, 1.2], [3.9, 5.4, 4.6]], shopSplit: [[-8.6, -0.1, 1.2], [-3.4, 5.4, 4.6]], hall: [[-3.45, -0.1, 0.9], [6.7, 6.2, 4.62]], hallWide: [[-8.2, -0.1, 0.9], [8.2, 6.2, 4.62]], garden: [[-1.2, -0.1, 0.9], [5.6, 5.4, 4.6]] };
 export const SRC = {
   // the open air
-  sun: { pos: [-10.5, 9.5, -4.5], aim: [0.6, 0.6, 4.2], cone: 34, r: 26, col: '#ffe9c4', fall: 0.0025 },          // from the audience's right, high: morning and afternoon
+  sun: { pos: [-10.5, 9.5, -4.5], aim: [0.6, 0.6, 4.2], cone: 34, r: 26, col: '#fff2da', fall: 0.0025 },          // from the audience's right, high: morning and afternoon
   sunLow: { pos: [12.5, 3.6, 2.0], aim: [-1, 0.7, 4.0], cone: 30, r: 24, col: '#ffbf6e', fall: 0.0025 },          // low, across from the audience's left: the end of the day
   frontL: { pos: [7.0, 7.2, -5.0], aim: [2.6, 1.1, 3.2], cone: 32, r: 22, col: '#fff0d8', fall: 0.004 },
   frontC: { pos: [0, 8.0, -6.0], aim: [0, 1.1, 3.4], cone: 27, r: 24, col: '#fff0d8', fall: 0.004 },
@@ -109,7 +110,7 @@ export const SRC = {
   skyR: { pos: [-9.5, 8.5, 9.0], aim: [-1.5, 1, 4.0], cone: 46, r: 21, col: '#9cc6ff', fall: 0.005 },
   moon: { pos: [8.0, 9.5, 9.5], aim: [0, 0.4, 4.4], cone: 44, r: 24, col: '#7f9dff', fall: 0.004 },
   busStop: { pos: [-7.0, 6.5, -2.5], aim: [-5.2, 1.0, 2.2], cone: 30, r: 13, col: '#fff0d8', fall: 0.006 },
-  bulbsL: { pos: [4.8, 4.2, 3.0], r: 8.5, col: '#ffb45e', fall: 0.05 }, bulbsC: { pos: [0, 4.4, 3.6], r: 8.5, col: '#ffb45e', fall: 0.05 }, bulbsR: { pos: [-4.8, 4.2, 3.0], r: 8.5, col: '#ffb45e', fall: 0.05 },
+  bulbsL: { pos: [4.8, 4.2, 3.0], r: 6.8, col: '#ffb45e', fall: 0.06 }, bulbsC: { pos: [0, 4.4, 3.6], r: 6.8, col: '#ffb45e', fall: 0.06 }, bulbsR: { pos: [-4.8, 4.2, 3.0], r: 6.8, col: '#ffb45e', fall: 0.06 },
   // the tea shop, in the middle (its box) and at the side (Act One, scene 3)
   shopFace: { pos: [1.0, 5.0, -4.5], aim: [0.4, 1.1, 2.9], cone: 25, r: 15, col: '#ffe0b4', fall: 0.004, in: 'shop' },
   shopLamp: { pos: [0.5, 2.7, 2.4], r: 6.2, col: '#ffbd70', fall: 0.08, in: 'shop' },
@@ -129,6 +130,7 @@ export const SRC = {
   clubBack: { pos: [1.5, 7.0, 6.0], aim: [1.5, 0.8, 2.4], cone: 50, r: 14, col: '#4a7dff', fall: 0.008 },
   // before the curtain: the screen's own glow on whoever is at the desk, and the curtain's warm foot
   screen: { pos: [0, 2.6, 0.45], aim: [0, 0.8, -2.6], cone: 72, r: 8.5, col: '#4dff86', fall: 0.03, in: 'front' },
+  codeL: { pos: [7.5, 5.5, -3.5], aim: [0.5, 0.5, -1.4], cone: 34, r: 14, col: '#3dff7c', fall: 0.006, in: 'front' }, codeR: { pos: [-7.5, 5.5, -3.5], aim: [-0.5, 0.5, -1.4], cone: 34, r: 14, col: '#3dff7c', fall: 0.006, in: 'front' },
   drape: { pos: [0, 0.4, -4.2], aim: [0, 3.2, 0.8], cone: 46, r: 13, col: '#ffb66a', fall: 0.004, in: 'front' },
 };
 // a followspot: its beam falls where the person is (o.where(who) from the company; else the place given)
@@ -138,105 +140,108 @@ const RIG = { foh: [1, 2, 3, 4, 5, 6, 7, 8], fohm: [11, 12, 13, 14, 15, 16], e1:
 const RX = { foh: 2, fohm: 2.5, e1: 2.5, e2: 2, e3: 2.5, e4: 2 }, rx = (g, i) => ((RIG[g].length - 1) / 2 - i) * RX[g];
 export const CHANNELS = Object.values(RIG).flat();
 const DEPTH = { foh: 2.4, fohm: 2.4, e1: 2.4, e2: 3.2, e3: 5.2, e4: 7.6 };
-const FOCUS = { down: (g, i) => [rx(g, i) * 0.9, 0, DEPTH[g]], fanA: (g, i) => [rx(g, i) * 1.35, 0, DEPTH[g] - 0.6], fanB: (g, i) => [rx(g, i) * 0.35, 0, DEPTH[g] + 0.6], cross: (g, i) => [-rx(g, i) * 0.7, 0, DEPTH[g]] };
+const FOCUS = { fore: (g, i) => [rx(g, i) * 0.6, 0, -1.6], down: (g, i) => [rx(g, i) * 0.9, 0, DEPTH[g]], fanA: (g, i) => [rx(g, i) * 1.35, 0, DEPTH[g] - 0.6], fanB: (g, i) => [rx(g, i) * 0.35, 0, DEPTH[g] + 0.6], cross: (g, i) => [-rx(g, i) * 0.7, 0, DEPTH[g]] };
 
-/* ---- THE LOOKS. amb the stage's soft ambient, key / rim the bodies', fog the air, house 0..1, work the page's hemisphere, prac the sets' lamps by
-   name (whole or in part; '*' the rest), spot { who: level }. */
-const DARK = { amb: ['#24305e', 0], key: ['#fff0dc', 0], rim: ['#8fb0ff', 0], fog: 0.06, house: 0, work: 0, bloom: 0.25, gloss: 0.08, src: {}, tint: {}, rig: {}, prac: {}, spot: {}, ball: 0, screen: 0 };
-const L = (o, b = DARK) => { const r = Object.assign({}, b, o); for (const k of ['src', 'tint', 'rig', 'prac', 'spot']) r[k] = Object.assign({}, b[k], o[k]); return r; };
-const DAY = L({ amb: ['#bcd6ee', 0.42], key: ['#fff0d6', 0.05], rim: ['#cfe2ff', 0.12], fog: 0.03, bloom: 0.2, gloss: 0.1, work: 0.05, src: { sun: 0.95, frontL: 0.2, frontC: 0.24, frontR: 0.2, village: 0.62, skyL: 0.22, skyR: 0.22 }, rig: { e2: [0.1, '#ffe9c8', 'down'], e3: [0.08, '#dbe9ff', 'down'] }, prac: { '*': 0.35 } });
+/* ---- THE LOOKS. amb the stage's soft ambient, key / rim the bodies', fog the air, house 0..1, work the page's hemisphere, spot { who: level }, ball the
+   mirror ball, sky how bright the painted sky is against its own hour (it is its own light), glow the sets' lamps (they work themselves: windows, bulbs,
+   signs; 0 only in a blackout). */
+const DARK = { amb: ['#24305e', 0], key: ['#fff0dc', 0], rim: ['#8fb0ff', 0], fog: 0.06, house: 0, work: 0, bloom: 0.25, gloss: 0.08, src: {}, tint: {}, rig: {}, spot: {}, ball: 0, sky: 1, glow: 1 };
+const L = (o, b = DARK) => { const r = Object.assign({}, b, o); for (const k of ['src', 'tint', 'rig', 'spot']) r[k] = Object.assign({}, b[k], o[k]); return r; };
+const DAY = L({ amb: ['#bcd6ee', 0.42], key: ['#fff0d6', 0.05], rim: ['#cfe2ff', 0.12], fog: 0.03, bloom: 0.2, gloss: 0.1, work: 0.05, src: { sun: 0.95, frontL: 0.2, frontC: 0.24, frontR: 0.2, village: 0.62, skyL: 0.22, skyR: 0.22 }, rig: { e2: [0.1, '#ffe9c8', 'down'], e3: [0.08, '#dbe9ff', 'down'] } });
 // indoors by day or night: the village behind goes quiet, the room is what is lit
-const SHOP = L({ amb: ['#8f8a86', 0.12], key: ['#ffe2ba', 0.05], rim: ['#ffd9a0', 0.1], fog: 0.04, work: 0.02, src: { shopFace: 0.62, shopLamp: 0.62, shopWindow: 0.5, frontC: 0.08, village: 0.26, skyL: 0.08, skyR: 0.08 }, prac: { '*': 0.9 } });
-const HALL = L({ amb: ['#8a9a98', 0.12], key: ['#e8f2e6', 0.05], rim: ['#bcd0ff', 0.08], fog: 0.04, src: { hallTubes: 0.66, hallFace: 0.42, village: 0.05 }, rig: { e1: [0.08, '#e2efe6', 'down'] }, prac: { '*': 0.9 } });
-const NIGHT = L({ amb: ['#2a3a78', 0.17], key: ['#b8c8ff', 0.035], rim: ['#8aa6ff', 0.2], fog: 0.1, src: { moon: 0.62, frontC: 0.14, village: 0.07 }, tint: { village: '#6f8cff', frontC: '#c4d2ff' }, prac: { '*': 0.9 } });
-const FETEN = L({ amb: ['#2f3568', 0.15], key: ['#ffd9a8', 0.045], rim: ['#8aa6ff', 0.2], fog: 0.1, src: { bulbsL: 0.62, bulbsC: 0.55, bulbsR: 0.62, moon: 0.34, frontC: 0.2, frontL: 0.08, frontR: 0.08 }, tint: { frontC: '#ffd9b0' }, prac: { '*': 1 } });
-const CLUB = L({ amb: ['#2a1c58', 0.13], key: ['#ffd6c8', 0.045], rim: ['#ff8ad0', 0.26], fog: 0.24, bloom: 0.4, src: { gardenFace: 0.3, clubL: 0.72, clubR: 0.6, clubBack: 0.5 }, rig: { e2: [0.2, '#7a3cff', 'fanA'], e3: [0.22, '#ff3f9a', 'down'] }, prac: { '*': 0.9 }, spot: { Dot: 0.75 }, ball: 0.75 });
+const SHOP = L({ amb: ['#8f8a86', 0.12], key: ['#ffe2ba', 0.05], rim: ['#ffd9a0', 0.1], fog: 0.04, work: 0.02, src: { shopFace: 0.62, shopLamp: 0.62, shopWindow: 0.5, frontC: 0.08, village: 0.26, skyL: 0.08, skyR: 0.08 } });
+const HALL = L({ amb: ['#8a9a98', 0.12], key: ['#e8f2e6', 0.05], rim: ['#bcd0ff', 0.08], fog: 0.04, src: { hallTubes: 0.66, hallFace: 0.42, village: 0.05 }, rig: { e1: [0.08, '#e2efe6', 'down'] } });
+const NIGHT = L({ amb: ['#2a3a78', 0.17], key: ['#b8c8ff', 0.035], rim: ['#8aa6ff', 0.2], fog: 0.1, src: { moon: 0.62, frontC: 0.14, village: 0.07 }, tint: { village: '#6f8cff', frontC: '#c4d2ff' } });
+const FETEN = L({ amb: ['#2a3470', 0.11], key: ['#ffd9a8', 0.045], rim: ['#8aa6ff', 0.2], fog: 0.1, src: { bulbsL: 0.62, bulbsC: 0.55, bulbsR: 0.62, moon: 0.34, frontC: 0.13, frontL: 0.05, frontR: 0.05 }, tint: { frontC: '#ffd9b0' } });
+const CLUB = L({ sky: 0.1, amb: ['#2a1c58', 0.13], key: ['#ffd6c8', 0.045], rim: ['#ff8ad0', 0.26], fog: 0.24, bloom: 0.4, src: { gardenFace: 0.3, clubL: 0.72, clubR: 0.6, clubBack: 0.5 }, rig: { e2: [0.2, '#7a3cff', 'fanA'], e3: [0.22, '#ff3f9a', 'down'] }, spot: { Dot: 0.75 }, ball: 0.75 });
 export const LOOKS = {
   dark: DARK,
   house: L({ house: 1, work: 0.1, amb: ['#ffdcb0', 0.05], src: { drape: 0.34 } }),
-  interval: L({ house: 0.92, work: 0.36, amb: ['#ffe8cc', 0.12], src: { drape: 0.3 }, screen: 0.4 }),
+  interval: L({ house: 0.92, work: 0.36, amb: ['#ffe8cc', 0.12], src: { drape: 0.3 }}),
   after: L({ house: 1, work: 0.2, amb: ['#ffdcb0', 0.1], src: { drape: 0.3 } }),
-  login: L({ amb: ['#0c2a16', 0.05], key: ['#9affb8', 0.02], fog: 0.1, src: { screen: 0.85 }, screen: 1 }),
-  loginRed: L({ amb: ['#2a0c08', 0.05], key: ['#ff9a80', 0.02], fog: 0.1, src: { screen: 0.8 }, tint: { screen: '#ff4a34' }, screen: 1 }),
-  loginWin: L({ amb: ['#12401f', 0.07], key: ['#c4ffd4', 0.03], fog: 0.1, src: { screen: 1.15 }, screen: 1 }),
-  change: L({ amb: ['#5a78c8', 0.2], key: ['#a8bcff', 0.05], rim: ['#9ab4ff', 0.25], fog: 0.08, src: { skyL: 0.34, skyR: 0.34, frontC: 0.14, village: 0.3 }, tint: { frontC: '#9ab4ff', village: '#a9c0ff', skyL: '#6c8cff', skyR: '#6c8cff' }, prac: { '*': 0.5 } }),
-  changeNight: L({ amb: ['#3a54b0', 0.17], key: ['#8fa8ff', 0.045], rim: ['#7d98ff', 0.25], fog: 0.08, src: { skyL: 0.3, skyR: 0.3, frontC: 0.12, moon: 0.2 }, tint: { frontC: '#8aa4ff', skyL: '#4c6cff', skyR: '#4c6cff' }, prac: { '*': 0.6 } }),
+  login: L({ amb: ['#0c2a16', 0.05], key: ['#9affb8', 0.02], fog: 0.1, src: { screen: 0.85 } }),
+  loginRed: L({ amb: ['#2a0c08', 0.05], key: ['#ff9a80', 0.02], fog: 0.1, src: { screen: 0.8 }, tint: { screen: '#ff4a34' } }),
+  code: L({ amb: ['#0b3a1c', 0.06], key: ['#a8ffc4', 0.03], rim: ['#4dff86', 0.2], fog: 0.14, src: { screen: 0.8, codeL: 0.2, codeR: 0.2 }, spot: { Mabel: 0.55 } }),
+  codeBand: L({ amb: ['#0f4a24', 0.08], key: ['#b8ffce', 0.035], rim: ['#4dff86', 0.3], fog: 0.18, src: { screen: 1.0, codeL: 0.5, codeR: 0.5 }, rig: { foh: [0.1, '#2fe06a', 'fore'] }, spot: { Mabel: 0.95 } }),
+  loginWin: L({ amb: ['#12401f', 0.07], key: ['#c4ffd4', 0.03], fog: 0.1, src: { screen: 1.15 } }),
+  change: L({ amb: ['#5a78c8', 0.2], key: ['#a8bcff', 0.05], rim: ['#9ab4ff', 0.25], fog: 0.08, src: { skyL: 0.34, skyR: 0.34, frontC: 0.14, village: 0.3 }, tint: { frontC: '#9ab4ff', village: '#a9c0ff', skyL: '#6c8cff', skyR: '#6c8cff' } }),
+  changeNight: L({ amb: ['#3a54b0', 0.17], key: ['#8fa8ff', 0.045], rim: ['#7d98ff', 0.25], fog: 0.08, src: { skyL: 0.3, skyR: 0.3, frontC: 0.12, moon: 0.2 }, tint: { frontC: '#8aa4ff', skyL: '#4c6cff', skyR: '#4c6cff' } }),
   // Thursday, half past seven: the sun just over the roofs
-  morning: L({ src: { sun: 0.86, frontC: 0.22 }, tint: { sun: '#ffdc9e', village: '#ffe2ac' }, rig: { e2: [0.1, '#ffdca4', 'down'] } }, DAY),
+  morning: L({ src: { sun: 0.86, frontC: 0.22 }, tint: { sun: '#ffe6bc', village: '#ffe8c0' }, rig: { e2: [0.1, '#ffdca4', 'down'] } }, DAY),
   day: DAY,
   chorus: L({ amb: ['#c8dcf0', 0.46], src: { sun: 1.05, frontL: 0.26, frontC: 0.3, frontR: 0.26, village: 0.7 }, rig: { e2: [0.24, '#ffd98a', 'down'], e3: [0.2, '#8fd0ff', 'down'], fohm: [0.1, '#fff0d0', 'down'] } }, DAY),
   finish: L({ amb: ['#d4e2f0', 0.48], src: { sun: 1.1, frontL: 0.3, frontC: 0.34, frontR: 0.3, village: 0.76, skyL: 0.34, skyR: 0.34 }, rig: { e2: [0.32, '#ffcf6e', 'fanA'], e3: [0.28, '#8fd0ff', 'fanB'], e4: [0.22, '#ffe6b0', 'down'], fohm: [0.14, '#fff0d0', 'down'] } }, DAY),
-  mabelAlone: L({ amb: ['#6f8fb8', 0.2], src: { sun: 0.24, frontL: 0.05, frontC: 0.08, frontR: 0.05, village: 0.24, skyL: 0.2, skyR: 0.2 }, rig: { e2: [0, '#ffe9c8'], e3: [0.08, '#7fa8ff', 'down'] }, spot: { Mabel: 0.95 } }, DAY),
+  mabelAlone: L({ sky: 0.5, amb: ['#6f8fb8', 0.2], src: { sun: 0.24, frontL: 0.05, frontC: 0.08, frontR: 0.05, village: 0.24, skyL: 0.2, skyR: 0.2 }, rig: { e2: [0, '#ffe9c8'], e3: [0.08, '#7fa8ff', 'down'] }, spot: { Mabel: 0.95 } }, DAY),
   // the tea shop
   shop: SHOP,
   shopSong: L({ amb: ['#a08a78', 0.13], src: { shopFace: 0.72, shopLamp: 0.8, shopWindow: 0.56, village: 0.2 }, rig: { e1: [0.14, '#ffc880', 'down'], e2: [0.1, '#ff9aa8', 'down'] }, spot: { Mabel: 0.32 } }, SHOP),
   shopChorus: L({ amb: ['#b09078', 0.15], src: { shopFace: 0.8, shopLamp: 0.92, shopWindow: 0.6, village: 0.24 }, rig: { e1: [0.24, '#ffc060', 'down'], e2: [0.2, '#ff7f96', 'fanA'], e3: [0.14, '#7fd0c8', 'down'] }, spot: { Mabel: 0.36 } }, SHOP),
-  shopMap: L({ amb: ['#5a6a80', 0.1], src: { shopFace: 0.4, shopLamp: 0.6, shopWindow: 0.24, village: 0.1 }, tint: { shopWindow: '#8fb8ff' }, rig: { e1: [0.1, '#8fc0ff', 'down'] }, spot: { Mabel: 0.42 } }, SHOP),
+  shopMap: L({ sky: 0.55, amb: ['#5a6a80', 0.1], src: { shopFace: 0.4, shopLamp: 0.6, shopWindow: 0.24, village: 0.1 }, tint: { shopWindow: '#8fb8ff' }, rig: { e1: [0.1, '#8fc0ff', 'down'] }, spot: { Mabel: 0.42 } }, SHOP),
   shopCold: L({ amb: ['#8a94a8', 0.13], src: { shopFace: 0.5, shopLamp: 0.4, shopWindow: 0.4 }, tint: { shopFace: '#f0ead8', shopWindow: '#dfeaff' } }, SHOP),
-  colin: L({ amb: ['#8a6a68', 0.1], key: ['#ffd8b4', 0.05], src: { shopFace: 0.4, shopLamp: 0.62, shopWindow: 0.44, village: 0.12 }, tint: { shopWindow: '#ffc890' }, spot: { Colin: 0.62 } }, SHOP),
+  colin: L({ sky: 0.75, amb: ['#8a6a68', 0.1], key: ['#ffd8b4', 0.05], src: { shopFace: 0.4, shopLamp: 0.62, shopWindow: 0.44, village: 0.12 }, tint: { shopWindow: '#ffc890' }, spot: { Colin: 0.62 } }, SHOP),
   colinBrass: L({ amb: ['#a07a58', 0.14], src: { shopFace: 0.56, shopLamp: 0.84, shopWindow: 0.62, village: 0.26 }, tint: { shopWindow: '#ffbe70' }, rig: { e1: [0.26, '#ffb84a', 'fanA'], e2: [0.22, '#ff8a5a', 'fanB'] }, spot: { Colin: 0.6 } }, SHOP),
   colinBig: L({ amb: ['#a8785c', 0.16], src: { shopFace: 0.6, shopLamp: 0.88, shopWindow: 0.66, village: 0.34 }, tint: { shopWindow: '#ffb464' }, rig: { e1: [0.3, '#ffb84a', 'down'], e2: [0.28, '#ff6f7e', 'fanA'], e3: [0.2, '#ffd890', 'down'] }, spot: { Colin: 0.66 } }, SHOP),
   // the hall, and the shop beside it
   split: L({ src: { hallTubes: 0.62, hallFace: 0.4, splitLamp: 0.5, splitFace: 0.22 } }, HALL),
   splitHall: L({ src: { hallTubes: 0.72, hallFace: 0.46, splitLamp: 0.3, splitFace: 0.08, hallSide: 0.12 }, rig: { e1: [0.14, '#dff0e2', 'down'], e2: [0.1, '#6fc4ff', 'down'] } }, HALL),
-  splitShop: L({ src: { hallTubes: 0.22, hallFace: 0.12, splitLamp: 0.8, splitFace: 0.6 }, spot: { Mabel: 0.3 } }, HALL),
-  splitBoth: L({ amb: ['#9aa098', 0.15], src: { hallTubes: 0.72, hallFace: 0.46, splitLamp: 0.76, splitFace: 0.5, hallSide: 0.26, hallBack: 0.24 }, tint: { hallSide: '#ff7ac0' }, rig: { e1: [0.22, '#ffd27a', 'down'], e2: [0.22, '#4fb4ff', 'fanA'], e3: [0.16, '#ff6fae', 'down'] } }, HALL),
-  strut: L({ amb: ['#5a5a90', 0.13], src: { hallTubes: 0.36, hallFace: 0.32, splitLamp: 0.5, splitFace: 0.34, hallSide: 0.46, hallBack: 0.42 }, tint: { hallSide: '#ff5fae', hallBack: '#4f8cff' }, rig: { e1: [0.24, '#ffc24a', 'cross'], e2: [0.26, '#3fa0ff', 'fanA'], e3: [0.22, '#ff4f9e', 'fanB'] }, fog: 0.12 }, HALL),
-  roof: L({ src: { moon: 0.5, frontC: 0.06 }, prac: { '*': 1 } }, NIGHT),
+  splitShop: L({ sky: 0.6, src: { hallTubes: 0.22, hallFace: 0.12, splitLamp: 0.8, splitFace: 0.6 }, spot: { Mabel: 0.3 } }, HALL),
+  splitBoth: L({ sky: 0.75, amb: ['#9aa098', 0.15], src: { hallTubes: 0.72, hallFace: 0.46, splitLamp: 0.76, splitFace: 0.5, hallSide: 0.26, hallBack: 0.24 }, tint: { hallSide: '#ff7ac0' }, rig: { e1: [0.22, '#ffd27a', 'down'], e2: [0.22, '#4fb4ff', 'fanA'], e3: [0.16, '#ff6fae', 'down'] } }, HALL),
+  strut: L({ sky: 0.45, amb: ['#5a5a90', 0.13], src: { hallTubes: 0.36, hallFace: 0.32, splitLamp: 0.5, splitFace: 0.34, hallSide: 0.46, hallBack: 0.42 }, tint: { hallSide: '#ff5fae', hallBack: '#4f8cff' }, rig: { e1: [0.24, '#ffc24a', 'cross'], e2: [0.26, '#3fa0ff', 'fanA'], e3: [0.22, '#ff4f9e', 'fanB'] }, fog: 0.12 }, HALL),
+  roof: L({ src: { moon: 0.5, frontC: 0.06 } }, NIGHT),
   hall: HALL,
-  question: L({ amb: ['#6a7a80', 0.07], src: { hallTubes: 0.26, hallFace: 0.22, hallLamp: 1.15 } }, HALL),
-  mambo: L({ amb: ['#8a7a68', 0.12], src: { hallTubes: 0.4, hallFace: 0.4, hallLamp: 0.8, hallSide: 0.44, hallBack: 0.26 }, rig: { e1: [0.22, '#ffc04a', 'down'], e2: [0.2, '#ff6a3a', 'fanA'] }, fog: 0.08 }, HALL),
+  question: L({ sky: 0.7, amb: ['#6a7a80', 0.07], src: { hallTubes: 0.26, hallFace: 0.22, hallLamp: 1.15 } }, HALL),
+  mambo: L({ sky: 0.7, amb: ['#8a7a68', 0.12], src: { hallTubes: 0.4, hallFace: 0.4, hallLamp: 0.8, hallSide: 0.44, hallBack: 0.26 }, rig: { e1: [0.22, '#ffc04a', 'down'], e2: [0.2, '#ff6a3a', 'fanA'] }, fog: 0.08 }, HALL),
   mamboBig: L({ amb: ['#a08058', 0.15], src: { hallTubes: 0.46, hallFace: 0.48, hallLamp: 0.8, hallSide: 0.6, hallBack: 0.44 }, tint: { hallBack: '#ff4f7a' }, rig: { e1: [0.3, '#ffc04a', 'cross'], e2: [0.3, '#ff5a2a', 'fanA'], e3: [0.24, '#30c0b0', 'fanB'] }, fog: 0.1 }, HALL),
-  mamboQuiet: L({ amb: ['#5a4a60', 0.09], src: { hallTubes: 0.12, hallFace: 0.2, hallLamp: 1.1, hallSide: 0.3 }, rig: { e2: [0.14, '#ff6a3a', 'fanB'] }, fog: 0.1 }, HALL),
+  mamboQuiet: L({ sky: 0.4, amb: ['#5a4a60', 0.09], src: { hallTubes: 0.12, hallFace: 0.2, hallLamp: 1.1, hallSide: 0.3 }, rig: { e2: [0.14, '#ff6a3a', 'fanB'] }, fog: 0.1 }, HALL),
   hatch: L({ amb: ['#7a8a92', 0.09], src: { hallTubes: 0.4, hallFace: 0.26, hallLamp: 0.66 }, spot: { Mabel: 0.6 } }, HALL),
-  hush: L({ amb: ['#55709a', 0.09], src: { hallTubes: 0.18, hallFace: 0.2, hallLamp: 0.5, hallBack: 0.2 }, spot: { Mabel: 0.55 } }, HALL),
-  ballad: L({ amb: ['#46609a', 0.09], src: { hallTubes: 0.1, hallFace: 0.16, hallLamp: 0.36, hallBack: 0.36, hallSide: 0.1 }, tint: { hallSide: '#8fa8ff' }, rig: { e2: [0.08, '#5f86ff', 'down'] }, spot: { Mabel: 0.8 } }, HALL),
-  strange: L({ amb: ['#46407a', 0.1], src: { hallTubes: 0.08, hallFace: 0.16, hallLamp: 0.3, hallSide: 0.42, hallBack: 0.56 }, tint: { hallSide: '#5fffb0', hallBack: '#a04fff' }, rig: { e1: [0.16, '#9a5fff', 'fanB'], e2: [0.18, '#40d890', 'cross'] }, spot: { Mabel: 0.66 }, fog: 0.16 }, HALL),
-  court: L({ amb: ['#5a3a3a', 0.1], src: { hallTubes: 0.06, hallFace: 0.32, hallLamp: 0.7, hallSide: 0.52, hallBack: 0.5 }, tint: { hallSide: '#ffb04a', hallBack: '#ff3f4a' }, rig: { e1: [0.2, '#ffd07a', 'down'], e2: [0.24, '#ff3a3a', 'fanA'] }, spot: { Mabel: 0.36, Crisp: 0.4 }, fog: 0.14 }, HALL),
-  storm: L({ amb: ['#3a4a90', 0.12], src: { hallFace: 0.3, hallLamp: 0.3, hallSide: 0.68, hallBack: 0.75 }, tint: { hallSide: '#ff5a2a', hallBack: '#4a7cff' }, rig: { e1: [0.28, '#ff7a3a', 'cross'], e2: [0.34, '#3f7cff', 'fanA'], e3: [0.28, '#ffffff', 'fanB'] }, spot: { Mabel: 0.72 }, fog: 0.2 }, HALL),
-  small: L({ amb: ['#3a4a78', 0.07], src: { hallFace: 0.06, hallLamp: 0.8, hallBack: 0.16 }, spot: { Mabel: 0.5 } }, HALL),
-  chair: L({ amb: ['#3a4a78', 0.05], src: { hallLamp: 0.85 } }, HALL),
+  hush: L({ sky: 0.6, amb: ['#55709a', 0.09], src: { hallTubes: 0.18, hallFace: 0.2, hallLamp: 0.5, hallBack: 0.2 }, spot: { Mabel: 0.55 } }, HALL),
+  ballad: L({ sky: 0.5, amb: ['#46609a', 0.09], src: { hallTubes: 0.1, hallFace: 0.16, hallLamp: 0.36, hallBack: 0.36, hallSide: 0.1 }, tint: { hallSide: '#8fa8ff' }, rig: { e2: [0.08, '#5f86ff', 'down'] }, spot: { Mabel: 0.8 } }, HALL),
+  strange: L({ sky: 0.4, amb: ['#46407a', 0.1], src: { hallTubes: 0.08, hallFace: 0.16, hallLamp: 0.3, hallSide: 0.42, hallBack: 0.56 }, tint: { hallSide: '#5fffb0', hallBack: '#a04fff' }, rig: { e1: [0.16, '#9a5fff', 'fanB'], e2: [0.18, '#40d890', 'cross'] }, spot: { Mabel: 0.66 }, fog: 0.16 }, HALL),
+  court: L({ sky: 0.4, amb: ['#5a3a3a', 0.1], src: { hallTubes: 0.06, hallFace: 0.32, hallLamp: 0.7, hallSide: 0.52, hallBack: 0.5 }, tint: { hallSide: '#ffb04a', hallBack: '#ff3f4a' }, rig: { e1: [0.2, '#ffd07a', 'down'], e2: [0.24, '#ff3a3a', 'fanA'] }, spot: { Mabel: 0.36, Crisp: 0.4 }, fog: 0.14 }, HALL),
+  storm: L({ sky: 0.6, amb: ['#3a4a90', 0.12], src: { hallFace: 0.3, hallLamp: 0.3, hallSide: 0.68, hallBack: 0.75 }, tint: { hallSide: '#ff5a2a', hallBack: '#4a7cff' }, rig: { e1: [0.28, '#ff7a3a', 'cross'], e2: [0.34, '#3f7cff', 'fanA'], e3: [0.28, '#ffffff', 'fanB'] }, spot: { Mabel: 0.72 }, fog: 0.2 }, HALL),
+  small: L({ sky: 0.35, amb: ['#3a4a78', 0.07], src: { hallFace: 0.06, hallLamp: 0.8, hallBack: 0.16 }, spot: { Mabel: 0.5 } }, HALL),
+  chair: L({ sky: 0.25, amb: ['#3a4a78', 0.05], src: { hallLamp: 0.85 } }, HALL),
   // the clipboard
   busLight: L({ src: { busStop: 0.5, sun: 0.8 }, spot: {} }, DAY),
-  clipVerse: L({ amb: ['#7f98b8', 0.22], src: { sun: 0.3, frontL: 0.06, frontC: 0.1, frontR: 0.06, village: 0.3, skyL: 0.34, skyR: 0.34 }, rig: { e2: [0.1, '#a8c4ff', 'down'], e3: [0.1, '#a8c4ff', 'down'] }, spot: { Crisp: 1.25 } }, DAY),
-  clipChorus: L({ amb: ['#9aa0b8', 0.28], src: { sun: 0.46, frontL: 0.14, frontC: 0.18, frontR: 0.14, village: 0.4, skyL: 0.4, skyR: 0.4 }, tint: { skyL: '#ff6a5a', skyR: '#6fa8ff' }, rig: { e1: [0.22, '#ffffff', 'cross'], e2: [0.3, '#ff3a3a', 'fanA'], e3: [0.26, '#ffd23f', 'fanB'], e4: [0.18, '#ff3a3a', 'down'] }, spot: { Crisp: 1.2 }, fog: 0.08 }, DAY),
-  clipBridge: L({ amb: ['#4a5a88', 0.15], src: { sun: 0.1, frontC: 0.05, village: 0.14, skyL: 0.3, skyR: 0.3 }, rig: { e2: [0.14, '#6f8cff', 'fanB'], e3: [0.1, '#ff3a3a', 'down'] }, spot: { Crisp: 1.3 }, fog: 0.1 }, DAY),
-  clipFreeze: L({ amb: ['#8fa4c8', 0.22], src: { sun: 0.3, frontC: 0.1, village: 0.3, skyL: 0.3, skyR: 0.3 }, spot: { Crisp: 1.35 } }, DAY),
+  clipVerse: L({ sky: 0.6, amb: ['#7f98b8', 0.22], src: { sun: 0.3, frontL: 0.06, frontC: 0.1, frontR: 0.06, village: 0.3, skyL: 0.34, skyR: 0.34 }, rig: { e2: [0.1, '#a8c4ff', 'down'], e3: [0.1, '#a8c4ff', 'down'] }, spot: { Crisp: 1.25 } }, DAY),
+  clipChorus: L({ sky: 0.7, amb: ['#9aa0b8', 0.28], src: { sun: 0.46, frontL: 0.14, frontC: 0.18, frontR: 0.14, village: 0.4, skyL: 0.4, skyR: 0.4 }, tint: { skyL: '#ff6a5a', skyR: '#6fa8ff' }, rig: { e1: [0.22, '#ffffff', 'cross'], e2: [0.3, '#ff3a3a', 'fanA'], e3: [0.26, '#ffd23f', 'fanB'], e4: [0.18, '#ff3a3a', 'down'] }, spot: { Crisp: 1.2 }, fog: 0.08 }, DAY),
+  clipBridge: L({ sky: 0.36, amb: ['#4a5a88', 0.15], src: { sun: 0.1, frontC: 0.05, village: 0.14, skyL: 0.3, skyR: 0.3 }, rig: { e2: [0.14, '#6f8cff', 'fanB'], e3: [0.1, '#ff3a3a', 'down'] }, spot: { Crisp: 1.3 }, fog: 0.1 }, DAY),
+  clipFreeze: L({ sky: 0.6, amb: ['#8fa4c8', 0.22], src: { sun: 0.3, frontC: 0.1, village: 0.3, skyL: 0.3, skyR: 0.3 }, spot: { Crisp: 1.35 } }, DAY),
   // the fete
   fete: L({ amb: ['#c4d8ea', 0.44], src: { sun: 1.02, village: 0.56 }, rig: { e1: [0.1, '#fff0c8', 'down'], e2: [0.12, '#ffe9c8', 'down'] } }, DAY),
-  feteGroove: L({ amb: ['#b8c4d8', 0.36], src: { sun: 0.8, frontC: 0.26, village: 0.46 }, rig: { e1: [0.22, '#ffd24a', 'down'], e2: [0.26, '#ff5a6a', 'fanA'], e3: [0.24, '#3fb8ff', 'fanB'] }, fog: 0.06 }, DAY),
-  feteHook: L({ amb: ['#c8c8dc', 0.4], src: { sun: 0.9, frontL: 0.26, frontC: 0.3, frontR: 0.26, village: 0.54 }, rig: { e1: [0.32, '#ffd24a', 'cross'], e2: [0.36, '#ff4a5a', 'fanA'], e3: [0.34, '#2fb0ff', 'fanB'], e4: [0.28, '#5fd86a', 'down'], fohm: [0.12, '#fff0c8', 'down'] }, fog: 0.07 }, DAY),
-  feteTalk: L({ amb: ['#8fa0b8', 0.26], src: { sun: 0.4, frontC: 0.16, village: 0.26 }, rig: { e2: [0.14, '#6f8cff', 'down'] }, spot: { Crisp: 0.6 } }, DAY),
-  feteSad: L({ amb: ['#a8b8c8', 0.34], src: { sun: 0.5, frontC: 0.2, village: 0.36 }, tint: { sun: '#e8eaf0', village: '#e0e4ea' }, rig: { e2: [0.05, '#dfe8f4', 'down'] } }, DAY),
+  feteGroove: L({ sky: 0.8, amb: ['#b8c4d8', 0.36], src: { sun: 0.8, frontC: 0.26, village: 0.46 }, rig: { e1: [0.22, '#ffd24a', 'down'], e2: [0.26, '#ff5a6a', 'fanA'], e3: [0.24, '#3fb8ff', 'fanB'] }, fog: 0.06 }, DAY),
+  feteHook: L({ sky: 0.9, amb: ['#c8c8dc', 0.4], src: { sun: 0.9, frontL: 0.26, frontC: 0.3, frontR: 0.26, village: 0.54 }, rig: { e1: [0.32, '#ffd24a', 'cross'], e2: [0.36, '#ff4a5a', 'fanA'], e3: [0.34, '#2fb0ff', 'fanB'], e4: [0.28, '#5fd86a', 'down'], fohm: [0.12, '#fff0c8', 'down'] }, fog: 0.07 }, DAY),
+  feteTalk: L({ sky: 0.6, amb: ['#8fa0b8', 0.26], src: { sun: 0.4, frontC: 0.16, village: 0.26 }, rig: { e2: [0.14, '#6f8cff', 'down'] }, spot: { Crisp: 0.6 } }, DAY),
+  feteSad: L({ sky: 0.75, amb: ['#a8b8c8', 0.34], src: { sun: 0.5, frontC: 0.2, village: 0.36 }, tint: { sun: '#e8eaf0', village: '#e0e4ea' }, rig: { e2: [0.05, '#dfe8f4', 'down'] } }, DAY),
   // twenty years a fool
   packing: L({ amb: ['#8a90a0', 0.12], src: { shopFace: 0.46, shopLamp: 0.4, shopWindow: 0.62 }, tint: { shopWindow: '#fff0d0' } }, SHOP),
-  fool: L({ amb: ['#5a6a90', 0.09], src: { shopFace: 0.24, shopLamp: 0.4, shopWindow: 0.5, village: 0.08 }, tint: { shopWindow: '#ffe2b4' }, spot: { Mabel: 0.6 } }, SHOP),
-  foolBig: L({ amb: ['#6a7098', 0.11], src: { shopFace: 0.32, shopLamp: 0.5, shopWindow: 0.66, village: 0.16, skyL: 0.2, skyR: 0.2 }, tint: { shopWindow: '#ffd898' }, rig: { e2: [0.16, '#7f9cff', 'down'], e3: [0.12, '#ffc890', 'down'] }, spot: { Mabel: 0.72 } }, SHOP),
-  foolHush: L({ amb: ['#46567e', 0.07], src: { shopFace: 0.12, shopLamp: 0.3, shopWindow: 0.36, village: 0.05 }, spot: { Mabel: 0.6 } }, SHOP),
-  foolTwo: L({ amb: ['#7a7a98', 0.13], src: { shopFace: 0.36, shopLamp: 0.56, shopWindow: 0.74, village: 0.22, skyL: 0.24, skyR: 0.24 }, tint: { shopWindow: '#ffcf86' }, rig: { e2: [0.22, '#8fa8ff', 'fanB'], e3: [0.18, '#ffbf7a', 'down'] }, spot: { Mabel: 0.72, Colin: 0.45 } }, SHOP),
+  fool: L({ sky: 0.42, amb: ['#5a6a90', 0.09], src: { shopFace: 0.24, shopLamp: 0.4, shopWindow: 0.5, village: 0.08 }, tint: { shopWindow: '#ffe2b4' }, spot: { Mabel: 0.6 } }, SHOP),
+  foolBig: L({ sky: 0.6, amb: ['#6a7098', 0.11], src: { shopFace: 0.32, shopLamp: 0.5, shopWindow: 0.66, village: 0.16, skyL: 0.2, skyR: 0.2 }, tint: { shopWindow: '#ffd898' }, rig: { e2: [0.16, '#7f9cff', 'down'], e3: [0.12, '#ffc890', 'down'] }, spot: { Mabel: 0.72 } }, SHOP),
+  foolHush: L({ sky: 0.28, amb: ['#46567e', 0.07], src: { shopFace: 0.12, shopLamp: 0.3, shopWindow: 0.36, village: 0.05 }, spot: { Mabel: 0.6 } }, SHOP),
+  foolTwo: L({ sky: 0.7, amb: ['#7a7a98', 0.13], src: { shopFace: 0.36, shopLamp: 0.56, shopWindow: 0.74, village: 0.22, skyL: 0.24, skyR: 0.24 }, tint: { shopWindow: '#ffcf86' }, rig: { e2: [0.22, '#8fa8ff', 'fanB'], e3: [0.18, '#ffbf7a', 'down'] }, spot: { Mabel: 0.72, Colin: 0.45 } }, SHOP),
   // the garden and the club
-  garden: L({ amb: ['#c09a80', 0.24], key: ['#ffdca8', 0.05], rim: ['#ffc070', 0.24], fog: 0.08, src: { sunLow: 1.05, gardenFace: 0.44, village: 0.34, skyR: 0.16 }, tint: { village: '#ffc27a' }, prac: { '*': 0.5 } }),
+  garden: L({ amb: ['#c09a80', 0.24], key: ['#ffdca8', 0.05], rim: ['#ffc070', 0.24], fog: 0.08, src: { sunLow: 1.05, gardenFace: 0.44, village: 0.34, skyR: 0.16 }, tint: { village: '#ffc27a' } }),
   club: CLUB,
   clubChorus: L({ amb: ['#3a2468', 0.16], src: { clubL: 0.9, clubR: 0.8, clubBack: 0.7, gardenFace: 0.36 }, rig: { e1: [0.22, '#ffd27a', 'cross'], e2: [0.32, '#7a3cff', 'fanA'], e3: [0.34, '#ff3f9a', 'fanB'], e4: [0.24, '#3f8cff', 'down'] }, ball: 1 }, CLUB),
   clubVerse: L({ src: { clubL: 0.5, clubR: 0.4, clubBack: 0.42, gardenFace: 0.26 }, ball: 0.5, spot: { Dot: 0.85 } }, CLUB),
   clubFile: L({ src: { clubL: 0.3, clubR: 0.26, clubBack: 0.3, gardenFace: 0.42 }, ball: 0.3, spot: { Dot: 0.9 } }, CLUB),
-  clubFade: L({ amb: ['#5a3c60', 0.15], src: { clubL: 0.5, clubR: 0.45, clubBack: 0.4, sunLow: 0.24, gardenFace: 0.32 }, ball: 0.5, spot: { Dot: 0.45, Mabel: 0.4 } }, CLUB),
+  clubFade: L({ sky: 0.34, amb: ['#5a3c60', 0.15], src: { clubL: 0.5, clubR: 0.45, clubBack: 0.4, sunLow: 0.24, gardenFace: 0.32 }, ball: 0.5, spot: { Dot: 0.45, Mabel: 0.4 } }, CLUB),
   // the fete after dark
   dusk: FETEN,
-  heart: L({ amb: ['#28305e', 0.1], src: { bulbsL: 0.36, bulbsC: 0.42, bulbsR: 0.36, moon: 0.26, frontC: 0.1 }, spot: { Crisp: 0.6 } }, FETEN),
-  recVerse: L({ src: { bulbsL: 0.52, bulbsC: 0.52, bulbsR: 0.52, frontC: 0.12 }, rig: { e2: [0.18, '#3f6cff', 'down'], e3: [0.16, '#ff5fae', 'down'] }, spot: { Crisp: 0.8 } }, FETEN),
-  recChorus: L({ amb: ['#4a4080', 0.2], src: { bulbsL: 0.86, bulbsC: 0.8, bulbsR: 0.86, frontC: 0.26, moon: 0.44 }, rig: { e1: [0.26, '#ffd24a', 'cross'], e2: [0.36, '#3f8cff', 'fanA'], e3: [0.34, '#ff4fa8', 'fanB'], e4: [0.26, '#40d8c0', 'down'] }, spot: { Crisp: 0.7 }, fog: 0.16 }, FETEN),
-  sketch: L({ amb: ['#c8c8c8', 0.3], key: ['#ffffff', 0.05], rim: ['#ffffff', 0.3], src: { bulbsL: 0.12, bulbsC: 0.12, bulbsR: 0.12, frontL: 0.3, frontC: 0.42, frontR: 0.3, moon: 0.5, village: 0.2 }, tint: { frontL: '#ffffff', frontC: '#ffffff', frontR: '#ffffff', moon: '#ffffff', village: '#ffffff', bulbsL: '#ffffff', bulbsC: '#ffffff', bulbsR: '#ffffff' }, rig: { e2: [0.2, '#ffffff', 'cross'] }, spot: { Crisp: 0.5 }, prac: { '*': 0.3 }, fog: 0.05 }, FETEN),
-  phone: L({ amb: ['#26305c', 0.11], src: { bulbsL: 0.34, bulbsC: 0.34, bulbsR: 0.34, moon: 0.4, frontC: 0.16 }, tint: { frontC: '#cfdcff' }, spot: { Crisp: 0.5 } }, FETEN),
-  oneMan: L({ amb: ['#26305c', 0.09], src: { bulbsL: 0.26, bulbsC: 0.3, bulbsR: 0.26, moon: 0.4, frontC: 0.08 }, spot: { Colin: 0.8 } }, FETEN),
+  heart: L({ sky: 0.8, amb: ['#28305e', 0.1], src: { bulbsL: 0.36, bulbsC: 0.42, bulbsR: 0.36, moon: 0.26, frontC: 0.1 }, spot: { Crisp: 0.6 } }, FETEN),
+  recVerse: L({ sky: 0.8, src: { bulbsL: 0.52, bulbsC: 0.52, bulbsR: 0.52, frontC: 0.12 }, rig: { e2: [0.18, '#3f6cff', 'down'], e3: [0.16, '#ff5fae', 'down'] }, spot: { Crisp: 0.8 } }, FETEN),
+  recChorus: L({ amb: ['#40408c', 0.13], src: { bulbsL: 0.8, bulbsC: 0.74, bulbsR: 0.8, frontC: 0.15, moon: 0.44 }, rig: { e1: [0.26, '#ffd24a', 'cross'], e2: [0.36, '#3f8cff', 'fanA'], e3: [0.34, '#ff4fa8', 'fanB'], e4: [0.26, '#40d8c0', 'down'] }, spot: { Crisp: 0.7 }, fog: 0.16 }, FETEN),
+  sketch: L({ amb: ['#c8c8c8', 0.3], key: ['#ffffff', 0.05], rim: ['#ffffff', 0.3], src: { bulbsL: 0.12, bulbsC: 0.12, bulbsR: 0.12, frontL: 0.3, frontC: 0.42, frontR: 0.3, moon: 0.5, village: 0.2 }, tint: { frontL: '#ffffff', frontC: '#ffffff', frontR: '#ffffff', moon: '#ffffff', village: '#ffffff', bulbsL: '#ffffff', bulbsC: '#ffffff', bulbsR: '#ffffff' }, rig: { e2: [0.2, '#ffffff', 'cross'] }, spot: { Crisp: 0.5 }, fog: 0.05 }, FETEN),
+  phone: L({ sky: 0.8, amb: ['#26305c', 0.11], src: { bulbsL: 0.34, bulbsC: 0.34, bulbsR: 0.34, moon: 0.4, frontC: 0.16 }, tint: { frontC: '#cfdcff' }, spot: { Crisp: 0.5 } }, FETEN),
+  oneMan: L({ sky: 0.7, amb: ['#26305c', 0.09], src: { bulbsL: 0.26, bulbsC: 0.3, bulbsR: 0.26, moon: 0.4, frontC: 0.08 }, spot: { Colin: 0.8 } }, FETEN),
   // Sunday
   early: L({ amb: ['#c0cbd8', 0.36], src: { sun: 0.7, frontC: 0.22, village: 0.5 }, tint: { sun: '#ffd49a', village: '#ffdcae' } }, DAY),
-  stamps: L({ amb: ['#7f90b0', 0.22], src: { sun: 0.4, frontC: 0.14, village: 0.28, skyL: 0.34, skyR: 0.34 }, tint: { sun: '#ffd49a' }, rig: { e2: [0.24, '#ff9a3a', 'down'], e3: [0.2, '#ff9a3a', 'down'] }, spot: { Colin: 0.8 } }, DAY),
+  stamps: L({ sky: 0.62, amb: ['#7f90b0', 0.22], src: { sun: 0.4, frontC: 0.14, village: 0.28, skyL: 0.34, skyR: 0.34 }, tint: { sun: '#ffd49a' }, rig: { e2: [0.24, '#ff9a3a', 'down'], e3: [0.2, '#ff9a3a', 'down'] }, spot: { Colin: 0.8 } }, DAY),
   finchAll: L({ amb: ['#a8b0c4', 0.34], src: { sun: 0.8, frontL: 0.24, frontC: 0.3, frontR: 0.24, village: 0.5, skyL: 0.36, skyR: 0.36 }, tint: { sun: '#ffd49a' }, rig: { e1: [0.3, '#ffd27a', 'cross'], e2: [0.4, '#ff7a2a', 'fanA'], e3: [0.36, '#ffb03a', 'fanB'], e4: [0.3, '#ff5a3a', 'down'], fohm: [0.14, '#fff0d0', 'down'] }, fog: 0.08 }, DAY),
   faces: L({ src: { sun: 0.88, frontC: 0.28 } }, DAY),
-  secret: L({ amb: ['#a8bcd8', 0.32], src: { sun: 0.7, frontC: 0.2, village: 0.48 }, tint: { sun: '#ffe0a8' }, rig: { e2: [0.1, '#ffd08a', 'down'] }, spot: { Mabel: 0.3, Colin: 0.3 } }, DAY),
+  secret: L({ sky: 0.85, amb: ['#a8bcd8', 0.32], src: { sun: 0.7, frontC: 0.2, village: 0.48 }, tint: { sun: '#ffe0a8' }, rig: { e2: [0.1, '#ffd08a', 'down'] }, spot: { Mabel: 0.3, Colin: 0.3 } }, DAY),
   climb: L({ amb: ['#b8c4dc', 0.38], src: { sun: 0.86, frontL: 0.22, frontC: 0.26, frontR: 0.22, village: 0.58 }, tint: { sun: '#ffdca0' }, rig: { e2: [0.26, '#ffc05a', 'fanB'], e3: [0.24, '#7fc4ff', 'down'] } }, DAY),
-  kiss: L({ amb: ['#b098a8', 0.3], src: { sun: 0.6, frontC: 0.16, village: 0.5 }, tint: { sun: '#ffcf90', village: '#ffc890' }, rig: { e2: [0.24, '#ff7f9a', 'fanB'], e3: [0.22, '#ffc05a', 'down'] }, spot: { Mabel: 0.55, Colin: 0.55 } }, DAY),
+  kiss: L({ sky: 0.7, amb: ['#b098a8', 0.3], src: { sun: 0.6, frontC: 0.16, village: 0.5 }, tint: { sun: '#ffcf90', village: '#ffc890' }, rig: { e2: [0.24, '#ff7f9a', 'fanB'], e3: [0.22, '#ffc05a', 'down'] }, spot: { Mabel: 0.55, Colin: 0.55 } }, DAY),
   atLast: L({ amb: ['#d0d8e8', 0.46], src: { sun: 1.02, frontL: 0.32, frontC: 0.36, frontR: 0.32, village: 0.7, skyL: 0.36, skyR: 0.36 }, tint: { sun: '#ffe0a4' }, rig: { e1: [0.34, '#ffd27a', 'cross'], e2: [0.44, '#ffb03a', 'fanA'], e3: [0.42, '#ff6f9a', 'fanB'], e4: [0.34, '#5fc0ff', 'down'], fohm: [0.16, '#fff0d0', 'down'] }, fog: 0.07 }, DAY),
 };
 /* ---- THE CUES: per scene, [when, look, fade, beat?]. `when`: seconds of the scene; 'name' or 'name+2': a cue of show.json; '@section', '@section+4',
@@ -245,7 +250,8 @@ const B = (k, every = 1, col = null) => ({ k, every, col });
 const PARTY = ['#ff4a5a', '#ffd24a', '#2fb0ff', '#5fd86a'], WARM = ['#ffb03a', '#ff7a4a', '#ffd27a'], COOL = ['#3f8cff', '#ff4fa8', '#40d8c0'];
 export const CUES = {
   'wks-prologue': [[0, 'login', 0.6], [41, 'loginRed', 0.5], [48.95, 'dark', 0.3]],
-  'wks-a1-s1': [[0, 'morning', 3.2], ['@verse 1', 'morning', 1, B(0.12, 4)], ['@chorus 1', 'chorus', 0.8, B(0.2, 2, WARM)], ['@break', 'day', 1], ['@verse 3', 'morning', 1.5, B(0.12, 4)], ['@chorus 2', 'chorus', 0.8, B(0.2, 2, WARM)], ['@the greeting', 'day', 2, B(0.1, 4)], ['@verse 4', 'mabelAlone', 1.6], ['@chorus 3', 'chorus', 0.8, B(0.22, 2, WARM)], ['@greeting 2', 'day', 1.6, B(0.12, 4)], ['@build', 'chorus', 6, B(0.2, 2, WARM)], ['@big finish', 'finish', 0.7, B(0.2, 2, WARM)], ['$', 'day', 3]],
+  'wks-code': [[0, 'code', 2.5], ['band', 'codeBand', 0.4]],
+  'wks-a1-s1': [[0, 'morning', 2.4], ['@verse 1', 'morning', 1, B(0.12, 4)], ['@chorus 1', 'chorus', 0.8, B(0.2, 2, WARM)], ['@break', 'day', 1], ['@verse 3', 'morning', 1.5, B(0.12, 4)], ['@chorus 2', 'chorus', 0.8, B(0.2, 2, WARM)], ['@the greeting', 'day', 2, B(0.1, 4)], ['@verse 4', 'mabelAlone', 1.6], ['@chorus 3', 'chorus', 0.8, B(0.22, 2, WARM)], ['@greeting 2', 'day', 1.6, B(0.12, 4)], ['@build', 'chorus', 6, B(0.2, 2, WARM)], ['@big finish', 'finish', 0.7, B(0.2, 2, WARM)], ['$', 'day', 3]],
   'wks-a1-s2': [[0, 'shop', 2.5], ['@', 'shopSong', 3, B(0.1, 2)], ['@chorus 1', 'shopChorus', 0.8, B(0.18, 1, WARM)], ['@riff', 'shopSong', 1], ['@verse 2', 'shopMap', 1.6], ['@chorus 2', 'shopChorus', 0.8, B(0.18, 1, WARM)], ['$', 'shop', 3], ['teapot', 'shopCold', 2], ['shutters', 'shop', 1.5]],
   'wks-a1-s3': [[0, 'split', 2.5], ['@intro', 'splitHall', 2, B(0.12, 2)], ['@chorus 1', 'splitBoth', 0.8, B(0.2, 1, COOL)], ['@verse 2', 'splitShop', 1.4, B(0.08, 2)], ['@chorus 2', 'splitBoth', 0.8, B(0.2, 1, COOL)], ['@the middle', 'splitShop', 2], ['@verse 3', 'splitHall', 1.2, B(0.14, 2)], ['@chorus 3', 'splitBoth', 0.8, B(0.22, 1, COOL)], ['@strut 1', 'strut', 1, B(0.24, 1, COOL)], ['@strut 3', 'splitBoth', 2, B(0.2, 1, COOL)], ['@strut 4 and fade', 'strut', 3, B(0.16, 1, COOL)], ['$', 'split', 1.2], ['roof', 'roof', 3]],
   'wks-a1-s4': [[0, 'day', 2.5], ['bus', 'busLight', 3], ['crisp', 'clipFreeze', 1.2], ['@verse 1', 'clipVerse', 0.5, B(0.12, 2)], ['@pre-chorus 1b', 'clipBridge', 3, B(0.14, 2)], ['@chorus 1', 'clipChorus', 0.25, B(0.24, 1, ['#ff3a3a', '#ffd23f', '#ffffff'])], ['@verse 2', 'clipVerse', 0.6, B(0.12, 2)], ['@pre-chorus 2b', 'clipBridge', 3, B(0.14, 2)], ['@chorus 2', 'clipChorus', 0.25, B(0.24, 1, ['#ff3a3a', '#ffd23f', '#ffffff'])], ['@bridge', 'clipBridge', 0.8, B(0.16, 1)], ['@final chorus, pass 1', 'clipChorus', 0.25, B(0.26, 1, ['#ff3a3a', '#ffd23f', '#ffffff'])], ['@last hit', 'clipFreeze', 0.15], ['$+4', 'day', 4]],
@@ -282,15 +288,15 @@ function cuesOf(D, seg) {
 const FLAT = new Map();
 function flat(name) {
   let f = FLAT.get(name); if (f) return f; const o = LOOKS[name] || DARK, ck = v => rgb(v[0]).map(c => c * v[1]);
-  f = { name, amb: ck(o.amb), key: ck(o.key), rim: ck(o.rim), fog: o.fog, house: o.house, work: o.work, bloom: o.bloom, gloss: o.gloss, ball: o.ball, screen: o.screen, src: {}, rig: {}, spot: Object.assign({}, o.spot), prac: o.prac };
+  f = { name, amb: ck(o.amb), key: ck(o.key), rim: ck(o.rim), fog: o.fog, house: o.house, work: o.work, bloom: o.bloom, gloss: o.gloss, ball: o.ball, sky: o.sky, glow: name === 'dark' ? 0 : o.glow, src: {}, rig: {}, spot: Object.assign({}, o.spot) };
   for (const [k, v] of Object.entries(o.src)) if (v > 0) f.src[k] = rgb(o.tint[k] || SRC[k].col).map(c => c * v);
   for (const [g, [lv, col, foc]] of Object.entries(o.rig)) if (lv > 0) RIG[g].forEach((ch, i) => { f.rig[ch] = { l: lv, c: rgb(col), f: foc ? FOCUS[foc](g, i) : null, g }; });
   FLAT.set(name, f); return f;
 }
 const mx = (a, b, k) => a + (b - a) * k, mix3 = (a, b, k) => [mx(a[0], b[0], k), mx(a[1], b[1], k), mx(a[2], b[2], k)], Z3 = [0, 0, 0];
 function blend(a, b, k) {
-  const o = { name: k < 0.5 ? a.name : b.name, src: {}, rig: {}, spot: {}, pa: k >= 1 ? b.prac || b.pb : a.pa ? (a.pk >= 0.5 ? a.pb : a.pa) : a.prac, pb: b.prac || b.pb, pk: k };
-  for (const x of ['amb', 'key', 'rim']) o[x] = mix3(a[x], b[x], k); for (const x of ['fog', 'house', 'work', 'bloom', 'gloss', 'ball', 'screen']) o[x] = mx(a[x], b[x], k);
+  const o = { name: k < 0.5 ? a.name : b.name, exposure: 1, src: {}, rig: {}, spot: {} };
+  for (const x of ['amb', 'key', 'rim']) o[x] = mix3(a[x], b[x], k); for (const x of ['fog', 'house', 'work', 'bloom', 'gloss', 'ball', 'sky', 'glow']) o[x] = mx(a[x], b[x], k);
   for (const s of new Set([...Object.keys(a.src), ...Object.keys(b.src)])) o.src[s] = mix3(a.src[s] || Z3, b.src[s] || Z3, k);
   for (const s of new Set([...Object.keys(a.spot), ...Object.keys(b.spot)])) o.spot[s] = mx(a.spot[s] || 0, b.spot[s] || 0, k);
   for (const c of new Set([...Object.keys(a.rig), ...Object.keys(b.rig)])) { const p = a.rig[c], q = b.rig[c]; o.rig[c] = { l: mx(p ? p.l : 0, q ? q.l : 0, k), c: p && q ? mix3(p.c, q.c, k) : (q || p).c, f: q && q.f && (k > 0.02 || !p) ? q.f : p ? p.f : null, g: (q || p).g }; }
@@ -309,7 +315,7 @@ export function lightAt(D, P, opt = {}) {
   return finish(cur, seg, t, beat ? { ...beat, k: beat.k * (was ? 1 : bk) } : was ? { ...was, k: was.k * (1 - bk) } : null, D, opt);
 }
 function finish(o, seg, t, beat, D, opt) {
-  o.extra = []; o.pm = {}; if (!seg) return o; const s = seg.scene, id = s && s.id, song = s && s.songId && D.songs.get(s.songId), x = song ? t - s.song : 0;
+  o.extra = []; o.pulse = 1; if (!seg) return o; const s = seg.scene, id = s && s.id, song = s && s.songId && D.songs.get(s.songId), x = song ? t - s.song : 0;
   const mul = (k, f) => { if (o.src[k]) o.src[k] = o.src[k].map(v => v * f); };
   // THE BEAT: the rig's groups breathe on it and step through the colours, a group behind the next; the soft sources only a third as much
   if (beat && beat.k > 0.001 && (seg.k === 'bows' || (song && x > 0 && x < s.songSeconds))) {
@@ -317,17 +323,16 @@ function finish(o, seg, t, beat, D, opt) {
     const names = ['e1', 'e2', 'e3', 'e4'];
     for (const r of Object.values(o.rig)) { r.l *= f; if (beat.col && names.includes(r.g)) { const i = names.indexOf(r.g), C = beat.col, a = rgb(C[(((slow + i) % C.length) + C.length) % C.length]), b = rgb(C[(((slow + i - 1) % C.length) + C.length) % C.length]), u = q * beat.every / g.beats / 2 - slow; r.c = mix3(b, a, sm(u / 0.12)); } }
     for (const k of ['village', 'skyL', 'skyR', 'clubL', 'clubR', 'clubBack', 'hallSide', 'hallBack', 'shopWindow', 'bulbsL', 'bulbsC', 'bulbsR']) mul(k, fs);
-    o.pm.bulb = o.pm.string = o.pm.lamp = fs; o.beat = e * beat.k;
+    o.pulse = fs; o.beat = e * beat.k;
   }
   // the house lights of the Entr'acte: the curve the band's loudness is on; the light behind the curtain waits for the beat it goes up on
-  if (seg.k === 'entracte') { const E = D.entr, h = houseEnt(E, t), up = ramp(t, E.curtain - 0.2, E.curtain + 3), a = blend(flat('dark'), flat('interval'), h), b = blend(a, flat('fete'), up); b.extra = []; b.pm = {}; b.house = 0.92 * h; b.screen = 0.4 * (1 - ramp(t, 0, 4)); return spots(b, s, opt); }
+  if (seg.k === 'entracte') { const E = D.entr, h = houseEnt(E, t), up = ramp(t, E.curtain - 0.2, E.curtain + 3), a = blend(flat('dark'), flat('interval'), h), b = blend(a, flat('fete'), up); b.extra = []; b.pulse = 1; b.house = 0.92 * h; return spots(b, s, opt); }
   if (id === 'wks-prologue' || id === 'wks-epilogue') { mul('screen', 0.93 + 0.07 * noise(t * 5, 3)); }
   if (id === 'wks-a1-s4' || id === 'wks-a2-s5') {              // the bus: its lamps come round the corner from the audience's right, and go
     const b = s.cues.bus, X = -13 + 6 * ramp(t, b, b + 9), g = s.cues.busGone, k = win(t, b - 1, b + 3, b + 9, b + 13) + (g ? win(t, g, g + 2, g + 5, g + 8) * 0.5 : 0);
     if (k > 0.004) o.extra.push({ pos: [X, 1.3, 2.2], aim: [X + 8, 0.7, 2.6], cone: 22, r: 15, c: rgb('#fff2d0').map(v => v * 0.6 * k), fall: 0.008, in: 'stage', id: 'bus' });
   }
   if (id === 'wks-a1-s7' && x > 0) { const Q = song.sections.find(q => q[1] === 'the storm')[0]; if (x > Q) mul('hallBack', 0.86 + 0.14 * noise(t * 1.6, 8)); }
-  if (/^wks-a2-s4$/.test(id)) { o.pm.bulb = (o.pm.bulb ?? 1) * (0.95 + 0.05 * noise(t * 1.2, 4)); }
   if (o.ball > 0.01) o.ballAt = { p: [2.0, 4.6, 2.8], c: rgb('#ffe6d8'), w: o.ball, turn: t * 0.22 };
   return spots(o, s, opt);
 }
@@ -335,8 +340,6 @@ function spots(o, s, opt) {
   for (const [who, k] of Object.entries(o.spot)) { if (k < 0.004) continue; const p = (opt.where && opt.where(who)) || PLACE[(s && s.place) || 'green'], a = [p[0], (p[1] || 0) + 1.05, p[2]]; o.extra.push({ pos: SPOT.house, aim: a, cone: SPOT.cone, r: SPOT.r, c: rgb(SPOT.col).map(v => v * k), fall: SPOT.fall, in: 'stage', id: 'spot ' + who }); }
   return o;
 }
-const pracOf = (p, n) => { if (!p) return 0; if (p[n] !== undefined) return p[n]; const l = n.toLowerCase(); for (const k in p) if (k !== '*' && l.includes(k)) return p[k]; return p['*'] ?? 0; };
-export function practical(o, name) { const v = mx(pracOf(o.pa, name), pracOf(o.pb, name), o.pk ?? 1), l = name.toLowerCase(); let m = 1; for (const k in o.pm) if (l.includes(k)) { m = o.pm[k]; break; } return cl(v * m); }
 export function sourcesOf(o) {
   const out = [], push = (S, c) => { const w = Math.max(...c); if (w < 0.004) return; let d = null; if (S.aim) { const v = [S.aim[0] - S.pos[0], S.aim[1] - S.pos[1], S.aim[2] - S.pos[2]], n = Math.hypot(...v) || 1; d = [v[0] / n, v[1] / n, v[2] / n, Math.cos((S.cone || 30) * Math.PI / 180)]; } out.push({ p: S.pos, d, r: S.r, c, fall: S.fall, box: BOX[S.in || 'stage'], w, id: S.id }); };
   for (const [k, c] of Object.entries(o.src)) push(Object.assign({ id: k }, SRC[k]), c); for (const e of o.extra) push(e, e.c); return out.sort((a, b) => b.w - a.w);
@@ -467,7 +470,7 @@ export function check(D) {
   bad(D.songs.size === 13, `${D.songs.size} songs (13 expected)`); bad(D.items.filter(i => i.kind === 'song').length === 13, 'a song has no scene');
   for (const s of D.scenes) {
     if (s.songId) { const g = D.songs.get(s.songId); bad(s.song + g.seconds <= s.seconds + 0.05, `${s.id}: its song runs past its end`); bad(g.fileSeconds >= g.seconds - 0.01, `${g.id}: longer than its file`); for (let i = 1; i < g.bars.length; i++) bad(g.bars[i][0] > g.bars[i - 1][0], `${g.id}: its bars run backwards at ${g.bars[i][0]}`); for (const l of s.talk || []) bad(l[1] <= s.song + 1 || l[0] >= s.song + g.seconds - 1, `${s.id}: talk at ${l[0]} s over the song`); }
-    for (const l of s.talk || []) bad(l[0] >= 0 && l[1] <= s.seconds, `${s.id}: talk at ${l[0]} s outside it`); for (const [k, v] of Object.entries(s.cues || {})) bad(v >= 0 && v <= s.seconds, `${s.id}: cue ${k} at ${v} s outside it`);
+    for (const l of s.talk || []) bad(l[0] >= 0 && l[1] <= s.seconds, `${s.id}: talk at ${l[0]} s outside it`); for (const [k, v] of Object.entries(s.cues || {})) bad(v >= 0 && v <= s.seconds + 0.01, `${s.id}: cue ${k} at ${v} s outside it`);
   }
   for (const seg of D.segs) { const c = cuesOf(D, seg); for (let i = 0; i < c.length; i++) { const w = seg.scene && CUES[seg.scene.id] && CUES[seg.scene.id][i] && CUES[seg.scene.id][i][0]; bad(Number.isFinite(c[i][0]), `${seg.name}: nothing called "${w}"`); bad(!!LOOKS[c[i][1]], `${seg.name}: no look "${c[i][1]}"`); bad(!i || c[i][0] > c[i - 1][0], `${seg.scene && seg.scene.id}: cue ${i} (${c[i][1]}) at ${c[i][0]} s is out of order`); bad(!(c[i][0] > seg.dur + 0.01), `${seg.name}: cue ${i} past its end`); } }
   for (const [k, o] of Object.entries(LOOKS)) { for (const s of Object.keys(o.src)) bad(!!SRC[s], `look ${k}: no source "${s}"`); bad(sourcesOf(lookOf(k)).length <= 26, `look ${k}: more sources than the pass has`); }
