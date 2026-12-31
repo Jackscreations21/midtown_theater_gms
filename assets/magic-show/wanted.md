@@ -46,6 +46,21 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 
 - **The foyer's own frames and merchandise** (`foyer-show.js`): nothing to call. The house dressing paints this show's posters, shirts, signs, programmes and prices over the pictures the page made for The Understudy, while the show is on, and puts them back when it goes (`WW.house.named.found` says which it has). If `usdPosters` or `usdLobbyAtlas` in `midtown.html` move a picture's place, move it in `DRESS` there too.
 - **The name** the audience reads is `TITLE.title` in `plan.js`: every letter of ours comes from it, but the runner on the tables, which is set by hand in `foyer.js`.
+- **The card tables in the foyer** (`foyer.js`): six, and nothing to call for them to be there: `house-dressing.js` builds them, puts them in `MIDTOWN.scene` and takes them out with itself. All stand on y 0.875; world [x, z] below; the footprint is width × depth, turned by `yaw` (`rotation.y`). A card is taken from `guest`, facing the table (`guest.dir`), within `take` (2.0 m).
+
+  | id | where | middle | footprint | yaw | guest | staff stand | staff looks |
+  |---|---|---|---|---|---|---|---|
+  | `foyer table` | between the middle gate and the house-left one | (80.95, -42.90) | 2.0 × 0.78 | -0.070 | (80.89, -41.96) | (79.53, -42.86) | (-0.070, 0.998) |
+  | `foyer table centre hr` | between the middle gate and the house-right one | (73.61, -42.94) | 1.4 × 0.78 | 0.060 | (73.67, -42.00) | (74.74, -42.87) | (0.060, 0.998) |
+  | `foyer table ring hr` | on the way round, house right | (57.67, -39.63) | 2.6 × 0.78 | 0.349 | (57.99, -38.75) | (59.33, -40.09) | (0.342, 0.940) |
+  | `foyer table ring hl` | on the way round, house left | (96.33, -39.63) | 1.7 × 0.78 | -0.349 | (96.01, -38.75) | (95.09, -39.93) | (-0.342, 0.940) |
+  | `foyer table corner hr` | where the way turns to the auditorium doors, house right | (42.96, -31.65) | 1.4 × 0.78 | 0.646 | (43.53, -30.90) | (43.94, -32.21) | (0.602, 0.798) |
+  | `foyer table corner hl` | where the way turns to the auditorium doors, house left | (111.04, -31.65) | 1.7 × 0.78 | -0.646 | (110.47, -30.90) | (109.94, -32.30) | (-0.602, 0.798) |
+
+  - Data without building anything: `import { FOYER }`, then `FOYER.tables` and `FOYER.store`. Built: `WW.house.foyer.tables[i]`, `.store`, `.box()`.
+  - **How full:** `WW.house.foyer.tables[i].setLevel(x)`, 0 to 1, read back at `.level`. It shows at once: time it off `dt`. Every table starts at 1.
+  - **Keep people and the walk off them:** `FOYER.on(x, z, pad = .3)` gives the id of what stands there, or null. Of the 1,677 waiting places it takes out 30: `foyer table` 6, `centre hr` 7, `ring hr` 9, `ring hl` 5, the card store 3, the two corner ones none.
+  - They are not drawn from inside the auditorium or the stage (`see()`, called by the dressing's own `update`).
 - **The eye cloth is in** in the interval (4 to 309 s) and in fa-11 (from 21 s) as well as in the card numbers: light `eye cloth` there too, low, or it hangs as a dark truss over the screen.
 - The pusher of the chair in fa-03 is c8; the mat, card table and chest stand are pushed from another end than before.
 
@@ -64,6 +79,20 @@ Built, and in nothing yet. To bring one in: put its name in `IN` and write its m
 - **The step of a booth** is there because the trap at (4.75, 8.85) is 1.5 m square and the cabinet 1.05: the step covers the trap. Whoever comes up stands on the platform at the deck's level, inside, and steps up 12 cm to come out.
 - **The cover against the back black.** Cloth on cloth it cannot be told. What tells is what it hides: with it out on the stage keep the booms, the floor battens and the eye's lowest lamps dark, and the light on the deck upstage of z 7 as low as in the look `curtain`.
 - **The mid stage Black is for fa-07 only**: that is a change to `BD.y` in `plan.js`, not made here.
+- **`frame.small`** (0 to 1): a plate in the floor of the frame that drops and slides in under the rest. Its hole is 0.7 square set cornerwise, as the small platform is, and lies over (0, 6.4) when the frame stands at x 1.85. Not together with `frame.panel`: they stow in the same place.
+- **The blades** are cards drawn long, ace to ten, 0.09 wide as before, for the slots are 0.10. A card of true proportions as long would be 0.68 wide and want slots to match.
+
+## The ushers and the card tables: what the engine must do
+
+Three ushers (`h1`, `h2`, `h3`) fill the six tables before the doors, go round again when one runs low, and look round in the interval. They run on a clock of their own, because the stage's goes round and round until Play.
+- **As the show comes on:** `company.setFoyer(house.foyer)` once both are built. The company then sets the tables' levels, the cupboard's doors and the two boxes itself: nobody else may call `setLevel` or `setOpen`.
+- **Each frame:** `company.setFoh(s)`, s = seconds since the doors opened, less than 0 before them, on the day clock. The first round begins at -600 and is over by -290; nobody moves before -600. So from ten minutes before the doors, on every show day and before BOTH shows of a matinee day. Take s from that show's own doors: when it goes back below 0 for the evening show the day begins again, with the tables run down. A jump is played through at once. With no clock to go by, leave it: they stand at their places with every table full.
+- **`company.crowd = () => [[x, z], ...]`**, world metres: everybody in the foyer who is not seated. The ushers walk round them.
+- **A card taken:** `company.foh.take(table, s)`, the table's number or id, at the moment the guest's hand is there. 260 cards empty a table. Below half, somebody goes for a box.
+- **Guests go round the ushers:** draw each at `company.foh.around(x, z)` instead of `(x, z)`. Nothing changes further off than 0.8 m.
+- **Waiting places:** leave out every one for which `keep(x, z)` of `foh.js` is true: the strip along each table, a lane in to it, and the cupboard.
+- **The interval:** `company.foh.look(s)` once, a minute in.
+- **Drawing:** the three and their boxes are in `company.fohGroup`. The company's group is not drawn from the foyer, so take `fohGroup` out of it and put it in the scene at (77, 2.557, 0), shown when the foyer is.
 
 ## The end of the evening (fa-bows, 116 s): what the engine must do
 
@@ -73,21 +102,6 @@ The cues: `off` 66, `front` 71, `bow` 76, `say` 82, `night` 86, `sparks` 88, `bl
 - **The blackout is whole and 9.4 s long:** stage, house, screen, ribbon, emblem, lanterns, the sets' `blackout`, no work light, no follow spot. Not shorter: what is done in it is over 0.2 s before `up`.
 - **Speech:** Cass, "This is Now You See Me Live."; Augustin (who is `bell2` by then), "Good night." His own words for this one line: they are not to be changed, and are nowhere else in the show.
 - **Then fa-after as it is.** Its chase and its loop start there. The car is driven off from its 14 s, and whoever is still in the wing goes at 48 s.
-- **The card tables in the foyer** (`foyer.js`): six, and nothing to call for them to be there: `house-dressing.js` builds them, puts them in `MIDTOWN.scene` and takes them out with itself. All stand on y 0.875; world [x, z] below; the footprint is width × depth, turned by `yaw` (`rotation.y`). A card is taken from `guest`, facing the table (`guest.dir`), within `take` (2.0 m).
-
-  | id | where | middle | footprint | yaw | guest | staff stand | staff looks |
-  |---|---|---|---|---|---|---|---|
-  | `foyer table` | between the middle gate and the house-left one | (80.95, -42.90) | 2.0 × 0.78 | -0.070 | (80.89, -41.96) | (79.53, -42.86) | (-0.070, 0.998) |
-  | `foyer table centre hr` | between the middle gate and the house-right one | (73.61, -42.94) | 1.4 × 0.78 | 0.060 | (73.67, -42.00) | (74.74, -42.87) | (0.060, 0.998) |
-  | `foyer table ring hr` | on the way round, house right | (57.67, -39.63) | 2.6 × 0.78 | 0.349 | (57.99, -38.75) | (59.33, -40.09) | (0.342, 0.940) |
-  | `foyer table ring hl` | on the way round, house left | (96.33, -39.63) | 1.7 × 0.78 | -0.349 | (96.01, -38.75) | (95.09, -39.93) | (-0.342, 0.940) |
-  | `foyer table corner hr` | where the way turns to the auditorium doors, house right | (42.96, -31.65) | 1.4 × 0.78 | 0.646 | (43.53, -30.90) | (43.94, -32.21) | (0.602, 0.798) |
-  | `foyer table corner hl` | where the way turns to the auditorium doors, house left | (111.04, -31.65) | 1.7 × 0.78 | -0.646 | (110.47, -30.90) | (109.94, -32.30) | (-0.602, 0.798) |
-
-  - Data without building anything: `import { FOYER }`, then `FOYER.tables` and `FOYER.store`. Built: `WW.house.foyer.tables[i]`, `.store`, `.box()`.
-  - **How full:** `WW.house.foyer.tables[i].setLevel(x)`, 0 to 1, read back at `.level`. It shows at once: time it off `dt`. Every table starts at 1.
-  - **Keep people and the walk off them:** `FOYER.on(x, z, pad = .3)` gives the id of what stands there, or null. Of the 1,677 waiting places it takes out 30: `foyer table` 6, `centre hr` 7, `ring hr` 9, `ring hl` 5, the card store 3, the two corner ones none.
-  - They are not drawn from inside the auditorium or the stage (`see()`, called by the dressing's own `update`).
 
 ## For the company
 

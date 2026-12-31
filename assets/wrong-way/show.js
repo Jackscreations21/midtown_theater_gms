@@ -8,6 +8,7 @@
    THE FRAME of every position here is the scenery's: x stage right + (the audience's left), y over the deck, z upstage +, metres.
    No lyric is quoted anywhere: songs are named by title only. Nothing here uses a timer: time comes off the frame's dt and the
    recordings' own clocks. */
+import { fileOf, onFiles } from '../show-files.js';
 
 // ---------------------------------------------------------------- THE EVENING
 // the changes after Act One's scenes (s), as the script times them; the moments round the acts
@@ -434,6 +435,7 @@ export class Show {
   constructor(D, host) {
     Object.assign(this, { D, host, P: -1, mode: 'hold', els: new Map(), files: new Map(), probed: false, note: '', blocked: false, el: null, uiAt: 0, drag: false, wall: 0, lastSeg: -1, requests: [] });
     for (const it of D.items) this.files.set(it.id, { it, state: it.local ? 'unknown' : 'here', url: null, wait: null });
+    this.deaf = onFiles(() => { this.probing = null; this.probe().then(() => this.host.changed()); });
     this.fin = this.gesture.bind(this); addEventListener('pointerdown', this.fin); addEventListener('keydown', this.fin);
   }
   // ---- which of the nine local recordings are on this computer: the folder's listing only (a missing file is never asked for);
@@ -446,7 +448,7 @@ export class Show {
         const list = async (u, want) => { this.requests.push(u); const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok || !/html/i.test(r.headers.get('content-type') || '')) return null; const h = await r.text(); return /<a\s/i.test(h) ? [...h.matchAll(/href="([^"]+)"/gi)].map(m => { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }) : null; };
         try { const a = await list('assets/audio/'); if (a && a.includes('local/')) { const b = await list('assets/audio/local/'); if (b && b.includes('wrong-way/')) names = await list('assets/audio/local/wrong-way/') || []; } } catch (e) { names = []; }
       }
-      for (const it of loc) this.files.get(it.id).state = names.includes(it.file.split('/').pop()) ? 'here' : 'absent';
+      for (const it of loc) this.files.get(it.id).state = names.includes(it.file.split('/').pop()) || fileOf(it.file) ? 'here' : 'absent';
       this.probed = true; const n = loc.filter(i => this.files.get(i.id).state !== 'absent').length;
       this.missing = loc.length - n;
       console.info(`wrong way: ${n} of ${loc.length} of the owner's recordings on this computer${n < loc.length ? ' — Act Two\'s missing songs run silent on the same clock' : ''}`);
@@ -455,8 +457,8 @@ export class Show {
   }
   fetchItem(it) {
     const f = this.files.get(it.id); if (!f || f.url || f.wait || f.state !== 'here') return;
-    this.requests.push(it.file);
-    f.wait = fetch(it.file).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); }).then(b => { f.wait = null; if (this.dead) return; f.url = URL.createObjectURL(b); this.ui(true); }, e => { f.wait = null; f.state = 'failed'; console.warn(`wrong way: ${it.file} could not be read (${e && e.message || e}) — it runs silent`); });
+    const disk = it.local && fileOf(it.file); if (!disk) this.requests.push(it.file);
+    f.wait = (disk ? Promise.resolve(disk) : fetch(it.file).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.blob(); })).then(b => { f.wait = null; if (this.dead) return; f.url = URL.createObjectURL(b); this.ui(true); }, e => { f.wait = null; f.state = 'failed'; console.warn(`wrong way: ${it.file} could not be read (${e && e.message || e}) — it runs silent`); });
   }
   // the recordings near the clock are held; the rest are let go (fetched again on a seek back)
   warm(seg) {
@@ -529,7 +531,7 @@ export class Show {
     return this.mode === 'play';
   }
   state() { const { seg, t, top } = at(this.D, this.P); return { mode: this.mode, P: +this.P.toFixed(2), part: top ? 'top' : seg.k, act: seg.act, item: seg.item ? { i: seg.item.i, id: seg.item.id, title: seg.item.title, at: +t.toFixed(2), of: seg.item.len } : null, name: top ? 'The house is open' : seg.name, left: +(seg.dur - t).toFixed(1), note: this.note, probed: this.probed, missing: this.missing ?? null, curtain: +curtainAt(this.D, this.P).toFixed(2) }; }
-  dispose() { this.dead = true; this.hush(); for (const id of [...this.els.keys()]) this.drop(id); for (const f of this.files.values()) if (f.url) { URL.revokeObjectURL(f.url); f.url = null; } removeEventListener('pointerdown', this.fin); removeEventListener('keydown', this.fin); if (this.el) this.el.remove(); this.el = null; }
+  dispose() { this.dead = true; this.deaf(); this.hush(); for (const id of [...this.els.keys()]) this.drop(id); for (const f of this.files.values()) if (f.url) { URL.revokeObjectURL(f.url); f.url = null; } removeEventListener('pointerdown', this.fin); removeEventListener('keydown', this.fin); if (this.el) this.el.remove(); this.el = null; }
   // ---- THE PANEL
   panel(on) { if (on === undefined) on = !this.el || this.el.hidden; if (on && !this.el) this.build(); if (this.el) this.el.hidden = !on; if (on) this.ui(true); return on; }
   build() {

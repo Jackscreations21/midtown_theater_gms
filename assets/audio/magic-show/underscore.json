@@ -1,0 +1,599 @@
+{
+ "loops": {
+  "hush": {
+   "file": "assets/audio/magic-show/hush.mp3",
+   "seconds": 106.66667,
+   "gain": 1
+  },
+  "sly": {
+   "file": "assets/audio/magic-show/sly.mp3",
+   "seconds": 92.30769,
+   "gain": 1
+  },
+  "stroll": {
+   "file": "assets/audio/magic-show/stroll.mp3",
+   "seconds": 83.47826,
+   "gain": 1
+  },
+  "glass": {
+   "file": "assets/audio/magic-show/glass.mp3",
+   "seconds": 80.0,
+   "gain": 1
+  },
+  "glow": {
+   "file": "assets/audio/magic-show/glow.mp3",
+   "seconds": 91.42857,
+   "gain": 1
+  },
+  "swagger": {
+   "file": "assets/audio/magic-show/swagger.mp3",
+   "seconds": 102.85714,
+   "gain": 1
+  },
+  "trance": {
+   "file": "assets/audio/magic-show/trance.mp3",
+   "seconds": 96.0,
+   "gain": 1
+  },
+  "brink": {
+   "file": "assets/audio/magic-show/brink.mp3",
+   "seconds": 106.66667,
+   "gain": 1
+  },
+  "soar": {
+   "file": "assets/audio/magic-show/soar.mp3",
+   "seconds": 109.09091,
+   "gain": 1
+  },
+  "rush": {
+   "file": "assets/audio/magic-show/rush.mp3",
+   "seconds": 103.78378,
+   "gain": 1
+  }
+ },
+ "scenes": {
+  "fa-01b": null,
+  "fa-02": "swagger",
+  "fa-03": "trance",
+  "fa-04": "soar",
+  "fa-05": "swagger",
+  "fa-splice": "stroll",
+  "fa-06": "brink",
+  "fa-08": "trance",
+  "fa-09": [
+   [
+    0,
+    "brink"
+   ],
+   [
+    168.6,
+    null
+   ],
+   [
+    202,
+    "brink"
+   ]
+  ],
+  "fa-10": "soar",
+  "fa-11": "trance",
+  "fa-12": [
+   [
+    0,
+    "hush"
+   ],
+   [
+    97,
+    null
+   ],
+   [
+    115.3,
+    "soar"
+   ],
+   [
+    178,
+    null
+   ],
+   [
+    199.7,
+    "soar"
+   ],
+   [
+    250,
+    null
+   ],
+   [
+    344.7,
+    "glow"
+   ]
+  ],
+  "fa-bows": [
+   [
+    0,
+    null
+   ],
+   [
+    59.3,
+    "glow"
+   ],
+   [
+    88,
+    null
+   ],
+   [
+    101.8,
+    "glow"
+   ]
+  ]
+ },
+ "about": {
+  "note": "Original music made for this show (docs/magic-show-music.md). A piece is built in phrases of eight bars; every phrase begins with a hit, and the last two beats before it are left open. A button replaces the next phrase: stop the loop on a phrase line and play it there. Times are seconds into the loop.",
+  "loops": {
+   "hush": {
+    "kind": "talk",
+    "for": "slow, dark, expectant: patter, and anything waiting to begin",
+    "key": "D minor",
+    "bpm": 72,
+    "beatsPerBar": 4,
+    "bars": 32,
+    "barSeconds": 3.33333,
+    "lufs": -20.5
+   },
+   "sly": {
+    "kind": "talk",
+    "for": "light and ticking: brisk patter, setting up, choosing people",
+    "key": "D minor",
+    "bpm": 104,
+    "beatsPerBar": 4,
+    "bars": 40,
+    "barSeconds": 2.30769,
+    "lufs": -20.4
+   },
+   "stroll": {
+    "kind": "talk",
+    "for": "dry and amused: comic talk",
+    "key": "D minor, swung",
+    "bpm": 92,
+    "beatsPerBar": 4,
+    "bars": 32,
+    "barSeconds": 2.6087,
+    "lufs": -20.5
+   },
+   "glass": {
+    "kind": "talk",
+    "for": "sparse and uneasy: talk before something strange",
+    "key": "D minor, no settled key",
+    "bpm": 60,
+    "beatsPerBar": 5,
+    "bars": 16,
+    "barSeconds": 5.0,
+    "lufs": -20.4
+   },
+   "glow": {
+    "kind": "talk",
+    "for": "warm: thanks, bows, the way out",
+    "key": "D major",
+    "bpm": 84,
+    "beatsPerBar": 4,
+    "bars": 32,
+    "barSeconds": 2.85714,
+    "lufs": -20.5
+   },
+   "swagger": {
+    "kind": "piece",
+    "for": "card-flavoured number: a strut with a tune",
+    "key": "D minor",
+    "bpm": 112,
+    "beatsPerBar": 4,
+    "bars": 48,
+    "barSeconds": 2.14286,
+    "lufs": -17.4,
+    "phraseSeconds": 17.1429,
+    "phrases": [
+     [
+      0.0,
+      "riff"
+     ],
+     [
+      17.143,
+      "tune"
+     ],
+     [
+      34.286,
+      "chorus"
+     ],
+     [
+      51.429,
+      "break: music box and ticks"
+     ],
+     [
+      68.571,
+      "chorus, full"
+     ],
+     [
+      85.714,
+      "chorus, highest"
+     ]
+    ],
+    "hits": [
+     0.0,
+     17.143,
+     34.286,
+     51.429,
+     68.571,
+     85.714
+    ],
+    "bigHits": [
+     0.0,
+     34.286,
+     68.571,
+     85.714
+    ],
+    "button": "swagger-button"
+   },
+   "trance": {
+    "kind": "piece",
+    "for": "mind-flavoured number: a hypnotic wheel, half-time beat",
+    "key": "D minor",
+    "bpm": 100,
+    "beatsPerBar": 4,
+    "bars": 40,
+    "barSeconds": 2.4,
+    "lufs": -17.4,
+    "phraseSeconds": 19.2,
+    "phrases": [
+     [
+      0.0,
+      "wheel alone"
+     ],
+     [
+      19.2,
+      "beat enters"
+     ],
+     [
+      38.4,
+      "tune"
+     ],
+     [
+      57.6,
+      "break: half the wheel, heartbeat"
+     ],
+     [
+      76.8,
+      "tune, full"
+     ]
+    ],
+    "hits": [
+     0.0,
+     19.2,
+     38.4,
+     57.6,
+     76.8
+    ],
+    "bigHits": [
+     0.0,
+     38.4,
+     76.8
+    ],
+    "button": "trance-button"
+   },
+   "brink": {
+    "kind": "piece",
+    "for": "danger-flavoured number: drums, clock, a climb by semitones",
+    "key": "D minor",
+    "bpm": 126,
+    "beatsPerBar": 4,
+    "bars": 56,
+    "barSeconds": 1.90476,
+    "lufs": -17.5,
+    "phraseSeconds": 15.2381,
+    "phrases": [
+     [
+      0.0,
+      "ostinato"
+     ],
+     [
+      15.238,
+      "drums enter"
+     ],
+     [
+      30.476,
+      "brass line"
+     ],
+     [
+      45.714,
+      "stop: clock and heartbeat"
+     ],
+     [
+      60.952,
+      "brass line, full"
+     ],
+     [
+      76.19,
+      "climb, a semitone a bar"
+     ],
+     [
+      91.429,
+      "brass line, highest"
+     ]
+    ],
+    "hits": [
+     0.0,
+     15.238,
+     30.476,
+     45.714,
+     60.952,
+     76.19,
+     91.429
+    ],
+    "bigHits": [
+     0.0,
+     30.476,
+     60.952,
+     91.429
+    ],
+    "button": "brink-button"
+   },
+   "soar": {
+    "kind": "piece",
+    "for": "grand number: wide theme for strings and horns",
+    "key": "D major",
+    "bpm": 88,
+    "beatsPerBar": 4,
+    "bars": 40,
+    "barSeconds": 2.72727,
+    "lufs": -17.4,
+    "phraseSeconds": 21.8182,
+    "phrases": [
+     [
+      0.0,
+      "harp and celesta"
+     ],
+     [
+      21.818,
+      "theme, low"
+     ],
+     [
+      43.636,
+      "lift through distant keys"
+     ],
+     [
+      65.455,
+      "theme, full"
+     ],
+     [
+      87.273,
+      "theme, highest"
+     ]
+    ],
+    "hits": [
+     0.0,
+     21.818,
+     43.636,
+     65.455,
+     87.273
+    ],
+    "bigHits": [
+     0.0,
+     43.636,
+     65.455,
+     87.273
+    ],
+    "button": "soar-button"
+   },
+   "rush": {
+    "kind": "piece",
+    "for": "the four fast introductions, one turn each; the biggest hit is the top of the loop",
+    "key": "D, F, A flat, B minor and round again",
+    "bpm": 148,
+    "beatsPerBar": 4,
+    "bars": 64,
+    "barSeconds": 1.62162,
+    "lufs": -17.4,
+    "phraseSeconds": 12.973,
+    "phrases": [
+     [
+      0.0,
+      "first turn"
+     ],
+     [
+      12.973,
+      "first turn, tune"
+     ],
+     [
+      25.946,
+      "second turn"
+     ],
+     [
+      38.919,
+      "second turn, tune"
+     ],
+     [
+      51.892,
+      "third turn"
+     ],
+     [
+      64.865,
+      "third turn, tune"
+     ],
+     [
+      77.838,
+      "fourth turn"
+     ],
+     [
+      90.811,
+      "fourth turn, tune"
+     ]
+    ],
+    "hits": [
+     0.0,
+     12.973,
+     25.946,
+     38.919,
+     51.892,
+     64.865,
+     77.838,
+     90.811
+    ],
+    "bigHits": [
+     0.0,
+     25.946,
+     51.892,
+     77.838
+    ],
+    "button": "rush-button"
+   }
+  },
+  "buttons": {
+   "swagger-button": {
+    "file": "assets/audio/magic-show/swagger-button.mp3",
+    "seconds": 4.743,
+    "gain": 1
+   },
+   "trance-button": {
+    "file": "assets/audio/magic-show/trance-button.mp3",
+    "seconds": 6.4,
+    "gain": 1
+   },
+   "brink-button": {
+    "file": "assets/audio/magic-show/brink-button.mp3",
+    "seconds": 5.305,
+    "gain": 1
+   },
+   "soar-button": {
+    "file": "assets/audio/magic-show/soar-button.mp3",
+    "seconds": 7.127,
+    "gain": 1
+   },
+   "rush-button": {
+    "file": "assets/audio/magic-show/rush-button.mp3",
+    "seconds": 6.622,
+    "gain": 1
+   }
+  },
+  "stings": {
+   "sting-reveal": {
+    "file": "assets/audio/magic-show/sting-reveal.mp3",
+    "seconds": 7.0,
+    "gain": 1,
+    "for": "a bright hit, D major"
+   },
+   "sting-blackout": {
+    "file": "assets/audio/magic-show/sting-blackout.mp3",
+    "seconds": 11.5,
+    "gain": 1,
+    "for": "a low boom and a tail, for the lights going out"
+   },
+   "sting-flick": {
+    "file": "assets/audio/magic-show/sting-flick.mp3",
+    "seconds": 4.0,
+    "gain": 1,
+    "for": "four notes and a pluck, small"
+   }
+  },
+  "cues": {
+   "rush-intro": {
+    "for": "the four introductions (fa-01b), from its first second",
+    "key": "D, F, A flat, B minor, then D major",
+    "barSeconds": 2.0,
+    "bigHits": [
+     52,
+     72,
+     100
+    ],
+    "biggest": 100,
+    "sections": [
+     [
+      0,
+      "first"
+     ],
+     [
+      24,
+      "second"
+     ],
+     [
+      56,
+      "third"
+     ],
+     [
+      82,
+      "fourth, from nothing"
+     ],
+     [
+      100,
+      "the largest"
+     ],
+     [
+      114,
+      "held, for the line at 118"
+     ],
+     [
+      122,
+      "hit"
+     ],
+     [
+      124,
+      "quiet bed, for the welcome"
+     ],
+     [
+      146,
+      "button"
+     ]
+    ],
+    "lufs": -17.0
+   },
+   "link": {
+    "for": "the short number before the last of Act One (fa-splice), from its first second",
+    "key": "D major",
+    "barSeconds": 2.0,
+    "accents": [
+     20,
+     44,
+     52,
+     60
+    ],
+    "end": 84,
+    "lufs": -18.9
+   }
+  }
+ },
+ "cues": {
+  "rush-intro": {
+   "file": "assets/audio/magic-show/rush-intro.mp3",
+   "seconds": 150.0,
+   "bpm": 120,
+   "hits": [
+    12,
+    16,
+    28,
+    36,
+    42,
+    46,
+    52,
+    62,
+    63,
+    64,
+    65,
+    67,
+    67.5,
+    68,
+    68.5,
+    72,
+    100,
+    122
+   ]
+  },
+  "link": {
+   "file": "assets/audio/magic-show/link.mp3",
+   "seconds": 90.0,
+   "bpm": 120,
+   "hits": [
+    0,
+    16,
+    32,
+    48,
+    64,
+    80
+   ]
+  }
+ }
+}

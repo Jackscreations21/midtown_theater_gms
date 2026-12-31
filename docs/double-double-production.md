@@ -37,7 +37,7 @@ The shape is in the tool's own header. The light is written against section name
 ## The sound
 
 On this computer only: `assets/audio/local/double-double/` (`NN-slug.mp3`, `link-NN.mp3`, `change-NN.mp3`, `cut-15.mp3`) and the login, the same file as last time. They are found through the folder's own listing.
-On the live site the panel's *Choose my recordings…* takes the folder once and this browser keeps them; put `00-login.mp3` and the loop in it too. Without them the show runs silent on the same clock.
+(Since 12-31 one card on the live site asks for the folder for all the shows, and the panel's button uses it too: `docs/show-files.md`. This show is no longer in the top bar's list; `?production=` opens it.) On the live site the panel's *Choose my recordings…* takes the folder once and this browser keeps them; put `00-login.mp3` and the loop in it too. Without them the show runs silent on the same clock.
 
 **The sung mixes, when they come** need no retiming and no change to the code: put them in `assets/audio/local/double-double/sung/`. `act-1.mp3`, `act-2.mp3`: a whole act from the first second of its Scene 1 to the
 last of its last song, the changes included; it takes the place of everything in that act. `dd-01.mp3` … `dd-19.mp3`, `dd-l1.mp3` … `dd-l17.mp3`: one item from its own first second; it takes the place of that item's backing.
