@@ -3888,6 +3888,9 @@ include the place a failure would show — the corridor behind the house, not on
 - **`front of house: atlas full` is a sign gone blank**, not a note: Carol Morsani Hall's name was missing from its marquee. Make the picture taller (`kit.atlas`).
 - **A house has single dark dates as well as an opening** (`MIDTOWN.houses.opening.dark(h) === 'off'`): anything that says TONIGHT must ask.
 - **A sign's text caught in a closure is not drawn again.** The letter boards redrew with the show they were built with. Ask `showInfo()` inside the drawing.
+- **A cross-fade that begins before the last one ended snaps** if it only knows the one before. Mix down the whole list of what has not finished.
+- **A clip chosen by a threshold (`seatK > 0.5`, a speed) changes in one frame.** Give both their share.
+- **Names in the choreography's `lines` are the script's (`Crisp`), in `cast` they are ids (`crisp`).** A rule that matched neither did nothing, and every check still passed: measure the thing itself.
 - **`where()` answers with the chest, not the floor.** The followspots added a chest's height to it and lit the air over every singer all evening. Look at where a followspot lands before trusting it.
 - **`trapdoor` failed before the first session of the day** (1:00 am and 7:50 am; it passed at 10:20 am): `play.free()` says yes and `start()` rightly says the crew are still setting up. The check takes that answer now.
 - **A row's own number read as its speed.** The Worst-Kept Secret's dancers shook: the blocking tool appended each entry's index to it for sorting, and read the sixth field as the rate; a short entry had its index there, so the 24th thing somebody did ran 24 times too fast. Step a dance frame by frame and count how often the hips turn round (the company check's `dances` row).

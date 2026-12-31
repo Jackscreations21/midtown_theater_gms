@@ -67,7 +67,8 @@ export class Body {
   pose(P) {
     const { F, q } = this, ix = F.ix, k = F.k; for (let i = 0; i < this.n; i++) { const r = F.restQ[i]; q[i][0] = r[0]; q[i][1] = r[1]; q[i][2] = r[2]; q[i][3] = r[3]; }
     // the clip, or two of them mixed
-    this._clip(P.base.clip, P.base.t, q, this.rp); if (P.base2 && P.base2.k > 0.001) { const r2 = [0, 0, 0], T = this.tmpq; for (let i = 0; i < this.n; i++) for (let j = 0; j < 4; j++) T[i][j] = q[i][j]; this._clip(P.base2.clip, P.base2.t, T, r2); for (let i = 0; i < this.n; i++) nl(q[i], q[i], T[i], P.base2.k); for (let j = 0; j < 3; j++) this.rp[j] += (r2[j] - this.rp[j]) * P.base2.k; }
+    if (P.mix) { let sum = 0; const r2 = [0, 0, 0], T = this.tmpq; for (const m of P.mix) { if (!sum) { this._clip(m.clip, m.t, q, this.rp); sum = m.k; continue; } sum += m.k; const u = m.k / sum; for (let i = 0; i < this.n; i++) for (let j = 0; j < 4; j++) T[i][j] = F.restQ[i][j]; this._clip(m.clip, m.t, T, r2); for (let i = 0; i < this.n; i++) nl(q[i], q[i], T[i], u); for (let j = 0; j < 3; j++) this.rp[j] += (r2[j] - this.rp[j]) * u; } }   // (any number of clips, each with its share)
+    else this._clip(P.base.clip, P.base.t, q, this.rp); if (P.base2 && P.base2.k > 0.001) { const r2 = [0, 0, 0], T = this.tmpq; for (let i = 0; i < this.n; i++) for (let j = 0; j < 4; j++) T[i][j] = q[i][j]; this._clip(P.base2.clip, P.base2.t, T, r2); for (let i = 0; i < this.n; i++) nl(q[i], q[i], T[i], P.base2.k); for (let j = 0; j < 3; j++) this.rp[j] += (r2[j] - this.rp[j]) * P.base2.k; }
     const s = this.scale; let foot = null; this._fk();
     // the hips moved (a seat's height, a step, a crouch): the feet kept where they were, or put where the step has them
     const L = P.legs, seat = P.seat, mv = L && L.hips ? mul(L.hips, k) : [0, 0, 0]; if (seat != null) { const d = (seat + 0.125) / s - this.rp[1]; mv[1] += d * (P.seatK ?? 1); }

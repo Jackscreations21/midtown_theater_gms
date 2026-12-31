@@ -51,15 +51,30 @@ was full: `front of house: atlas full` in the console); the Trapdoor's check fai
 - Nobody jumps on the stage or appears out of nowhere in a scene.
 - The torn flags in the interval: they vanish behind the screen, seen only from the wings.
 
-## Open: the company's files (another helper has them)
+## The people (after the cast's own round, #228)
 
-- Close of Act One, 4 s: Colin stands at 0.75 m, and his raised hand goes through the screen as it comes down. Also near it: Gerald (change after Act Two 1, first 4 s), Colin (change after Act Two 4, first 3 s).
-- Bows, 64 s: the hedge stands in front of the screen as it comes in (the walk-off is being made).
-- Change after Act Two 6, 13 s: Dot goes 7 m in under half a second, in the dark.
-- Song 7: Crisp brushes past two people at about 12 s. Colin's knitted hat shows under his cap. Trench coats too smooth. No bicycles at the end of song 1. People outside the shop window in song 5 hard to see.
+**"They shake back and forthe really fast": gone.** Measured in the page 50 times a second, everybody, songs 1, 3, 6, 8 and 10, the blocking from before #228 against now (a turn is there and back again, over 2 cm):
 
-- **Singing or speaking with their back to the house** (scene's seconds, longer stretches; some are meant, such as Colin on the step in Act Two 2). Song 5, Colin: 235 to 242, 246 to 276, 308 to 314. Song 4, Crisp: 76 to 82,
-  98 to 102, 114 to 119, 148 to 152. Song 6, Crisp: 57 to 61, 64 to 68, 72 to 81, 126 to 134. Song 7, Mabel: 109 to 120, 123 to 132. Song 1, Barry: 24 to 29. Act Two 1, Crisp: 195 to 201.
+| Song | Before: fastest turn of the hips; people over 4.5 a second | Now |
+|---|---|---|
+| 1 | 10 a second; 19 people, about a minute each | 3 a second; nobody |
+| 3 | the hips were right; Mabel's hand 7.5 a second for a minute | 2.5; nobody |
+| 6 | 11 a second; 12 people | 4 a second; nobody |
+| 8 | 9.5 a second; 9 people | 3.5; nobody |
+| 10 | 8.5 a second; Dot | 2; nobody |
+
+Fixed since:
+
+- **Bodies snapped from one pose to another in a single frame**, 623 times in the evening: hips 20 to 30 cm on every sitting down and standing up, hands half a metre when one gesture began before the last had settled, a walk
+  that doubled back turning round in one frame. Everything somebody is doing is now mixed with whatever they have not finished leaving. 119 are left, most of them Mabel's forward roll and people running.
+- **Nobody sings or speaks with their back to the house.** Whoever the blocking has turned upstage opens out to a profile while they have the line (`toHouse` in company.js): Colin for 53 s of song 5, Crisp for 33 s of song 4,
+  Mabel for 25 s of song 7, and the rest. Colin on the step in Act Two 2 keeps his back to the door: that is the joke.
+- People waiting in the wings glowed a little and could be seen from the stalls in the shop's scenes. Only a camera backstage gets that light now.
+
+Open:
+
+- Len waits about 14 minutes in the wing after Act Two 1; there was no way down for him. What is in a hand goes with whoever leaves and is gone. The stairs use the level walk. The deck crew in the wings are black shapes.
+- Colin's knitted hat under his cap; trench coats too smooth; no bicycles at the end of song 1; people outside the shop window in song 5 hard to see.
 
 ## Open: for Jack
 

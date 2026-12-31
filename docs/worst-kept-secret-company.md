@@ -91,6 +91,9 @@ Jack: "they shake back and forthe really fast". A line of blocking made by a wal
 its speed: the 24th thing somebody did was danced 24 times too fast. 177 dances were over 4.5 turns a second (up to 27). Fixed in stage.mjs; the `dances` row of the check fails if
 anybody's hips, back or head turn round more than 4.5 times a second for longer than a second. Where the bars of song 1 jump, the feet no longer do.
 
+**No snaps, and to the house** (2026-12-31): `embody` mixes every clip and pose still on its way out (up to five), sitting with standing, one gait with another; a walk that doubles back turns over a step and a half.
+`toHouse` opens whoever sings or speaks out to a profile when the blocking has them facing upstage; `HANDS` (moves with their hands on the set) and `MEANT` (where it is the joke) are let be.
+
 ## Things to know
 
 - **The opening:** Mabel is at her desk (`wks-code`); the screen goes up on the whole town looking at her; she waves, bolts for the hedge, and the hedge has shoes. The desk goes down without her.
