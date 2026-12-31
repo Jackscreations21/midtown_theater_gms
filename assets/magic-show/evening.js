@@ -1,13 +1,13 @@
 /* THE FIFTH ACE: THE WHOLE EVENING  (assets/magic-show/evening.js). BUILDERS ONLY. Joins the acts, the deck crew's jobs (read off the sets' own movements), the people who come up from
    their seats, and every hand prop's life. write(show, night) → { EV, P: id → Line, props, lines }. Pure; no three.js. */
-import { CAST, BY_ID } from './cast.js'; import * as PLAN from './plan.js';
+import { CAST, BY_ID } from './cast.js'; import { seatOf as seatTonight } from './night.js'; import * as PLAN from './plan.js';
 import { Evening, Line, F, toward, DESK, LATE, seatWay, way, upFrom, downTo, cl, sm, PACE } from './track.js';
 import { act1, ON_T1 } from './act1.js'; import { act2, CHAIRS } from './act2.js'; import { CARD_X, LINE_Z } from './seven.js';
 const U = -5.34, PI = Math.PI, D2 = PLAN.DIM.deck2.y;
 /* who pushes what: [piece, hands]; the ones the house watches are the assistants' (act1.js, act2.js) */
 const SQUAD = { frame: ['c5', 'c6'], table: ['c7', 'c8'], rack: ['c3'], cabinet: ['c7', 'c8'], lifter: ['c1', 'c3'], mat: ['c7'], cardTable: ['c7'], camera: ['c8'], littleStand: ['c8'], chestStand: ['c5'], chair: ['c6'], palletBase: ['c1', 'c2', 'c3', 'c4'], car: ['c1', 'c2', 'c3', 'c4'] };
 const HOME = { c1: [-8.9, 10.2], c2: [8.9, 10.2], c3: [-9.2, 10.75], c4: [9.2, 10.75], c5: [11.4, 4.75], c6: [12.3, 4.75], c7: [-10.9, 4.75], c8: [-12.2, 2.3] };
-export function write(show, night, seatOf) {
+export function write(show, night, seatOf = seatTonight) {
   const EV = new Evening(show), P = {}, e = (id, t) => EV.E(id, t), c = (id, k, d) => EV.cue(id, k, d), notes = [], G = {}, seats = {};
   // ---- where each begins
   const NS = night && night.seats ? n => seatOf(night, n) : n => { const row = 3 + (n * 7) % 11, X = 8.7 + 16.6 * row / 30, x = (((n * 37) % 76) / 100 - 0.38) * 2 * X * 0.8, v = x / X, k = row / 30; return { x, y: 0.22 + 6.7 * k ** 1.15 - 0.78, z: -(5.8 + 31.4 * k) + (2.1 + 4.7 * k) * v * v, row }; };
