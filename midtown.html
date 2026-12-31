@@ -47223,7 +47223,7 @@ function wksCrewCheck() {
 /* THE HONESTY ROW: every person and thing the sets and the company list (honest(): [{ id, object, vmax, falls }]) followed through every number, hz times a second: no step longer than
    it could really go, no change of `visible` in the picture, no change of size. The row gives numbers and seconds only; what they are is in WW.honest, for the builders. */
 async function wwHonest(hz) {
-  const A = WW.api, D = WW.D, list = [...((A.sets && A.sets.honest) ? A.sets.honest() : []), ...((A.company && A.company.honest) ? A.company.honest() : [])], fails = [], seen = new Set(), p = new THREE.Vector3(), q = new THREE.Vector3(), o = UAIR_OFF, t0 = performance.now(); let scenes = 0, slow = performance.now();
+  const A = WW.api, D = WW.D, mine = (A.company && A.company.honest) ? A.company.honest() : [], list = [...((A.sets && A.sets.honest) ? A.sets.honest().filter(q => !mine.some(m => m.object === q.object)) : []), ...mine], fails = [], seen = new Set(), p = new THREE.Vector3(), q = new THREE.Vector3(), o = UAIR_OFF, t0 = performance.now(); let scenes = 0, slow = performance.now();
   const up = A.sets && A.sets.backstage; if (A.sets) A.sets.backstage = false; const was = list.map(() => null), bad = (i, why, S, d) => { const k = i + why + S.id; if (seen.has(k)) return; seen.add(k); fails.push({ no: i + 1, id: list[i].id, why, at: `${S.id} ${S.t.toFixed(1)} s`, d: +(d || 0).toFixed(2) }); };
   if (list.length) for (const seg of D.segs) { if (seg.k === 'open' || seg.k === 'after') continue; scenes++; for (let t = 0; t < seg.dur - 1e-6; t += 1 / hz) {
     const S = WW.M.sceneAt(D, seg.t0 + t); A.sets.setScene(S.id, S.t, S); if (A.company && A.company.setScene) A.company.setScene(S.id, S.t, S);
