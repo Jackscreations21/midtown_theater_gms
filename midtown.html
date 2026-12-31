@@ -46617,7 +46617,6 @@ async function wwBuild() {
     wwDrive(true); const vis = []; g.traverse(o => { if (!o.visible) { vis.push(o); } }); for (const o of vis) o.visible = true; g.visible = false;
     await t2Warm(); for (const o of vis) o.visible = false; WW.scene = null;
     for (const k of ['act1', 'act2', 'outdoors', 'indoors']) { const m = WW.api[k]; if (m && m.warm) await m.warm(renderer, camera); }
-    if (two) wksUnd(true);
     WW.phase = 'on'; WW.dirty = true; WW.loadMs = Math.round(performance.now() - t0); g.visible = true; colliderStale();
     wwSay(`${wwName()} is on the stage, set for Act One, the curtain in (${Object.entries(note).map(([k, v]) => `${k}: ${v}`).join(', ')}; ${WW.loadMs} ms)`);
     if (WW.panel) WW.show.panel(true);
@@ -46849,7 +46848,7 @@ function wwTick(dt) {
     if (WW.grid && seen && (walking || camera.position.z > -4) && WW.grid.work(2.5)) lxStale();
     const st = WW.S; if (st && (st.id === 'curtain-call' || st.id === 'wks-bows') && on && !WW.clapped) { WW.clapped = true; const A = VAN_WEZEL_API.audience; if (VWOD.n && A.applause) A.applause.test(34); } else if (st && st.id !== 'curtain-call' && st.id !== 'wks-bows') WW.clapped = false;
   }
-  wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') { wwClear(true); wwChain(true); if (WW.which === WKS) wksLift(true); else wwDock(WW.S); }
+  wwCurtain(WW.curtain); wwLightTick(dt); WW.dirty = false; if (WW.phase === 'on') { wwClear(true); wwChain(true); if (WW.which === WKS) { wksLift(true); const k = seen ? (WW.S ? WW.S.id : '') : null; if (k !== null && k !== WW.undAt) wksUnd(true); WW.undAt = k; } else wwDock(WW.S); }
   if (on) requestRender();
   return on || WW.phase === 'loading';
 }
@@ -47012,8 +47011,8 @@ function wksUndSeen(all) {
   return out;
 }
 function wksUnd(on) {
-  if (on) { if (!WW.und) WW.und = new Map(); for (const o of wksUndSeen(true)) { if (!WW.und.has(o)) WW.und.set(o, o.layers.mask); o.layers.mask = 0; } }
-  else if (WW.und) { for (const [o, m] of WW.und) o.layers.mask = m; WW.und = null; }
+  if (on) { const t0 = performance.now(); if (!WW.und) WW.und = new Map(); for (const o of wksUndSeen(true)) { if (!WW.und.has(o)) WW.und.set(o, o.layers.mask); o.layers.mask = 0; } WW.undMs = Math.round(performance.now() - t0); }
+  else if (WW.und) { for (const [o, m] of WW.und) o.layers.mask = m; WW.und = null; WW.undAt = null; }
   requestRender();
 }
 function wksGlow(L) {
@@ -47081,7 +47080,7 @@ async function wksCheckHeld(o) {
     if (wwIs(WKS) && WW.show) {
       const S = WW.show, keep = [S.P, S.mode], A = WW.api; S.pause();
       for (const k of ['outdoors', 'indoors', 'company', 'crew']) { if (!A[k]) continue; let r; try { r = k === 'crew' ? wksCrewCheck() : await A[k].check(); } catch (e) { r = { pass: false, summary: String(e && e.message || e) }; } const bad = r && (r.rows || []).filter(x => (x.pass ?? x.ok) === false); line(r && (r.pass ?? r.ok) !== false, `${k}: its own check${A[k].stub ? ' (a stand-in)' : ''}${bad && bad.length ? ' — NOT ' + bad.slice(0, 4).map(x => `${x.name}: ${String(x.note || x.detail || (x.list || []).join('; ')).slice(0, 160)}`).join(' | ') : r && r.summary ? ' — ' + String(r.summary).slice(0, 160) : ''}`); }
-      { const q = wksUndSeen(); line(!q.length, `nothing of The Understudy in the house, on the stage or in the wings (${WW.und ? WW.und.size : 0} things of it put out of sight)${q.length ? ' — NOT ' + q.slice(0, 6).map(o => { let n = o; while (n && !n.name) n = n.parent; return n ? n.name : '?'; }).join(', ') : ''}`); }
+      { const q = wksUndSeen(); line(!q.length, `nothing of The Understudy in the house, on the stage or in the wings (${WW.und ? WW.und.size : 0} things of it put out of sight, ${WW.undMs} ms)${q.length ? ' — NOT ' + q.slice(0, 6).map(o => { let n = o; while (n && !n.name) n = n.parent; return n ? n.name : '?'; }).join(', ') : ''}`); }
       await S.probe(); const gone = [...S.files.values()].filter(f => f.state === 'absent'), u = asked(); line(!gone.some(f => u.some(x => x.endsWith('/' + f.file))) && !(/\.github\.io$/i.test(location.hostname) && u.some(x => /audio\/local/.test(x))), `the owner's recordings: ${S.files.size - gone.length} of ${S.files.size} on this computer; no missing one ever asked for`);
       if (o.full) {
         camera.position.set(...VIEWS[WW_SEAT][0]); orbit.target.set(...VIEWS[WW_SEAT][1]); camera.lookAt(orbit.target); for (let i = 0; i < 30; i++) await frame();
