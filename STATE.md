@@ -6,9 +6,9 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
 
 ## 2026-12-31: The magic show, the Van Wezel's fifth show: open items
 
-- **The engine is in** (`docs/magic-show-production.md`, the manual): the running order, both of his recordings, the browser's voices with captions, the screen, the live camera, the light, the audience's card and
-  the dressed house, on its own set (`docs/magic-show-scenery.md`). The button in the top bar puts it on. `The Fifth Ace` is a working name: Jack may change it (one line, see the manual). The show must stay a surprise: how anything is done is in no file here.
-- **Open**: the company, the deck crew, the walk under the stage, the foyer's table and card bowls. Recordings for the numbers that have none. Judged from stills and measurements only. Not in the money, not on the timetable: Jack decides.
+- **It is in, with its company** (`docs/magic-show-production.md`, the manual; `docs/magic-show-scenery.md`; `docs/magic-show-company.md`): both of his recordings, the browser's voices with captions, the screen, the live camera,
+  the light, the audience's card, the dressed house. The button in the top bar puts it on. `The Fifth Ace` is a working name (one line, see the manual). The show must stay a surprise: nothing Jack reads says how anything is done.
+- **Open**: Act Two's first number measured from the front row under its own light, the ways through the hall walked, the foyer's table, the deck crew's places, audience reactions, a work light button; the people who come up from the house still walk through the raised forestage lift.
 
 ## 2026-12-31: Double, Double, the Van Wezel's fourth show: open items
 
