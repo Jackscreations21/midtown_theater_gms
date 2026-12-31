@@ -36,3 +36,12 @@
 - **Sound.** `api.events.login('prologue' | 'intermission' | 'epilogue')`: `[{ t, what }]`, every key, buzz, click and beep.
 - **Marks** with `lift: true` stand on the lift. `held: true`: not measured (a prop's place, or on something that moves).
 - **For the company:** the letter, postbag, tray and cups, Mabel's coat and disguises, Crisp's case and clipboard, the notebook.
+
+## The company (`company.js`)
+
+- `build({ THREE, sets: { outdoors, indoors } })`, `await co.ready`, then every frame `co.setScene(id, t)` **after** the sets' (Len drives the bus from the bus's own place). No `people`: it has its own.
+- `co.where(name)` for the followspots. `co.holds`: the player must not take these.
+- **Sounds that belong to people**, if wanted: the sneeze (Song 1, Barry's third line), the stamps and claps of Song 12 are in the recording, Crisp's hip (Song 4, `last hit`), the
+  clipboard snapping (`wks-a2-s5`, 2.4 s before Crisp's last line but one), glass breaking (`wks-a2-s4`, 7 s before Crisp is on her back).
+- **For the indoors:** the hall door in `wks-a1-s7` should open at song +351 and shut at +359: she leaves after Colin's line.
+- **Marks:** if any move, run `node tools/worst-kept-secret-choreo.mjs`.

@@ -22,3 +22,13 @@ in them is real. Besides what `kit.js` uses, these files the repository already 
 | red_brick_03 | `assets/city/signs/textures/` | CC0, Poly Haven (Rob Tuytel); `assets/city/CREDITS.md` |
 | wood_floor_worn | `assets/understudy/textures-s/` | CC0, Poly Haven (Dimitrios Savva); `assets/understudy/CREDITS.md` |
 | concrete_floor_worn_001 | `assets/wrong-way/textures/` | CC0, Poly Haven; `assets/wrong-way/CREDITS.md` |
+
+## The company
+
+| Used | From | Licence |
+|---|---|---|
+| The 22 figures in `people/` (Adults, Children and Professions avatars; which is who: `docs/worst-kept-secret-company.md`) | Microsoft Rocketbox avatar library, github.com/microsoft/Microsoft-Rocketbox | MIT, (c) 2020 Microsoft; the text is in `people/LICENSE-rocketbox.md` |
+| The 54 motion clips in `people/clips.bin` | the same library, `Assets/Animations` | the same |
+
+Shrunk (pictures to 1024 px, fewer triangles), recoloured, and the printed words and badges on two uniforms painted out. Everything they wear over that, and every hand prop, is made in
+code (`wardrobe.js`). Nobody is a real person, and no uniform is a real force's.
