@@ -1,7 +1,17 @@
 /* A VISITING SHOW'S PLAYER (assets/visiting-show/player.js; docs/double-double-production.md, THE SHARED PARTS): the clock, the sound, the transport, his own recordings
    and the Show panel, for a show put on the Van Wezel's stage by a button. The show's own show.js hands it the evening (D: segs, items, clips, files) and a `spec`.
    No timers: time comes off the frame's dt and the recordings' own clocks. */
-import { cl, hash } from './light-kit.js';
+import { cl, hash, ramp } from './light-kit.js';
+/* THE BED (Jack, 2026-12-31: "can you make a loop of its a seal that we can use for the intemrisions and preshow music"; "make that loop at intermision quitley and befor the show then when its
+   show time have it go over to the original audio smoothley then it starts the act"): his login recording's groove, arranged so that it is not the same thing for half an hour: 36 blocks of four
+   bars that loop on themselves in five and a half minutes; or, if only that is there, sixteen bars of it. On this computer only. Quiet while the house is open and all through the interval.
+   THE HAND-OVER: Play waits up to a bar, so that seven seconds later, with the house dark, the login's own first downbeat falls on a bar line of the loop; the two cross over in that bar while
+   the level comes up from the house's to the show's. Some blocks stand in another key: if the loop would be in one of them then, it goes over to a plain one on its next bar line. Both sounds are
+   scheduled on the audio clock and the show's clock follows it. At the end of the interval the loop goes over in the same way into the Entr'acte's band, on a bar line of its own.
+   Without the files each show does as it did: YouTube's list before the show, silence in the interval, the login after the house lights. */
+export const BED = { files: [['assets/audio/local/its-a-seal-long-loop.mp3', 329.142857, true], ['assets/audio/local/its-a-seal-loop.wav', 36.571429, false]], gain: 0.16, in: 2, bar: 16 / 7, downbeat: 0.28,   // [file, how long it goes round in, are some of its blocks in another key]
+  away: [8, 9, 10, 11, 16, 17, 18, 19, 24, 25, 26, 32, 33], plain: [0, 1, 2, 6, 22] };   // blocks of four bars, from 0: not in the login's key; plain, and the one after it too
+const isBed = f => BED.files.some(q => q[0] === f), curve = f => Float32Array.from({ length: 65 }, (_, i) => f(i / 64));
 
 /* ---------------------------------------------------------------- THE COMPUTER'S NOISES: the login's keys, buzzes, clicks and beeps, at the times the screen itself
    gives (indoors.events.login), made here out of nothing: no files. Over the login's recording, and small; each is played as the clock runs over it. */
@@ -28,7 +38,7 @@ export class Player {
   constructor(D, host, spec) {
     this.keep = keeper('midtown-' + spec.key); this.log = spec.title.toLowerCase().replace(/^the /, '');
     Object.assign(this, { D, host, spec, P: -1, mode: 'hold', els: new Map(), files: new Map(), probed: false, note: '', blocked: false, el: null, uiAt: 0, drag: false, wall: 0, requests: [], missing: null });
-    for (const f of D.files) this.files.set(f, { file: f, state: 'unknown', url: null, wait: null });
+    for (const f of [...D.files, ...BED.files.map(q => q[0])]) this.files.set(f, { file: f, state: 'unknown', url: null, wait: null });
     this.fin = () => { if (this.blocked) { this.blocked = false; this.host.changed(); } }; addEventListener('pointerdown', this.fin); addEventListener('keydown', this.fin);
     this.probe();                                              // (the show is on because he asked for it: his recordings are looked for at once, not only at Play)
   }
@@ -37,7 +47,7 @@ export class Player {
     return this.probing || (this.probing = (async () => {
       const have = new Set(), list = async u => { this.requests.push(u); const r = await fetch(u, { cache: 'no-cache' }); if (!r.ok || !/html/i.test(r.headers.get('content-type') || '')) return []; const h = await r.text(); return [...h.matchAll(/href="([^"]+)"/gi)].map(m => { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }); };
       const lists = new Map(), names = d => { if (!lists.has(d)) lists.set(d, list(d)); return lists.get(d); }, there = async p => { const i = p.replace(/\/$/, '').lastIndexOf('/') + 1, up = p.slice(0, i); return (up === 'assets/audio/' || await there(up)) && (await names(up)).includes(p.slice(i)); };   // (a folder is only listed when the one above it says it is there)
-      if (!/\.github\.io$/i.test(location.hostname)) try { for (const f of this.D.files) if (f.startsWith(LOCAL) && await there(f)) have.add(f); } catch (e) { /* none */ }
+      if (!/\.github\.io$/i.test(location.hostname)) try { for (const f of this.files.keys()) if (f.startsWith(LOCAL) && await there(f)) have.add(f); } catch (e) { /* none */ }
       let kept = []; try { kept = await this.keep.names(); } catch (e) { /* no store in this browser */ }
       for (const f of this.files.values()) { f.kept = !have.has(f.file) && kept.includes(f.file); if (f.kept) have.add(f.file); }
       for (const f of this.files.values()) f.state = !f.file.startsWith(LOCAL) || have.has(f.file) ? 'here' : 'absent';
@@ -48,7 +58,8 @@ export class Player {
   // the files he has chosen → each to the recording it is, by its name (show/01.mp3 … 13.mp3, 00-login.mp3, 04-ive-got-a-clipboard.mp3), kept; the show uses them at once
   async choose(list) {
     let n = 0; this.picking = 'Keeping your recordings…'; this.ui(true);
-    for (const q of list) { const path = (q.webkitRelativePath || q.name).replace(/\\/g, '/'), name = path.split('/').pop().toLowerCase(), f = [...this.files.values()].find(x => x.file.split('/').pop() === name); if (!f || !q.size) continue; n++; this.picking = `Keeping your recordings… ${n}`; this.ui(true); const b = new Blob([await q.arrayBuffer()], { type: 'audio/mpeg' }); try { await this.keep.put(f.file, b); f.kept = true; f.state = 'here'; } catch (e) { this.picking = 'This browser would not keep them (is it a private window, or full?): they play until the page is closed.'; if (f.url) URL.revokeObjectURL(f.url); f.url = URL.createObjectURL(b); f.held = true; f.state = 'here'; } }
+    for (const q of list) { const path = (q.webkitRelativePath || q.name).replace(/\\/g, '/'), name = path.split('/').pop().toLowerCase(), f = [...this.files.values()].find(x => x.file.split('/').pop() === name && (isBed(x.file) || !path.split('/').some(d => /^(double-double|worst-kept-secret|wrong-way)$/.test(d) && !x.file.includes(`/${d}/`))));   // (another show's folder may have a file of the same name)
+      if (!f || !q.size) continue; n++; this.picking = `Keeping your recordings… ${n}`; this.ui(true); const b = new Blob([await q.arrayBuffer()], { type: 'audio/mpeg' }); try { await this.keep.put(f.file, b); f.kept = true; f.state = 'here'; } catch (e) { this.picking = 'This browser would not keep them (is it a private window, or full?): they play until the page is closed.'; if (f.url) URL.revokeObjectURL(f.url); f.url = URL.createObjectURL(b); f.held = true; f.state = 'here'; } }
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* as it is */ }
     this.missing = [...this.files.values()].filter(f => f.state === 'absent' && !this.extra(f)).length; if (/^Keeping/.test(this.picking)) this.picking = n ? '' : `None of those is one of the show's recordings: choose the folder ${this.spec.folder} (${this.spec.hint}).`; this.ui(true); this.host.changed(); return n;
   }
@@ -68,8 +79,8 @@ export class Player {
     return e;
   }
   // (a clip may stand in for another: c.when(has) says whether it is the one to play, has(file): is it on this computer)
-  extra(f) { return !!(this.D.optional && this.D.optional.has(f.file)); }   // (a recording that need not exist: its absence is nobody's business)
-  get count() { return this.files.size - (this.D.optional ? this.D.optional.size : 0); }
+  extra(f) { return isBed(f.file) || !!(this.D.optional && this.D.optional.has(f.file)); }   // (a recording that need not exist: its absence is nobody's business)
+  get count() { return [...this.files.values()].filter(f => !this.extra(f)).length; }
   has = f => { const q = this.files.get(f); return !!q && q.state === 'here'; };
   now(P = this.P) { return this.D.clips.filter(c => P >= c.P0 && P < c.P0 + c.len && (!c.when || c.when(this.has))); }
   // one frame of sound: every clip due plays its own second; → how far the first one's own clock is ahead of P (null: nothing to follow)
@@ -81,9 +92,10 @@ export class Player {
     }
     for (const [id, e] of this.els) if (!ids.has(id) && !e.a.paused) e.a.pause();
     for (const c of due) {
+      if (this.hand && this.hand.clip === c.id) continue;       // (the hand-over plays it itself)
       const f = this.files.get(c.file), t = this.P - c.P0, want = c.from + t;
       if (!f.url) { this.note = f.state === 'absent' ? 'silent: this recording is not on this computer' : f.state === 'failed' ? 'silent: the recording would not load' : f.state === 'unknown' ? 'looking for the recording…' : 'loading the recording…'; continue; }
-      const e = this.elOf(c), a = e.a, lv = this.host.level(e.routed) * this.host.volume() * (c.gain ? c.gain(t) : 1), heard = this.host.level(e.routed) * this.host.volume();
+      const e = this.elOf(c), a = e.a, lv = this.host.level(e.routed) * this.host.volume() * (c.gain ? c.gain(t) : 1) * (c.id === 'entracte' && this.bed && this.bed.src && t < BED.bar ? Math.sin(Math.PI / 2 * t / BED.bar) : 1), heard = this.host.level(e.routed) * this.host.volume();
       if (heard <= 0.0005) { if (!a.paused) a.pause(); continue; }
       if (a.readyState >= 1 && !a.seeking && Math.abs(a.currentTime - want) > (a.paused ? 0.15 : 0.6)) a.currentTime = want;
       if (e.g) { if (Math.abs(e.g.gain.value - lv) > 0.001) e.g.gain.setTargetAtTime(lv, e.ctx.currentTime, c.brief ? 0.006 : 0.04); if (a.volume !== 1) a.volume = 1; } else a.volume = cl(lv);
@@ -97,28 +109,63 @@ export class Player {
   noises(P0, P1) {
     if (!this.fx || P1 <= P0 || P1 - P0 > 0.6) return; let x = null; for (const e of this.fx) { if (e.P < P0) continue; if (e.P >= P1) break; x = x || this.host.ctx(); if (!x) return; const lv = this.host.level(!!x.routed) * this.host.volume(); if (lv > 0.01) { noise1(x, e.what, lv); this.played = (this.played || 0) + 1; } }
   }
+  // ---- the bed: → 0..1, how much of it this moment wants
+  get bedHere() { return BED.files.find(q => this.has(q[0]) && !(this.bed && this.bed.failed === q[0])) || null; }
+  bedWant() {
+    const { seg, t, top } = this.spec.at(this.D, this.P), H = this.hand; if (top) return this.mode === 'hold' ? 1 : 0; if (this.mode !== 'play') return 0; if (H) return H.ctx.currentTime < H.at + BED.bar ? 1 : 0;
+    return seg.k === 'open' ? 1 - ramp(t, seg.dur - 5.6, seg.dur - 2.6) : seg.k === 'close' ? ramp(t, seg.dur - BED.in, seg.dur) : seg.k === 'interval' ? 1 : seg.k === 'entracte' ? Math.cos(Math.PI / 2 * cl(t / BED.bar)) : 0;
+  }
+  decode(file, x) { const f = this.files.get(file); if (!f.kept) this.requests.push(f.file); return (f.kept ? this.keep.get(f.file).then(b => b.arrayBuffer()) : fetch(f.file).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`HTTP ${r.status}`))))).then(b => x.ctx.decodeAudioData(b)); }
+  bedTick(dt) {
+    const Q = this.bedHere; if (!Q) return; const B = this.bed || (this.bed = { buf: null, wait: false, src: null, k: 0, level: 0, sent: 0, login: null }), want = this.host.music && !this.host.music() && !this.hand ? 0 : this.bedWant(), S = this.spec.at(this.D, this.P), soon = this.mode === 'play' && S.seg.k === 'close';
+    if (!want && !B.src && !soon) { B.k = B.level = 0; if (B.buf || B.login) { B.rest = (B.rest || 0) + dt; if (B.rest > 8 && !this.hand) B.buf = B.login = null; } return; } B.rest = 0; const x = this.host.ctx(); if (!x) return;   // (decoded they are 140 MB: let go when it is over)
+    if (!B.buf) { if (B.wait) return; B.wait = true; this.decode(Q[0], x).then(b => { B.wait = false; if (!this.dead) B.buf = b; }, e => { B.wait = false; B.failed = Q[0]; console.warn(`${this.log}: the loop before the show could not be read (${e && e.message || e})`); }); return; }
+    if (S.top && !B.login && !B.wait) { const c = this.D.clips.find(q => q.id === 'login'); if (c && this.has(c.file)) { B.wait = true; this.decode(c.file, x).then(b => { B.wait = false; if (!this.dead) B.login = b; }, () => { B.wait = false; B.login = null; }); } }
+    B.k = want > B.k ? Math.min(want, B.k + dt / BED.in) : Math.max(want, B.k - dt / 0.5); const lv = B.level = B.k * BED.gain * this.host.level(!!x.routed) * this.host.volume();   // (up over two seconds wherever he comes to it; down as the evening asks, or in half a second when it is stopped)
+    if (lv > 0.0004 && !B.src) {
+      const g = B.g = x.ctx.createGain(), f = B.fade = x.ctx.createGain(), four = 4 * BED.bar, n = Math.round(Q[1] / four), end = this.D.interval.t0 + this.D.interval.dur; g.gain.value = 0; f.connect(g); g.connect(x.input); B.ctx = x.ctx; B.len = Q[1]; B.keys = Q[2]; B.sent = 0;
+      this.bedFrom(x.ctx.currentTime + 0.05, Math.floor(Math.random() * n) * four + (S.top ? 0 : four - ((end - this.P) % four)));   // (each use begins at another block; in the interval so that a block ends as the interval does)
+    }
+    if (B.src && (Math.abs(lv - B.sent) > 0.0004 || (!lv && B.sent))) { B.sent = lv; B.g.gain.setTargetAtTime(lv, B.ctx.currentTime, 0.03); } if (B.src && !B.k) this.bedStop();
+  }
+  // the loop from second `pos` of itself, at `when` on the audio clock (over from whatever it was playing, in 30 ms)
+  bedFrom(when, pos) { const B = this.bed, s = B.ctx.createBufferSource(), e = B.ctx.createGain(); s.buffer = B.buf; s.loop = true; s.loopEnd = Math.min(B.buf.duration, B.len); s.connect(e); e.connect(B.fade); if (B.src) { e.gain.setValueAtTime(0, when); e.gain.linearRampToValueAtTime(1, when + 0.03); B.e.gain.setValueAtTime(1, when); B.e.gain.linearRampToValueAtTime(0, when + 0.03); B.src.stop(when + 0.05); } pos %= B.len; s.start(when, pos); B.src = s; B.e = e; B.t0 = when; B.pos = pos; }
+  bedStop() { const B = this.bed; if (!B || !B.src) return; const { src, g } = B; src.onended = () => { src.disconnect(); g.disconnect(); }; try { src.stop(B.ctx.currentTime + 0.15); } catch (e) { /* gone */ } B.src = null; B.sent = 0; }
+  // ---- THE HAND-OVER, from the top: when the login starts, and what the loop does until then
+  handOver() {
+    const B = this.bed, c = this.D.clips.find(q => q.id === 'login'); this.hand = null; if (!B || !B.src || !B.login || !c || B.k < 0.2 || (this.host.music && !this.host.music())) return; const now = B.ctx.currentTime, bar = BED.bar, four = 4 * bar, posAt = t => B.pos + t - B.t0, open = c.P0;
+    const need = now + 0.12 + open + BED.downbeat, down = need + (bar - (posAt(need) % bar)) % bar, away = t => B.keys && BED.away.includes(Math.floor(((posAt(t) + 0.01) % B.len) / four));   // `down`: the bar line the login's downbeat falls on
+    let clash = false; for (let t = now; t < down + bar; t += bar / 2) clash = clash || away(t); if (clash) { const a = now + 0.06, j = a + (bar - (posAt(a) % bar)) % bar; this.jumped = BED.plain[Math.floor(Math.random() * BED.plain.length)]; this.bedFrom(j, this.jumped * four); } else this.jumped = null;
+    const at = down - BED.downbeat, s = B.ctx.createBufferSource(), u = B.ctx.createGain(), o = B.ctx.createGain(), x = this.host.ctx(); s.buffer = B.login; s.connect(u); u.connect(o); o.connect(x ? x.input : B.ctx.destination); o.gain.value = 0; u.gain.setValueAtTime(0, now); u.gain.setValueCurveAtTime(curve(k => Math.sin(Math.PI / 2 * k) * (BED.gain + (1 - BED.gain) * k)), at, bar); B.fade.gain.setValueCurveAtTime(curve(k => Math.cos(Math.PI / 2 * k)), at, bar); s.start(at);
+    this.hand = { ctx: B.ctx, at, down, t0: at - open, end: at + c.len, src: s, out: o, routed: !!(x && x.routed), open, clip: c.id };
+  }
+  handTick() {                                                // the evening's clock is the audio's until the login is over
+    const H = this.hand, t = H.ctx.currentTime, lv = this.host.level(H.routed) * this.host.volume(); if (Math.abs(lv - (H.sent || 0)) > 0.001) { H.sent = lv; H.out.gain.setTargetAtTime(lv, t, 0.02); } this.P = Math.max(this.P, 0, t - H.t0); if (t < H.t0) this.note = 'starting on the bar…'; if (t >= H.end) this.handOff(true);
+  }
+  handOff(done) { const H = this.hand; if (!H) return; this.hand = null; H.src.onended = () => { H.src.disconnect(); H.out.disconnect(); }; if (!done) { H.out.gain.cancelScheduledValues(0); H.out.gain.setTargetAtTime(0, H.ctx.currentTime, 0.02); try { H.src.stop(H.ctx.currentTime + 0.12); } catch (e) { /* over */ } } }
   hush() { for (const e of this.els.values()) if (!e.a.paused) e.a.pause(); }
-  play() { if (this.P < 0 || this.mode === 'after') this.P = 0; this.mode = 'play'; this.wall = 0; this.probe(); this.ui(true); this.host.changed(); return this.state(); }
-  pause() { if (this.mode === 'play') this.mode = 'pause'; this.hush(); this.ui(true); this.host.changed(); return this.state(); }
-  stop() { this.mode = 'hold'; this.P = -1; this.hush(); this.ui(true); this.host.changed(); return this.state(); }
-  seek(P) { if (!Number.isFinite(+P)) return null; this.P = cl(+P, -1, this.D.len); if (this.mode === 'hold' || this.mode === 'after') this.mode = 'pause'; if (this.P < 0) this.mode = 'hold'; this.ui(true); this.host.changed(); return this.state(); }
+  play() { const top = this.P <= 0 || this.mode === 'after'; if (top) this.P = 0; this.mode = 'play'; if (top) this.handOver(); this.wall = 0; this.probe(); this.ui(true); this.host.changed(); return this.state(); }
+  pause() { this.handOff(); if (this.mode === 'play') this.mode = 'pause'; this.hush(); this.ui(true); this.host.changed(); return this.state(); }
+  stop() { this.handOff(); this.mode = 'hold'; this.P = -1; this.hush(); this.ui(true); this.host.changed(); return this.state(); }
+  seek(P) { if (!Number.isFinite(+P)) return null; this.handOff(); this.P = cl(+P, -1, this.D.len); if (this.mode === 'hold' || this.mode === 'after') this.mode = 'pause'; if (this.P < 0) this.mode = 'hold'; this.ui(true); this.host.changed(); return this.state(); }
   item(id, t = 0) { const it = typeof id === 'number' ? this.D.items[id] : this.D.byId.get(id); return it ? this.seek(it.P + (+t || 0)) : null; }
   skipInterval() { const D = this.D; if (this.P >= D.interval.t0 && this.P < D.act2) this.P = D.act2; this.host.changed(); this.ui(true); return this.state(); }
   // one frame: the clock is the playing recording's when it runs in step, else dt; a hidden tab's silent time is made up on return
   tick(dt) {
     const now = performance.now(), gap = this.wall ? (now - this.wall) / 1000 : dt, D = this.D; this.wall = now; if (this.probed || this.mode === 'play') this.warm();
     if (this.mode === 'play') {
-      const waiting = this.now().some(c => { const f = this.files.get(c.file); return !f.url && (f.wait || f.state === 'unknown' || f.state === 'here'); }), live = this.sound();
-      const P0 = this.P; if (waiting) { if (!this.probed) this.probe(); } else this.P += live !== null ? cl(live, -0.2, 0.5) : gap > 1 ? gap : Math.min(dt, 0.25);
+      const waiting = this.now().some(c => { if (this.hand && this.hand.clip === c.id) return false; const f = this.files.get(c.file); return !f.url && (f.wait || f.state === 'unknown' || f.state === 'here'); }), live = this.sound();
+      const P0 = this.P; if (this.hand) this.handTick(); else if (waiting) { if (!this.probed) this.probe(); } else this.P += live !== null ? cl(live, -0.2, 0.5) : gap > 1 ? gap : Math.min(dt, 0.25);
       this.noises(P0, this.P);
       const end = D.len + this.spec.after - 0.01; if (this.P >= end) { this.P = end; this.mode = 'after'; this.hush(); }
     } else this.hush();
+    this.bedTick(Math.min(dt, 0.25));
     this.ui(); return this.mode === 'play';
   }
   // the item the clock is in: a song while one is on, else its scene
   itemNow() { const { seg, t } = this.spec.at(this.D, this.P); if (this.P < 0) return null; const c = this.D.items.find(i => i.kind === 'song' && this.P >= i.P && this.P < i.P + i.len); return c ? { it: c, at: this.P - c.P } : seg.item ? { it: seg.item, at: t } : null; }
-  state() { const { seg, t, top } = this.spec.at(this.D, this.P), n = this.itemNow(); return { mode: this.mode, P: +this.P.toFixed(2), part: top ? 'top' : seg.k, act: seg.act, scene: seg.scene ? seg.scene.id : null, t: +t.toFixed(2), item: n ? { i: n.it.i, id: n.it.id, title: n.it.title, at: +n.at.toFixed(2), of: n.it.len } : null, name: top ? 'The house is open' : seg.name, left: +(seg.dur - t).toFixed(1), note: this.note, probed: this.probed, missing: this.missing, curtain: +this.spec.curtainAt(this.D, this.P).toFixed(2), sounding: [...this.els].filter(([, e]) => !e.a.paused).map(([k, e]) => `${k} ${e.a.currentTime.toFixed(1)}`) }; }
-  dispose() { this.dead = true; this.hush(); for (const id of [...this.els.keys()]) this.drop(id); for (const f of this.files.values()) if (f.url) { URL.revokeObjectURL(f.url); f.url = null; } removeEventListener('pointerdown', this.fin); removeEventListener('keydown', this.fin); if (this.el) this.el.remove(); this.el = null; }
+  state() { const { seg, t, top } = this.spec.at(this.D, this.P), n = this.itemNow(); return { mode: this.mode, P: +this.P.toFixed(2), part: top ? 'top' : seg.k, act: seg.act, scene: seg.scene ? seg.scene.id : null, t: +t.toFixed(2), item: n ? { i: n.it.i, id: n.it.id, title: n.it.title, at: +n.at.toFixed(2), of: n.it.len } : null, name: top ? 'The house is open' : seg.name, left: +(seg.dur - t).toFixed(1), note: this.note, probed: this.probed, missing: this.missing, bed: this.bed && this.bed.src ? +this.bed.level.toFixed(3) : 0, curtain: +this.spec.curtainAt(this.D, this.P).toFixed(2), sounding: [...this.els].filter(([, e]) => !e.a.paused).map(([k, e]) => `${k} ${e.a.currentTime.toFixed(1)}`) }; }
+  dispose() { this.dead = true; this.hush(); this.handOff(); this.bedStop(); for (const id of [...this.els.keys()]) this.drop(id); for (const f of this.files.values()) if (f.url) { URL.revokeObjectURL(f.url); f.url = null; } removeEventListener('pointerdown', this.fin); removeEventListener('keydown', this.fin); if (this.el) this.el.remove(); this.el = null; }
   // ---- THE PANEL
   panel(on) { if (on === undefined) on = !this.el || this.el.hidden; if (on && !this.el) this.build(); if (this.el) this.el.hidden = !on; if (on) this.ui(true); return on; }
   build() {
@@ -129,7 +176,7 @@ export class Player {
 @media (max-width: 640px) { #wksp { width: calc(100% - 24px); } }`; document.head.append(css); }
     const el = this.el = document.createElement('div'); el.id = 'wksp'; el.hidden = true;
     el.innerHTML = `<div class="head"><b>${this.spec.title} · the Van Wezel</b><button class="x" title="Hide the panel (the show runs on)">Hide</button></div><div class="st"></div>
-<div class="row"><button class="pl">▶ Play</button><button class="pa">❚❚ Pause</button><button class="so" title="To the top of the show, held for Play">■ Stop</button><button class="sk" title="Straight to the Entr'acte: the band under the house lights">Skip the intermission</button><button class="vw" title="The centre stalls">Seats</button><button class="mu" title="The quiet instrumentals from YouTube before and after the show" hidden></button></div>
+<div class="row"><button class="pl">▶ Play</button><button class="pa">❚❚ Pause</button><button class="so" title="To the top of the show, held for Play">■ Stop</button><button class="sk" title="Straight to the Entr'acte: the band under the house lights">Skip the intermission</button><button class="vw" title="The centre stalls">Seats</button><button class="mu" title="The quiet music before the show, in the interval and after it" hidden></button></div>
 <input class="sc" type="range" min="0" max="${Math.round(this.D.len)}" step="1" value="0" aria-label="Where the show is (seconds from the start)"><div class="note au"></div><div class="row pk" hidden><button class="fo">Choose my recordings…</button><input type="file" webkitdirectory multiple hidden></div><h4>Act One</h4><div class="ro r1"></div><h4>Act Two</h4><div class="ro r2"></div>`;
     const q = s => el.querySelector(s);
     q('.x').addEventListener('click', () => { this.panel(false); this.host.hud(false); }); q('.pl').addEventListener('click', () => this.play()); q('.pa').addEventListener('click', () => this.pause()); q('.so').addEventListener('click', () => this.stop());

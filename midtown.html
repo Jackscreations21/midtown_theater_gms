@@ -47084,12 +47084,12 @@ function wksLift(on) {
 }
 /* THE HOUSE MUSIC (Jack, 2026-12-30: "befor the show and after have it play a bunch of istrumental versions of songs in the same genras as the ones in the show.
    just embed it from youtube. make it play quitley"): assets/worst-kept-secret-house.json, shuffled, in YouTube's own small player in the corner. It plays
-   while the house is open before the show and again once the bows are over, fades with the house lights as the show starts, and is quieter
+   while the house is open before the show (unless his own loop is on this computer, which plays then and in the interval: player.js, THE BED) and again once the bows are over, fades with the house lights as the show starts, and is quieter
    the further he is from the hall. A video that will not play is passed over. Nothing is asked of YouTube until this show is on the stage and he is in or near the
    hall with it. All its timing is off dt. */
 const WKH = { d: null, src: null, asked: false, p: null, ready: false, box: null, order: [], i: -1, vol: 0, sent: -1, state: -1, bad: new Set(), off: false, failed: false, t: 0, log: [] };
 function wkhWant() {                                          // 0…1: how much of it is wanted at this moment of the evening
-  const S = WW.show; if (!WW.on || !wwVisit() || !wwVisit().music || WW.phase !== 'on' || WW.want === 'off' || !S || WKH.off || WKH.failed) return 0; if (S.P < 0) { WKH.t = 0; return 1; }
+  const S = WW.show; if (!WW.on || !wwVisit() || !wwVisit().music || WW.phase !== 'on' || WW.want === 'off' || !S || WKH.off || WKH.failed) return 0; if (S.P < 0) { WKH.t = 0; return !S.probed || S.bedHere ? 0 : 1; }
   const a = WW.M.at(WW.D, S.P); if (a.seg.k === 'after') return WKH.t < ((WKH.d && WKH.d.after) || 480) ? 1 : 0; WKH.t = 0; return 0;   // (after the show: until the house has had time to empty)
 }
 function wkhNext() { const L = WKH.d.videos; if (WKH.bad.size >= L.length) { WKH.failed = true; return; } do { if (++WKH.i >= WKH.order.length) { const last = WKH.order[WKH.order.length - 1]; WKH.order = L.map((_, i) => i); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [WKH.order[i], WKH.order[j]] = [WKH.order[j], WKH.order[i]]; } if (WKH.order[0] === last) WKH.order.push(WKH.order.shift()); WKH.i = 0; } } while (WKH.bad.has(L[WKH.order[WKH.i]].id)); const v = L[WKH.order[WKH.i]]; WKH.log.push(v.id); WKH.p.loadVideoById(v.id); WKH.box.querySelector('.t').textContent = `${v.title} · ${v.by}`; }
