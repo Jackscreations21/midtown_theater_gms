@@ -44,6 +44,21 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 - **The slow chase** is the set's own, in fa-preshow, fa-intermission and fa-after, on top of the level the plot gives `portal lamps`. It runs off `sets.update(dt)`; where the page only calls `update(0)`, as it does while the show is held, off the time between those calls. Nothing to add in the page.
 - `inner lamps` and `column lamps` are gone: all three trusses are `portal lamps`.
 
+- **The card tables in the foyer** (`foyer.js`): six, and nothing to call for them to be there: `house-dressing.js` builds them, puts them in `MIDTOWN.scene` and takes them out with itself. All stand on y 0.875; world [x, z] below; the footprint is width × depth, turned by `yaw` (`rotation.y`). A card is taken from `guest`, facing the table (`guest.dir`), within `take` (2.0 m).
+
+  | id | where | middle | footprint | yaw | guest | staff stand | staff looks |
+  |---|---|---|---|---|---|---|---|
+  | `foyer table` | between the middle gate and the house-left one | (80.95, -42.90) | 2.0 × 0.78 | -0.070 | (80.89, -41.96) | (79.53, -42.86) | (-0.070, 0.998) |
+  | `foyer table centre hr` | between the middle gate and the house-right one | (73.61, -42.94) | 1.4 × 0.78 | 0.060 | (73.67, -42.00) | (74.74, -42.87) | (0.060, 0.998) |
+  | `foyer table ring hr` | on the way round, house right | (57.67, -39.63) | 2.6 × 0.78 | 0.349 | (57.99, -38.75) | (59.33, -40.09) | (0.342, 0.940) |
+  | `foyer table ring hl` | on the way round, house left | (96.33, -39.63) | 1.7 × 0.78 | -0.349 | (96.01, -38.75) | (95.09, -39.93) | (-0.342, 0.940) |
+  | `foyer table corner hr` | where the way turns to the auditorium doors, house right | (42.96, -31.65) | 1.4 × 0.78 | 0.646 | (43.53, -30.90) | (43.94, -32.21) | (0.602, 0.798) |
+  | `foyer table corner hl` | where the way turns to the auditorium doors, house left | (111.04, -31.65) | 1.7 × 0.78 | -0.646 | (110.47, -30.90) | (109.94, -32.30) | (-0.602, 0.798) |
+
+  - Data without building anything: `import { FOYER }`, then `FOYER.tables` and `FOYER.store`. Built: `WW.house.foyer.tables[i]`, `.store`, `.box()`.
+  - **How full:** `WW.house.foyer.tables[i].setLevel(x)`, 0 to 1, read back at `.level`. It shows at once: time it off `dt`. Every table starts at 1.
+  - **Keep people and the walk off them:** `FOYER.on(x, z, pad = .3)` gives the id of what stands there, or null. Of the 1,677 waiting places it takes out 30: `foyer table` 6, `centre hr` 7, `ring hr` 9, `ring hl` 5, the card store 3, the two corner ones none.
+  - They are not drawn from inside the auditorium or the stage (`see()`, called by the dressing's own `update`).
 - **The eye cloth is in** in the interval (4 to 309 s) and in fa-11 (from 21 s) as well as in the card numbers: light `eye cloth` there too, low, or it hangs as a dark truss over the screen.
 - The pusher of the chair in fa-03 is c8; the mat, card table and chest stand are pushed from another end than before.
 
@@ -58,6 +73,10 @@ The cues: `off` 66, `front` 71, `bow` 76, `say` 82, `night` 86, `sparks` 88, `bl
 
 ## For the company
 
+- **Who looks after the card tables** stands at each one's `stand` (the table above), at its lamp end, looking to the auditorium. The first table's is still `FOYER.stand`: world (79.53, 0.875, -42.86), contract frame (2.53, -1.68, -42.86).
+- **The card store** (`FOYER.store`, id `foyer card store`): a cupboard against the back of the box office, house right. Middle world (43.49, 0.875, -25.17), 1.30 × 0.46 m, 2.05 high, yaw -2.582. Stand at (42.86, -26.18) looking (0.531, 0.847), clear of its doors. `WW.house.foyer.store.setOpen(x)`, 0 to 1. The open box of packs is on the shelf at 0.98 m.
+- **The box they carry:** `WW.house.foyer.box()` gives a new one, `{ group, grips, size, setLevel }`: put `group` in the hands. Its middle is at the bottom, 0.34 × 0.17 × 0.25 m; `grips` are its two hand holes, at each end, 0.10 up. `setLevel(x)` takes the twelve packs out. It goes with the show; take your group out of its parent when you go.
+
 - `plan.js` is pure: `pieceAt`, `VOLUMES`, `ROUTES`, `MARKS`, `SEATS`, `occluders`. Yaw in degrees, 0 faces the house, 90 faces stage left.
 - **Where things wait.** From the end seats a bay hides only a wedge just upstage of its leg: at depth d behind the leg, only what is further out than about 7.4 + 3.2 d (first bay), 8.0 + 2 (d - 0.2) (second), or 7.4 + 1.5 d (behind the third or fourth). Everything of ours is parked by that rule, and the check fails if it is not. The frame is the one exception: it is deeper than any bay can hide, and the house has seen it since the first minute.
 - Now: the table and the case stage left in the second bay (x -11.3, z 5.0); the cabinet stage left in the first bay until fa-10 and in the third after fa-11; the car and its pallet stage right upstage of the last leg (x 11.7, z 10.72). In fa-12 the car drives round from there, 12.5 s. In fa-11 the Black goes out at 10 s and is in again at 41 s, behind the screen's black, to let the cabinet by.
@@ -68,4 +87,4 @@ The cues: `off` 66, `front` 71, `bow` 76, `say` 82, `night` 86, `sparks` 88, `bl
 
 ## Not built
 
-The foyer's table, the door-card bowls and the brass plate, the clock by the front door, the small door in the skirting (it would stand over an aisle), the big sandwich board outside. No shadows are cast by the rig: its lamps are not lights.
+The clock by the front door, the small door in the skirting (it would stand over an aisle), the big sandwich board outside. No shadows are cast by the rig: its lamps are not lights.
