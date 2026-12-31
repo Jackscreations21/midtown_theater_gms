@@ -378,6 +378,7 @@ export class Show {
     Object.assign(this, { D, host, P: -1, mode: 'hold', els: new Map(), files: new Map(), probed: false, note: '', blocked: false, el: null, uiAt: 0, drag: false, wall: 0, requests: [], missing: null });
     for (const f of D.files) this.files.set(f, { file: f, state: 'unknown', url: null, wait: null });
     this.fin = () => { if (this.blocked) { this.blocked = false; this.host.changed(); } }; addEventListener('pointerdown', this.fin); addEventListener('keydown', this.fin);
+    this.probe();                                              // (the show is on because he asked for it: his recordings are looked for at once, not only at Play)
   }
   // which of his recordings are on this computer: the folders' listings only (a missing file is never asked for); on *.github.io nothing at all
   probe() {
@@ -466,17 +467,18 @@ export class Show {
     const q = s => el.querySelector(s);
     q('.x').addEventListener('click', () => { this.panel(false); this.host.hud(false); }); q('.pl').addEventListener('click', () => this.play()); q('.pa').addEventListener('click', () => this.pause()); q('.so').addEventListener('click', () => this.stop());
     q('.sk').addEventListener('click', () => this.skipInterval()); q('.vw').addEventListener('click', () => this.host.view());
-    q('.sc').addEventListener('input', () => { this.drag = true; this.seek(+q('.sc').value); }); q('.sc').addEventListener('change', () => { this.drag = false; });
-    for (const it of this.D.items) { const b = document.createElement('button'); b.dataset.i = it.i; if (it.kind === 'song') b.className = 'song'; const s = document.createElement('span'); s.textContent = (it.kind === 'song' ? '♪ ' : '') + it.title; const l = document.createElement('span'); l.textContent = fmt(Math.round(it.len)); b.append(s, l); b.addEventListener('click', () => this.item(it.i)); q(it.act === 1 ? '.r1' : '.r2').append(b); }
+    q('.sc').addEventListener('input', () => { this.drag = true; this.seek(+q('.sc').value); }); q('.sc').addEventListener('change', () => { this.drag = false; if (this.fresh) this.play(); this.fresh = false; }); q('.sc').addEventListener('pointerdown', () => { this.fresh = this.mode === 'hold' || this.mode === 'after'; });   // (let go of from the top, it plays from there; paused, it stays paused)
+    for (const it of this.D.items) { const b = document.createElement('button'); b.dataset.i = it.i; if (it.kind === 'song') b.className = 'song'; const s = document.createElement('span'); s.textContent = (it.kind === 'song' ? '♪ ' : '') + it.title; const l = document.createElement('span'); l.textContent = fmt(Math.round(it.len)); b.append(s, l); b.title = 'Play from here'; b.addEventListener('click', () => { this.item(it.i); this.play(); });   // (Jack, 2026-12-30: "the music didnt play": a scene or song pressed from the top stood there paused)
+      q(it.act === 1 ? '.r1' : '.r2').append(b); }
     this.host.stage.append(el);
   }
   ui(force) {
     const el = this.el; if (!el || el.hidden) return; const now = performance.now(); if (!force && now - this.uiAt < 250) return; this.uiAt = now;
     const s = this.state(), q = x => el.querySelector(x), set = (n, v) => { if (n.textContent !== v) n.textContent = v; };
     const where = s.mode === 'hold' ? 'At the top, the curtain in: Play starts the show' : s.part === 'interval' ? `The intermission: Act Two in ${fmt(s.left)}` : s.item ? `${s.item.title} ${fmt(s.item.at)} / ${fmt(s.item.of)}` : `${s.name} (${fmt(s.left)})`;
-    set(q('.st'), `${s.mode === 'pause' ? 'Paused: ' : s.mode === 'after' ? 'After the show: ' : ''}${where}${s.note ? '\n' + cap(s.note) : ''}`);
+    set(q('.st'), `${s.mode === 'pause' ? 'Paused (press Play): ' : s.mode === 'after' ? 'After the show: ' : ''}${where}${s.note ? '\n' + cap(s.note) : ''}`);
     q('.pa').disabled = s.mode !== 'play'; q('.pl').disabled = s.mode === 'play'; q('.sk').hidden = s.part !== 'interval'; if (!this.drag) q('.sc').value = String(Math.max(0, Math.round(this.P)));
-    set(q('.au'), !this.probed ? 'The songs are your own recordings: looked for when the show is played.' : this.missing ? `${this.missing} of the ${this.files.size} recordings ${this.missing === 1 ? 'is' : 'are'} not included with the game: ${this.missing === 1 ? 'it runs' : 'those run'} silent, on the same clock.` : 'Playing your own recordings from this computer. The talking has no voices yet.');
+    set(q('.au'), !this.probed ? 'Looking for your recordings on this computer…' : this.missing ? `${this.missing} of the ${this.files.size} recordings ${this.missing === 1 ? 'is' : 'are'} not included with the game: ${this.missing === 1 ? 'it runs' : 'those run'} silent, on the same clock.` : 'Playing your own recordings from this computer. The talking has no voices yet.');
     const cur = s.item ? s.item.i : -1, sc = this.D.byId.get(s.scene), sci = sc ? sc.i : -1; for (const b of el.querySelectorAll('.ro button')) { const v = String(+b.dataset.i === cur || +b.dataset.i === sci); if (b.getAttribute('aria-current') !== v) b.setAttribute('aria-current', v); }
   }
 }
