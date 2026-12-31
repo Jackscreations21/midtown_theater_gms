@@ -43,7 +43,11 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 - **The slow chase** is the set's own, in fa-preshow, fa-intermission and fa-after, on top of the level the plot gives `portal lamps`. It runs off `sets.update(dt)`; where the page only calls `update(0)`, as it does while the show is held, off the time between those calls. Nothing to add in the page.
 - `inner lamps` and `column lamps` are gone: all three trusses are `portal lamps`.
 
+- **The card table in the foyer** (`foyer.js`, id `foyer table`): nothing to call. `house-dressing.js` builds it, puts it in `MIDTOWN.scene` and takes it out with itself. World (80.95, 0.875, -42.90), its back to the street's wall, between the middle security gate and the next one house left, facing the auditorium. It stands on the outermost row of the places where the audience waits (`VWA.wait`, r over 56.2): leave those out while it is there. For *Take a card* there: `WW.house.foyer.guest` (where a card is taken from) and `.take` (2.0 m). It is not in the walk's grid: 2.0 × 0.78 m, turned 4 degrees, if it should be.
+
 ## For the company
+
+- **Who looks after the card table** stands at `FOYER.stand` (`foyer.js`, pure): world (79.53, 0.875, -42.86), at the lamp end, looking to the auditorium (`dir` -0.070, 0.998). In the contract frame: (2.53, -1.68, -42.86).
 
 - `plan.js` is pure: `pieceAt`, `VOLUMES`, `ROUTES`, `MARKS`, `SEATS`, `occluders`. Yaw in degrees, 0 faces the house, 90 faces stage left.
 - **Where things wait.** From the end seats a bay hides only a wedge just upstage of its leg: at depth d behind the leg, only what is further out than about 7.4 + 3.2 d (first bay), 8.0 + 2 (d - 0.2) (second), or 7.4 + 1.5 d (behind the third or fourth). Everything of ours is parked by that rule, and the check fails if it is not. The frame is the one exception: it is deeper than any bay can hide, and the house has seen it since the first minute.
@@ -55,4 +59,4 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 
 ## Not built
 
-The foyer's table, the door-card bowls and the brass plate, the clock by the front door, the small door in the skirting (it would stand over an aisle), the big sandwich board outside. No shadows are cast by the rig: its lamps are not lights.
+The clock by the front door, the small door in the skirting (it would stand over an aisle), the big sandwich board outside. No shadows are cast by the rig: its lamps are not lights.
