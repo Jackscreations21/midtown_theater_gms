@@ -38,7 +38,7 @@ function strip(THREE, B, b, color, L, half, out, thick) { for (let i = 0; i + 1 
 const lapels = (THREE, B, b, color, dark, w0 = 1) => { const T = tape(B), k = B.F.k, w = T.waist; for (const s of [1, -1]) { const P = [[0.31, 0.03], [0.25, 0.03 + 0.055 * w0], [0.2, 0.03 + 0.09 * w0], [0.165, 0.03 + 0.07 * w0], [0.0, 0.016], [0.02, 0.008]].map(([y, x]) => onChest(B, w + y * k, s * Math.atan2(x * k, 0.12 * k), 0.026)), g = new THREE.BufferGeometry(), v = P.flat(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex([0, 1, 5, 1, 2, 3, 1, 3, 5, 3, 4, 5]); g.computeVertexNormals(); b.at(g, s > 0 ? color : dark, new THREE.Matrix4()); } };
 const headOf = B => { if (!B.F.hd) { const t = OLD.specs({ THREE: B.THREE, B, mat: { smooth: null, shiny: null, cloth: null }, bag: [] }, {}); void t; } return B.F.hd; };
 
-const FULL = q => q.y > 0.045 && (q.arm + q.hand < 0.5 || q.t < 2.32);
+const FULL = q => q.y > 0.045 && (q.arm + q.hand < 0.5 || q.t < 2.46);
 export const WEAR = {
   trim({ THREE, B, mat, bag }) { const T = tape(B), k = B.F.k, b = new Bench(THREE, bag); for (let i = 0; i < 4; i++) { const p = onChest(B, T.waist + (0.10 - 0.055 * i) * k, 0.03, 0.006); b.ball('#d9a441', 0.0085, ...p); } const a = onChest(B, T.waist + 0.0 * k, 0.05, 0.008), c = onChest(B, T.waist - 0.03 * k, 0.75, 0.008), m = onChest(B, T.waist - 0.06 * k, 0.4, 0.01); b.tube('#e0b455', [a, m, c], 0.0028);
     for (const s of [1, -1]) strip(THREE, B, b, '#c9973a', [[T.waist + 0.27 * k, s * 0.34], [T.waist + 0.2 * k, s * 0.42], [T.waist + 0.12 * k, s * 0.24], [T.waist + 0.05 * k, s * 0.06]], 0.005, 0.006, 0.003); return [['chest', b.mesh('gold', mat.shiny)]]; },

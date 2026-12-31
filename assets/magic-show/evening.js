@@ -5,7 +5,7 @@ import { Evening, Line, F, toward, DESK, LATE, seatWay, way, upFrom, downTo, cl,
 import { act1, ON_T1 } from './act1.js'; import { act2, CHAIRS } from './act2.js';
 const U = -5.34, PI = Math.PI, D2 = PLAN.DIM.deck2.y;
 /* who pushes what: [piece, hands]; the ones the house watches are the assistants' (act1.js, act2.js) */
-const SQUAD = { frame: ['c5', 'c6'], table: ['c7', 'c8'], rack: ['c3'], cabinet: ['c7', 'c8'], lifter: ['c1', 'c3'], mat: ['c7', 'c8'], cardTable: ['c2'], camera: ['c4'], littleStand: ['c7'], chestStand: ['c5'], chair: ['c6'], palletBase: ['c1', 'c2', 'c3', 'c4'], car: ['c1', 'c2', 'c3', 'c4'] };
+const SQUAD = { frame: ['c5', 'c6'], table: ['c7', 'c8'], rack: ['c3'], cabinet: ['c7', 'c8'], lifter: ['c1', 'c3'], mat: ['c7'], cardTable: ['c2'], camera: ['c4'], littleStand: ['c8'], chestStand: ['c5'], chair: ['c6'], palletBase: ['c1', 'c2', 'c3', 'c4'], car: ['c1', 'c2', 'c3', 'c4'] };
 const HOME = { c1: [-9.0, 10.6], c2: [9.0, 10.6], c3: [-10.0, 10.9], c4: [10.0, 10.9], c5: [9.4, 5.0], c6: [10.6, 4.9], c7: [-9.2, 5.0], c8: [-10.4, 4.85] };
 export function write(show, night, seatOf) {
   const EV = new Evening(show), P = {}, e = (id, t) => EV.E(id, t), c = (id, k, d) => EV.cue(id, k, d), notes = [], G = {}, seats = {};
