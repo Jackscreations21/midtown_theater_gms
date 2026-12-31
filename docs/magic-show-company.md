@@ -19,13 +19,14 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 # BUILDERS ONLY BELOW. JACK: PLEASE STOP READING HERE.
 
 ## How it is made
-- `track.js`: a `Line` a person, in the evening's seconds: waits, walks, settlings, rides on a piece (`plan.js` `pieceAt`). A leg begins where the last ended, so nobody can be put anywhere. `way()` finds a path round legs, stair holes and pieces. `off()` is where a wing is out of sight.
+- `track.js`: a `Line` a person, in the evening's seconds: waits, walks, settlings, rides on a piece (`plan.js` `pieceAt`). A leg begins where the last ended, so nobody can be put anywhere. `way()` finds a path round legs, stair holes, pieces and the rig as it hangs at that second (`rigAt()`: the towers of all three trusses and the eye by their own tracks, the lamps on the deck, the booms); what hangs over 2.05 m is walked under. `off()` is where a wing is out of sight.
+- **The forestage** is level with the stage all evening. The hall has no fixed steps beside it, so the show brings its own (`treads.js`): everybody from the house goes along their row, down the house-right aisle, up five risers and over the forestage (`seatWay()`).
 - `act1.js`, `act2.js`, `seven.js` (fa-07): the blocking, against the engine's cues and the sets' marks. `evening.js` joins them, reads the crew's pushing jobs off the sets' own movements, seats the volunteers, and writes it all in about 0.7 s when built, so new timings move everything.
 - `intro.js`, `intro-props.js`: fa-01b, the introductions: the blocking, and what they use (all of it carried on and carried off; no set piece is needed, and none of the four depends on the light). Everything is downstage of z 3.6, so a cloth can hang behind it. `co.strokes()` gives the scene's seconds at which the broom touches the deck: they change with the night, and the sound has to follow them.
 - `lives.js`: every object's one life: hand, pocket, a place on a piece, a place on the floor; carried between them. `deck.js`: 51 cards and the one that is chosen; the rope. In fa-07 the blocking itself takes things up and puts them down (`X.take`, `X.put`, … in `evening.js`), so a thing is where its carrier is. P1 alone is not enough: it passed while 39 objects crossed the stage at a walking pace with nobody near them. Garments that come off are one mesh that runs between the body and wherever it is gathered.
 - One of each: given `sets`, the pad, the big door card, the paper roll and the blue silk are the sets' own, taken up here; the sets' doubles of the rest are taken out once, at build.
 - `augustin` and `bell2` are two people, each with a whole evening. After fa-10 T0 the one in the house is `bell2`: the engine's lines for Augustin go to him from fa-12.
-- `v13` comes up in fa-01b and stays for its last trick: front rows, audience right (`SEAT` in evening.js); keep that seat free.
+- `v13` comes up in fa-01b and stays for its last trick: second row, audience right (`SEAT` in evening.js); keep that seat free.
 - `v7` is the plant. `v12` is the first volunteer of fa-08.
 
 ## The rows
@@ -38,6 +39,8 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | 4.2 | the hoop's rim never comes within 3.5 cm of the arm: it passes once from each end, and stops at the bend |
 | 11.1 | the slip is printed after the last choice, and goes through each hand in order |
 | W | whoever stands in a wing is hidden from all twelve seats |
+| R1 | ten times a second: nobody within 12 cm of a tower, a lamp on the deck or the eye while it hangs under their head's height; the step at the back is stepped on to. The crew bent behind the car go under the booms' lamps |
+| R2 | nobody on the forestage is ever lower than the stage |
 | P1 | every object, 30 times a second at every handing over, under 6 m/s |
 | P7 | no hand or head goes faster than 9 m/s, seen from the body, at any moment a gesture or a reach begins or ends |
 | I1 | the tree is one mesh with the same parts all through, and nothing of it below the rim is ever outside the pot |

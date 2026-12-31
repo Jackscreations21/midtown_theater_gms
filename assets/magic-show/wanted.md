@@ -15,7 +15,8 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
   there: hide what stands inside x 71.4 to 88.6 (world), z 5.1 to 10.3, below y 0.7 (world), while the show is in. The walk needs the platform, both flights and the ladder at (-4.5, z 6.02).
 - **The house's four pairs of legs fly out** (sets 1, 13, 25, 37): ours stand at z 1.25, 4.22, 7.62 and 9.62. Its borders and electrics stay.
 - The shells stay up. **No cyc:** the pale one the load-out leaves on set 29 hangs exactly where our Black does.
-- **The forestage lift:** Jack wants it at STAGE. It can stand there except while somebody crosses it to or from the stalls (their way is at SEATING, by the stair at x -7.8): fa-02 9 to 13 s and 324 to 329; fa-05 29 to 33 and 375 to 379; fa-06 33 to 37 and 322 to 326; fa-08 8 to 12, 95 to 134, 169 to 175 and 278 to 282; fa-10 143 to 148; fa-11 219 to 223 and 318 to 322.
+- **The forestage lift** stands at STAGE from the doors to the last light out: nobody crosses it lower any more. The hall's own stair rolls away with it up, so the company brings its own treads (`treads.js`, in `co.group`): five risers against its house-right end at the foot of the aisle, from (-9.46, z -2.94) to (-10.03, z -3.91). Keep the audience off the 1.3 m of aisle in front of them.
+- **Seats to keep free** (the company's own people sit there; hall frame): v7 (-6.2, z -6.68) and v12 (-5.0, z -7.05), third row; v8 (-7.4, z -5.24) and v13 (-4.4, z -6.18), second row; and the seats `night.js` draws. The first row has only 15 cm before it with the forestage up.
 
 ### Checked against the model and the page's code
 - The understage columns (`stage: tex 46`, 0.31 square) stand at x 0, 3.66, 7.31, 10.97 either side and z 2.13, 5.49, 8.84, 12.19. No hole, lift, ladder or stair meets one; the nearest is 6 cm downstage of the first hole. They

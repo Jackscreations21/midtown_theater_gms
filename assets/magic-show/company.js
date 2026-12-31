@@ -3,7 +3,7 @@
    co.setScene(id, t, S)  everybody and everything they carry, a pure function of the scene and its second · co.update(dt) · co.where(who) → [x, y, z] or null
    co.honest() → [{ id, object, vmax, falls }] · co.check() · co.dispose()
    Everyone is drawn all evening, wherever they are: the camera's own frustum is all that leaves anybody out. Contract frame. */
-import { CAST, BY_ID, EXTRA } from './cast.js'; import { MOVES, moveAt, mixPose } from './moves.js'; import { write } from './evening.js'; import { TAU, cl, sm, ang } from './track.js'; import * as W from './wardrobe.js'; import { propsOf } from './lives.js';
+import { CAST, BY_ID, EXTRA } from './cast.js'; import { MOVES, moveAt, mixPose } from './moves.js'; import { write } from './evening.js'; import { TAU, cl, sm, ang } from './track.js'; import * as W from './wardrobe.js'; import { propsOf } from './lives.js'; import { treads } from './treads.js';
 export { CAST, BY_ID };
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h / 4294967296; };
 export async function build(ctx) {
@@ -13,7 +13,7 @@ export async function build(ctx) {
   await Promise.all(CAST.map(async c => { const B = new FIG.Body(THREE, figs[c.body], clips, { height: c.h }), g = B.group; g.name = 'mg: ' + c.id; Object.assign(g.userData, { actor: 'mg-' + c.id, noCollide: true }); B.mats.body.map = await texOf(c.skin || c.id); if (c.head) B.mats.head.map = await texOf(c.id + '-head'); const Q = people[c.id] = { c, B, line: LINES[c.id], h: hash(c.id), over: W.wear(THREE, B, c.over, mat, bag), extra: {} }; for (const [k, who] of Object.entries(EXTRA)) if (who.includes(c.id)) Q.extra[k] = W.wear(THREE, B, [[k, {}]], mat, bag); g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = true; if (o.isSkinnedMesh) o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.8, 0), 2.1); } }); group.add(g); }));
   const api = { group, show: ctx.show, night: ctx.night, cast: CAST, people, evening: EVN, holds: [], now: {}, state: { id: null, t: 0 } }, v = new THREE.Vector3(), clipFor = (c, k) => { const a = `${c.sex}-${k}`, b = `${c.sex === 'f' ? 'm' : 'f'}-${k}`; return clips.clips[a] ? a : clips.clips[b] ? b : `${c.sex}-idle`; };
   const arm = (a, sx) => a ? { at: [sx * a.at[0], a.at[1], a.at[2]], pole: a.p, palm: a.palm, fingers: a.f, k: a.k ?? 1 } : null, UP = [0, 1, 0.2];
-  const PR = propsOf({ THREE, W, mat, bag, group, people, EVN, night: ctx.night, sets: ctx.sets }); api.props = PR;
+  const PR = propsOf({ THREE, W, mat, bag, group, people, EVN, night: ctx.night, sets: ctx.sets }); api.props = PR; group.add(treads(THREE, W, mat, bag));
   function entry(Q, a, E) { const m = MOVES[a[1]] || MOVES.idle, tt = Math.max(0, E - a[0]), c = Q.c, up = clipFor(c, m.base === 'sit' ? 'sit' : m.base || 'idle'), K = clips.clips[up]; return { clip: up, t: m.once ? tt * a[3] : K.loop ? E * (0.92 + 0.16 * Q.h) + Q.h * 40 : tt, pose: moveAt(a[1], tt * 2 * a[3]) || {} }; }
   const sitK = (p, E) => { let k = 0, h = 0.46; for (const [a, b, y] of p.sit || []) if (E > a && E < b + 0.9) { const q = sm((E - a) / 1.1) * (1 - sm((E - b) / 0.8)); if (q > k) { k = q; h = y; } } return [k, h]; };
   function pose(Q, E) {
