@@ -13,7 +13,7 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 - Our deck covers the holes flush (1 cm over the slab) from (67.7, 0) to (86.3, 11.75), with the same three holes and their lids in it. In a scene in which no lid stirs, one sheet stands for all of them (`lid sheet`).
 - The lower deck stands on the trap room's floor (y -5.34), top y -2.20, x -5.6 to 6.6, z 5.2 to 10.2; its stair goes down from x 6.6 to 11.46 between z 6.9 and 7.9. It takes the understage prop store's floor areas
   there: hide what stands inside x 71.4 to 88.6 (world), z 5.1 to 10.3, below y 0.7 (world), while the show is in. The walk needs the platform, both flights and the ladder at (-4.5, z 6.02).
-- **The house's four pairs of legs fly out** (sets 1, 13, 25, 37): ours stand at z 1.45, 4.22, 7.62 and 9.62. Its borders and electrics stay.
+- **The house's four pairs of legs fly out** (sets 1, 13, 25, 37): ours stand at z 1.25, 4.22, 7.62 and 9.62. Its borders and electrics stay.
 - The cyc and the shells stay up. Keep the forestage lift at SEATING.
 
 ### Checked against the model and the page's code
@@ -41,8 +41,12 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 ## For the company
 
 - `plan.js` is pure: `pieceAt`, `VOLUMES`, `ROUTES`, `MARKS`, `SEATS`, `occluders`. Yaw in degrees, 0 faces the house, 90 faces stage left.
+- **Where things wait.** From the end seats a bay hides only a wedge just upstage of its leg: at depth d behind the leg, only what is further out than about 7.4 + 3.2 d (first bay), 8.0 + 2 (d - 0.2) (second), or 7.4 + 1.5 d (behind the third or fourth). Everything of ours is parked by that rule, and the check fails if it is not. The frame is the one exception: it is deeper than any bay can hide, and the house has seen it since the first minute.
+- Now: the table and the case stage left in the second bay (x -11.3, z 5.0); the cabinet stage left in the first bay until fa-10 and in the third after fa-11; the car and its pallet stage right upstage of the last leg (x 11.7, z 10.72). In fa-12 the car drives round from there, 12.5 s. In fa-11 the Black goes out at 10 s and is in again at 41 s, behind the screen's black, to let the cabinet by.
+- The hand props wait on two tables, (12.05, z 0.95) and (-12.05, z 0.95), behind the proscenium wall; the mark `prompt desk` moved there with them (x 11.0). The white things wait in the third bay either side.
+- The company's own pad, big door card, paper roll and blue silk replace the set's: taking those four out of the scene breaks nothing (checked).
 - Props: `sets.propSet.by[id]` → `{ object, … }`; `sets.setHand([ids])` takes them from the set, then `propSet.at(id, x, y, z, yaw)` or the object itself. What some of them can do: `deck.card(i, x, y, z, rx, ry, rz)` and `.square()`; `orange.state(0 | 1 | 2, gap)`; `blue silk.drape(0..1, level, t)`; `sheet n.fill(0..1, t)`; `tube n.hang(height)`; `teacup.threads(height)`; `paper roll.write([lines])`, `.unroll(0..1)`; `pad.canvas`, `.changed()`; `clipboard n.lift(0..1)`; `lunchbox.lid(0..1)`.
-- The table's lower volume is 1.55 × 0.60 × 0.34 (y 0.24 to 0.58), checked against the mesh. The table is 0.88 deep, 8 cm more than designed, to keep the 0.12 m set-back.
+- The table's lower volume is 1.62 × 0.60 × 0.34 (y 0.24 to 0.58), checked against the mesh. The table is 0.88 deep, 8 cm more than designed, to keep the 0.12 m set-back.
 
 ## Not built
 
