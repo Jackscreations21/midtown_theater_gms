@@ -3884,4 +3884,5 @@ include the place a failure would show — the corridor behind the house, not on
 - **A lamp level of 0 is not dark**: the window panes carry the daylight at level 0. The light tells the scenery how much day there is (`outdoors.dim`).
 - **A seek stops at the end of the bows**: the end screens only run while the show plays on past them.
 - **Test harness: `checkAll()`'s rows are `{ check, result }`.** Filtering on `verdict` or `pass` finds no failure at all.
-- **`trapdoor` fails after closing time**: the go-karts will not start at one in the morning. Not a fault.
+- **`where()` answers with the chest, not the floor.** The followspots added a chest's height to it and lit the air over every singer all evening. Look at where a followspot lands before trusting it.
+- **`trapdoor` failed before the first session of the day** (1:00 am and 7:50 am; it passed at 10:20 am): `play.free()` says yes and `start()` rightly says the crew are still setting up. The check takes that answer now.

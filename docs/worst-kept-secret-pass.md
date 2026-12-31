@@ -29,6 +29,9 @@ A time is the scene's own second; "change" is the change of set after that scene
 | Change after Act Two 1 | The TOP SECRET stamp was cut off by the line under it, and a box cut two lines of the minutes in half | Moved apart |
 | Change after Act Two 4 (the duck) | The log's times ran into its lines; the moon crossed the clock | Moved apart |
 | Epilogue, 8 s on | WELCOME BACK ran into the line above | Moved apart |
+| Every song with a followspot | **The followspots were aimed a metre over everybody's head, all evening**: they lit the wall behind the singer (the company gives the place of the chest; the light took it for the floor) | On the singer, and narrower (2.4 m across), so the neighbours get less of it |
+| Her computer | With the light on her at last, Mabel's coat was a pale blank | Turned down to a third |
+| Epilogue | The town behind her was black shapes for 87 seconds | A low light from the front: each of them can be told |
 | Any plant seen from behind (outdoor pieces) | Leaves turned black | Lit from both sides (`kit.js`) |
 
 ## Looked at and right
@@ -49,6 +52,9 @@ A time is the scene's own second; "change" is the change of set after that scene
 - Change after Act Two 6, 13 s: Dot goes 7 m in under half a second, in the dark.
 - Song 7: Crisp brushes past two people at about 12 s. Colin's knitted hat shows under his cap. Trench coats too smooth. No bicycles at the end of song 1. People outside the shop window in song 5 hard to see.
 
+- **Singing or speaking with their back to the house** (scene's seconds, longer stretches; some are meant, such as Colin on the step in Act Two 2). Song 5, Colin: 235 to 242, 246 to 276, 308 to 314. Song 4, Crisp: 76 to 82,
+  98 to 102, 114 to 119, 148 to 152. Song 6, Crisp: 57 to 61, 64 to 68, 72 to 81, 126 to 134. Song 7, Mabel: 109 to 120, 123 to 132. Song 1, Barry: 24 to 29. Act Two 1, Crisp: 195 to 201.
+
 ## Open: for Jack
 
 - **The talk has no voices.** New lines with times exist on his computer, with a spoken preview for each scene. Each preview is exactly as long as its scene, and the show already has the place for it: one
@@ -57,7 +63,7 @@ A time is the scene's own second; "change" is the change of set after that scene
 - The signs in the street still say The Understudy: they follow the timetable, and this show is not on it, nor in the money.
 - Up to 32 crew in the changes to the town hall; the last of them are still walking off up to 3 seconds into the next scene.
 - By day the front row of stalls hides the bouncy church and the bandstand. The hall's own lighting pipes hang in front of the brick windows over the stage.
-- Followspots light whoever stands beside the singer and cast no shadow: the page's light has no shadows for them.
+- Followspots cast no shadow. From the side seats the ropes of the hall's fly rail can be seen past the scenery.
 
 ## Frame time
 

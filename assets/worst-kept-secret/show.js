@@ -128,7 +128,7 @@ export const SRC = {
   drape: { pos: [0, 0.4, -4.2], aim: [0, 3.2, 0.8], cone: 46, r: 13, col: '#ffb66a', fall: 0.004, in: 'front' },
 };
 // a followspot: its beam falls where the person is (o.where(who) from the company; else the place given)
-const SPOT = { house: [0.5, 10.5, -15], cone: 5.2, r: 34, col: '#fff6e6', fall: 0.0006 };
+const SPOT = { house: [0.5, 10.5, -15], cone: 3.9, r: 34, col: '#fff6e6', fall: 0.0006 };
 // THE RIG (the Van Wezel's own hang: channels of assets/understudy-lighting.json, as Wrong Way uses them)
 const RIG = { foh: [1, 2, 3, 4, 5, 6, 7, 8], fohm: [11, 12, 13, 14, 15, 16], e1: [21, 22, 23, 24, 25, 26], e2: [31, 32, 33, 34, 35, 36, 37, 38], e3: [41, 42, 43, 44, 45, 46], e4: [51, 52, 53, 54, 55, 56, 57, 58] };
 const RX = { foh: 2, fohm: 2.5, e1: 2.5, e2: 2, e3: 2.5, e4: 2 }, rx = (g, i) => ((RIG[g].length - 1) / 2 - i) * RX[g];
@@ -154,11 +154,13 @@ export const LOOKS = {
   interval: L({ house: 0.92, work: 0.36, amb: ['#ffe8cc', 0.12], src: { drape: 0.3 }}),
   after: L({ house: 1, work: 0.2, amb: ['#ffdcb0', 0.1], src: { drape: 0.3 } }),
   login: L({ amb: ['#0c2a16', 0.05], key: ['#9affb8', 0.02], fog: 0.1, src: { screen: 0.85 } }),
+  // the epilogue: half the town behind her, their backs to us, seen by more than the screen in front of them
+  loginAll: L({ amb: ['#1a4a30', 0.09], key: ['#b8ffd0', 0.05], fog: 0.1, src: { screen: 0.85, codeL: 0.34, codeR: 0.34 }, tint: { codeL: '#a8d8c0', codeR: '#a8d8c0' } }),
   loginRed: L({ amb: ['#2a0c08', 0.05], key: ['#ff9a80', 0.02], fog: 0.1, src: { screen: 0.8 }, tint: { screen: '#ff4a34' } }),
   titleCard: L({ amb: ['#0c2a16', 0.04], key: ['#9affb8', 0.015], rim: ['#4dff86', 0.35], fog: 0.12, src: { screen: 0.6 } }),
-  code: L({ amb: ['#0b3a1c', 0.06], key: ['#c4ffd4', 0.04], rim: ['#4dff86', 0.3], fog: 0.14, src: { screen: 0.5, codeL: 0.3, codeR: 0.3, deskGlow: 0.75 }, spot: { Mabel: 0.8 } }),
-  codeBand: L({ amb: ['#0f4a24', 0.08], key: ['#b8ffce', 0.035], rim: ['#4dff86', 0.3], fog: 0.18, src: { screen: 0.7, codeL: 0.55, codeR: 0.55, deskGlow: 1.0 }, rig: { foh: [0.1, '#2fe06a', 'fore'] }, spot: { Mabel: 1.0 } }),
-  loginWin: L({ amb: ['#12401f', 0.07], key: ['#c4ffd4', 0.03], fog: 0.1, src: { screen: 1.15 } }),
+  code: L({ amb: ['#0b3a1c', 0.06], key: ['#c4ffd4', 0.04], rim: ['#4dff86', 0.3], fog: 0.14, src: { screen: 0.5, codeL: 0.3, codeR: 0.3, deskGlow: 0.6 }, spot: { Mabel: 0.26 } }),
+  codeBand: L({ amb: ['#0f4a24', 0.08], key: ['#b8ffce', 0.035], rim: ['#4dff86', 0.3], fog: 0.18, src: { screen: 0.7, codeL: 0.55, codeR: 0.55, deskGlow: 0.8 }, rig: { foh: [0.1, '#2fe06a', 'fore'] }, spot: { Mabel: 0.36 } }),
+  loginWin: L({ amb: ['#1a5a34', 0.11], key: ['#c4ffd4', 0.05], fog: 0.1, src: { screen: 1.15, codeL: 0.4, codeR: 0.4 }, tint: { codeL: '#b8ecd0', codeR: '#b8ecd0' } }),
   change: L({ sky: 0.5, amb: ['#5a78c8', 0.15], key: ['#a8bcff', 0.05], rim: ['#9ab4ff', 0.25], fog: 0.08, src: { skyL: 0.34, skyR: 0.34, frontC: 0.1, village: 0.2, screen: 0.4 }, tint: { frontC: '#9ab4ff', village: '#a9c0ff', skyL: '#6c8cff', skyR: '#6c8cff' } }),
   changeNight: L({ sky: 0.6, amb: ['#3a54b0', 0.17], key: ['#8fa8ff', 0.045], rim: ['#7d98ff', 0.25], fog: 0.08, src: { skyL: 0.3, skyR: 0.3, frontC: 0.1, moon: 0.2, screen: 0.4 }, tint: { frontC: '#8aa4ff', skyL: '#4c6cff', skyR: '#4c6cff' } }),
   // Thursday, half past seven: the sun just over the roofs
@@ -260,7 +262,7 @@ export const CUES = {
   'wks-a2-s4': [[0, 'dusk', 3], ['@-14', 'heart', 5], ['@', 'heart', 2, B(0.12, 2)], ['@verse 1', 'recVerse', 1.2, B(0.14, 2)], ['@chorus 1', 'recChorus', 3, B(0.2, 2, COOL)], ['@verse 2', 'recVerse', 1.2, B(0.14, 2)], ['@chorus 2', 'recChorus', 2, B(0.22, 2, COOL)], ['@the dance: middle section, breakdown, tune+17', 'sketch', 0.5], ['@the dance: middle section, breakdown, tune+28', 'recChorus', 0.6, B(0.22, 2, COOL)], ['@verse 3', 'recVerse', 1.2, B(0.14, 2)], ['@chorus 3', 'recChorus', 2, B(0.24, 2, COOL)], ['$', 'dusk', 4], ['phone', 'phone', 2], ['phone+76', 'oneMan', 2]],
   'wks-a2-s5': [[0, 'early', 3], ['@', 'stamps', 1, B(0.2, 2)], ['@chorus 1', 'finchAll', 0.6, B(0.2, 2)], ['@verse 2', 'stamps', 0.8, B(0.2, 2)], ['@chorus 2', 'finchAll', 0.6, B(0.2, 2)], ['@verse 3', 'stamps', 0.8, B(0.2, 2)], ['@last choruses', 'finchAll', 0.6, B(0.24, 1, WARM)], ['@guitar', 'finchAll', 0.4, B(0.28, 1, WARM)], ['$', 'early', 1.5]],
   'wks-a2-s6': [[0, 'faces', 3], ['@', 'secret', 4], ['@band', 'climb', 2, B(0.12, 2)], ['@verse 2', 'secret', 2], ['@the climb 1', 'climb', 4, B(0.14, 2)], ['@verse 3', 'secret', 2.5], ['@the climb 2', 'climb', 4, B(0.16, 2)], ['@guitar: COLIN!', 'kiss', 1.2], ['@chorus, at last', 'atLast', 0.4, B(0.24, 1, ['#ffb03a', '#ff6f9a', '#5fc0ff'])], ['$-0.6', 'dark', 0.12]],
-  'wks-epilogue': [[0, 'login', 2], ['granted-1', 'loginWin', 0.5], ['question', 'login', 1.5], ['no+2.2', 'dark', 0.15]],
+  'wks-epilogue': [[0, 'loginAll', 2], ['granted-1', 'loginWin', 0.5], ['question', 'loginAll', 1.5], ['no+2.2', 'dark', 0.15]],
   'wks-bows': [[0, 'atLast', 1.6, B(0.2, 1, ['#ffb03a', '#ff6f9a', '#5fc0ff'])], [54.5, 'faces', 3], [64.2, 'after', 1.8]],
 };
 // a cue's `when` in seconds of its scene (NaN: a name nobody knows, which the check reports)
@@ -343,7 +345,7 @@ function sweep(o, seg, t, D, opt) {
     o.extra.push({ pos: [rx('e1', i), 9.4, 1.2], aim: p, cone: 7.5, r: 48, c: rgb(col).map(v => v * 2.4 * on), fall: 0.0012, in: 'house', id: 'sweep' }); o.rig[ch] = { l: 0.42 * on, c: rgb(col), f: b, g: 'sweep', T: T * 0.86 }; });
 }
 function spots(o, s, opt) {
-  for (const [who, k] of Object.entries(o.spot)) { if (k < 0.004) continue; const p = (opt.where && opt.where(who)) || PLACE[(s && s.place) || 'green'], a = [p[0], (p[1] || 0) + 1.05, p[2]]; o.extra.push({ pos: SPOT.house, aim: a, cone: SPOT.cone, r: SPOT.r, c: rgb(SPOT.col).map(v => v * k), fall: SPOT.fall, in: 'stage', id: 'spot ' + who }); }
+  for (const [who, k] of Object.entries(o.spot)) { if (k < 0.004) continue; const q = opt.where && opt.where(who), p = q || PLACE[(s && s.place) || 'green'], a = [p[0], q ? q[1] - 0.05 : 1.1, p[2]];   /* (the company's own answer is the chest, not the floor) */ o.extra.push({ pos: SPOT.house, aim: a, cone: SPOT.cone, r: SPOT.r, c: rgb(SPOT.col).map(v => v * k), fall: SPOT.fall, in: 'stage', id: 'spot ' + who }); }
   return o;
 }
 export function sourcesOf(o) {
