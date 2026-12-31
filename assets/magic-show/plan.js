@@ -26,7 +26,7 @@ export const RIG = {
   overhead: { set: 3, Z: -1.84, y: 8.36, w: .40, half: 7.4, unit: 1.55, n: 9 },
   /* THE THREE MAIN TRUSSES, alike: two towers and a header with the same lamps, hung a little off the deck with a moving head under each tower. dh: how much higher they hang while people work
      where they stand (track `rig.up`, 0 in place to 1 up): the first never moves; nobody sees the other two go, for the Black is in. The first keeps the name the rest of the show knows it by. */
-  main: [{ n: 1, set: 9, Z: -3.20, X: 6.90, header: 11, dh: 0, key: 'outer' }, { n: 2, set: 32, Z: -8.51, X: 5.60, header: 9, dh: 2.05, key: 'inner' }, { n: 3, set: 40, Z: -10.35, X: 4.90, header: 7, dh: 1.85, key: 'centre' }],
+  main: [{ n: 1, set: 9, Z: -3.20, X: 6.90, header: 11, dh: 0, key: 'outer' }, { n: 2, set: 32, Z: -8.51, X: 5.60, header: 9, dh: 2.05, key: 'inner' }, { n: 3, set: 40, Z: -10.35, X: 4.90, header: 7, dh: 2.08, key: 'centre' }],
   tower:    { w: .54, y0: .85, top: 7.84, lamps: 7, l0: 1.20, pitch: .97, head: .385, blind: [2.35, 5.05] },
   portal:   { set: 9, Z: -3.20, X: 6.90, w: .54, top: 7.84, header: { y: 7.56, lampY: 7.22, battenY: 6.98, n: 11, pitch: 1.15 }, ribbon: { w: 8, h: .46, y: 7.57, Z: -2.93 } },
   /* THE EYE at the very back: an almond of truss with sixteen lamps along it, and in it our ring, with the spade for a pupil. b: half its height; it rises with the other two */
