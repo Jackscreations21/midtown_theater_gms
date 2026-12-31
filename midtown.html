@@ -280,7 +280,7 @@ header #usk-clock .urc-b { min-height: 28px; }
 #usk-note.mt-float { position: absolute; top: 12px; left: 12px; z-index: 3; margin: 0; }
 #aud-pop.mt-anchored { top: calc(var(--mt-bottom, 0px) + 6px) !important; left: var(--mt-show-left, 12px) !important; }
 /* THE SIXTH SHOW's button (2026-12-30; Jack: "make a button at the top that just puts it on the stage"): beside the menus, its long words where there is room */
-#wks-top { flex: none; height: 34px; margin-left: 6px; padding: 0 11px; font-size: 13px; white-space: nowrap; border-color: var(--accent); }
+#wks-top { flex: 0 1 auto; min-width: 44px; overflow: hidden; text-overflow: ellipsis; height: 34px; margin-left: 6px; padding: 0 11px; font-size: 13px; white-space: nowrap; border-color: var(--accent); }
 #wks-top .s { display: none; }
 @media (max-width: 1500px) { #wks-top .l { display: none; } #wks-top .s { display: inline; } }
 @media (max-width: 900px) { #wks-top { padding: 0 7px; margin-left: 2px; } }
@@ -34957,9 +34957,10 @@ async function checkAll(opts = {}) {
       continue;
     }
     const wwG = WW.grid; if (WW.on && !/^(wrongWay|worstKeptSecret)/.test(name)) WW.grid = null;   // (the hall's own rows walk the hall, not round Wrong Way's wagons: those are the wrongWay rows' to check)
+    if (WW.on && WW.which === WKS && !/^worstKeptSecret/.test(name)) { wksLift(false); WW.liftHold = true; }   // (and the hall's rows find its orchestra lift at the stalls, not up with the login's desk)
     try { if (release) await release.quiet(); const held = WW.still; WW.still = false; let q; try { q = fn(M); } finally { WW.still = held; } const r = await q; [verdict, summary] = checkVerdict(r);   // (a check that steps the day itself, all in one go, has the day's clock while it does)
       if (r && r.notLoaded) verdict = 'not loaded on this side'; }
-    catch (e) { verdict = 'ERROR'; summary = String(e && e.message || e); } finally { if (wwG && WW.on) WW.grid = wwG; }
+    catch (e) { verdict = 'ERROR'; summary = String(e && e.message || e); } finally { if (wwG && WW.on) WW.grid = wwG; WW.liftHold = false; }
     if (WW.on && verdict === 'FAIL' && (/^(lx|vanWezel\.(scenery|day))$/.test(name) || (name === 'houses' && summary.split(/ · |\n/).filter(l => /^\s*FAIL/.test(l)).every(l => /Van Wezel|Understudy|Skip to box/.test(l))))) { verdict = wwName() + ' is on the stage'; summary = 'The Understudy is struck for it: put it back to check it. ' + summary; }   // (THE FIFTH SHOW)
     if (name === 'lx' && SHW.on) summary = '(the show is on, paused: lx.check wants it stopped) ' + summary;
     rows.push({ check: name, result: verdict, ms: Math.round(performance.now() - t0), summary: summary.slice(0, opts.long ? 4000 : 240) });
@@ -47023,7 +47024,7 @@ function wksGlow(L) {
 // THE ORCHESTRA LIFT: the login's desk stands on it (indoors.lift: metres over the deck; null: not the show's), level with the stage for the Prologue and
 // the Epilogue, down out of sight between. Its stair is rolled in meanwhile; it is left alone if somebody has sent it somewhere himself.
 function wksLift(on) {
-  const L = vwLift, I = WW.api.indoors; if (!L) return; let q = on && I && I.lift !== undefined ? (typeof I.lift === 'function' ? I.lift() : I.lift) : null; if (q !== null && !Number.isFinite(q)) q = null;
+  const L = vwLift, I = WW.api.indoors; if (!L || WW.liftHold) return; let q = on && I && I.lift !== undefined ? (typeof I.lift === 'function' ? I.lift() : I.lift) : null; if (q !== null && !Number.isFinite(q)) q = null;
   if (q !== null && !WW.liftOn && (L.state !== 'SEATING' || L.target !== 'SEATING')) return; if (q === null && !WW.liftOn) return;
   if (q !== null && (L.state !== 'SEATING' || L.target !== 'SEATING')) { WW.liftOn = false; return; }   // (sent somewhere by hand: his)
   // (down with the desk, then empty up to the stalls' floor again, and down to fetch it in the last song)

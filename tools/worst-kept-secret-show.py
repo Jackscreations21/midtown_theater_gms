@@ -16,8 +16,8 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = 8000
 SCENES = ['wks-a1-s1', 'wks-a1-s2', 'wks-a1-s3', 'wks-a1-s4', 'wks-a1-s5', 'wks-a1-s6', 'wks-a1-s7',
           'wks-a2-s1', 'wks-a2-s2', 'wks-a2-s3', 'wks-a2-s4', 'wks-a2-s5', 'wks-a2-s6', 'wks-epilogue']
-TITLES = {'wks-prologue': 'The login', 'wks-a1-s1': 'The green', 'wks-a1-s2': "Finch's tea shop", 'wks-a1-s3': 'The village hall, and the tea shop', 'wks-a1-s4': 'The bus stop',
-          'wks-a1-s5': 'The tea shop', 'wks-a1-s6': 'The village hall', 'wks-a1-s7': 'The same', 'wks-a2-s1': 'The fete', 'wks-a2-s2': 'The tea shop', 'wks-a2-s3': "Dot's garden",
+TITLES = {'wks-prologue': 'The login', 'wks-a1-s1': 'The square', 'wks-a1-s2': "Finch's tea shop", 'wks-a1-s3': 'The town hall, and the tea shop', 'wks-a1-s4': 'The bus stop',
+          'wks-a1-s5': 'The tea shop', 'wks-a1-s6': 'The town hall', 'wks-a1-s7': 'The same', 'wks-a2-s1': 'The fete', 'wks-a2-s2': 'The tea shop', 'wks-a2-s3': "Dot's garden",
           'wks-a2-s4': 'The fete, after dark', 'wks-a2-s5': 'The bus stop', 'wks-a2-s6': 'The same', 'wks-epilogue': 'The login'}
 # moments the scenery, the light and the company steer by: scene, a few words of the DIRECTION they fall on, the cue's name, seconds after its start
 CUES = [

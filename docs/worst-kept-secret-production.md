@@ -75,6 +75,12 @@ over the floor in the ten changes and the intermission, and walk on and off for 
 the next scene. **It is worked out from the scenery's own moves**: after any change to them, run it again with the show on:
 `(await import('./tools/worst-kept-secret-crew.js')).plan(MIDTOWN.worstKeptSecret)` and save what it returns. `wksCrewCheck` says if it is out of date.
 
+## Nothing of The Understudy in view
+
+The load-out strikes its set to the stores; `wksUnd` also takes out of the picture everything else of it that stands in the house, over the
+forestage, on the stage or in the wings (hanging work lamps and their cables, clip lights, the drum kit, truss chains, the page's prop tables). It is done by layers, so nothing of its
+own state changes, and undone when it is put back. A row of the check fails if any of it can be seen. Its shop in the foyer is left.
+
 ## Checks
 
 `MIDTOWN.worstKeptSecret.check()` is a row of `checkAll()` on the Van Wezel side: the running order and the light, on and back at once with every
