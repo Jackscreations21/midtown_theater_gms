@@ -241,6 +241,7 @@ compare the *same* production across stages instead.
 - **Act Two again** too, but for its start, which he loves and which was compared picture by picture, and the ending.
 - **Act One again**, at his word all big illusions: every number new but the opening, nineteen minutes, each to its own music. No freezing: it is put on behind a card, and each number is drawn once there.
 - **Chairs over the orchestra pit**, at his word: the hall's seating wagon on the lift, 81 more seats for the audience, everybody from the house up the hall's own stair.
+- **The introductions end bigger**, at his word; five new pieces of music are in the folder for later numbers and are not played yet.
 - Judged from stills and measurements only: nobody has watched or heard it from beginning to end.
 
 ## DONE 2026-12-31: Double, Double on the Van Wezel's stage, the sets and the engine (#232 and its wiring)
