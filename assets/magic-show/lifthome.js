@@ -27,8 +27,9 @@ export function strike(X) {
   /* the two pairs who wait in the dock come out once for the roundabout, and go back in with it */
   for (const [p, x, z] of [[c5, -9.0, 10.0], [c6, -9.1, 10.9], [c7, -8.4, 10.3], [c8, -8.2, 10.9]]) { go(p, e(I, 54 + 0.9 * [c5, c6, c7, c8].indexOf(p)), [[0, 0, 18.0], ...[...SLIT].reverse(), [5.9, 0, 9.0]], 1.8); p.to(p.T, x, z, { at: 1, behind: 4.75, v: 1.8 }); }
   X.own('carousel', I, 100, ['c5', 'c7', 'c6', 'c8']); [[c5, -0.1, 19.6], [c6, -1.8, 17.3], [c7, -1.2, 18.6], [c8, -1.9, 22.3]].forEach(([p, x, z], i) => go(p, p.T + 0.3 + 0.5 * i, [[0, 0, 18.4], [x, 0, z]], 1.5));
-  X.own('lifter', I, 113, ['nell', 'otis']); X.own('lifter', I, 149, ['nell', 'otis']); nell.to(nell.T + 0.4, -8.95, 8.3, { at: 1 }); otis.to(otis.T + 1.2, -9.6, 8.9, { at: 1 });
-  X.own('houseR', I, 126, ['c1', 'c3']); X.own('houseL', I, 135.5, ['c2', 'c4']); [[c1, -1.4, 17.2], [c3, -1.9, 22.6], [c2, -2.0, 24.2], [c4, -3.2, 24.6]].forEach(([p, x, z]) => go(p, p.T + 0.4, [[0, 0, 18.0], ...(z > 20 ? [[-0.5, 0, 22.0]] : []), [x, 0, z]], 1.5));
-  X.own('cannon', I, 168, ['c5', 'c6', 'c7']); X.own('target', I, 188, ['c1', 'c3']); X.own('halfA', I, 214, ['c2']); X.own('halfB', I, 217, ['c4']); c8.along(e(I, 226), [[-0.6, 0, 18.4], [0, 0, 14.4], [-1.0, 0, 12.95], [-10.9, 0, 12.85], [-11.3, 0, 11.3]], { v: 1.6 });
-  X.own('frame', I, 226, ['c5', 'c6']); for (const p of [c1, c2, c3, c4, c5, c6, c7, c8]) off(p);
+  X.own('lifter', I, 113, ['nell', 'otis']); X.own('lifter', I, 165, ['nell', 'otis']); nell.to(nell.T + 0.4, -8.95, 8.3, { at: 1 }); otis.to(otis.T + 1.2, -9.6, 8.9, { at: 1 });
+  X.own('cannon', I, 138, ['c5', 'c6', 'c7']); X.own('houseR', I, 143, ['c1', 'c3']); X.own('houseL', I, 152.5, ['c2', 'c4']);
+  [[c1, -1.4, 17.2], [c3, -1.9, 22.6], [c2, -2.0, 24.2], [c4, -3.2, 24.6]].forEach(([p, x, z]) => go(p, p.T + 0.4, [[0, 0, 18.0], ...(z > 20 ? [[-0.5, 0, 22.0]] : []), [x, 0, z]], 1.5));
+  X.own('target', I, 199, ['c3', 'c4']); X.own('halfA', I, 213, ['c8']); X.own('halfB', I, 218, ['c1']); go(c2, e(I, 222), [[-0.6, 0, 18.4], [0, 0, 14.4], ...[...SLIT].reverse().slice(1)], 1.7);
+  X.own('frame', I, 238, ['c5', 'c6']); for (const p of [c1, c2, c3, c4, c5, c6, c7, c8]) off(p);
 }

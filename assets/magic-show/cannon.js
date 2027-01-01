@@ -4,9 +4,9 @@ import { F, toward } from './track.js'; import * as PLAN from './plan.js'; impor
 const PI = Math.PI, D2 = PLAN.DIM.deck2.y, Z = 6.4, A = 27 * PI / 180, bar = (u, y, v = 0) => [u * Math.cos(A) + v * Math.sin(A), y, Z + u * Math.sin(A) - v * Math.cos(A)], LYING = Math.atan2(-Math.cos(A), -Math.sin(A)), BORE = 1.0;   /* (bar: so far along the barrel, so high, so far to the house's side of it) */
 export function shortWay(X) {
   const { P, e, c } = X, S = 'fa-09', t = (k, d = 0) => c(S, k, d), { ren, nell, otis } = P;
-  const { c5, c6, c7, c8 } = P; X.own('target', S, 0.1, ['c5', 'c6']); X.own('cannon', S, 1.6, ['c7', 'c8']); c5.to(c5.T + 0.2, 10.4, 8.3, { at: 1, v: 2.1 }); c6.to(c6.T + 0.5, 11.2, 8.9, { at: 1, v: 2.1 }); c7.to(c7.T + 0.2, -9.9, 5.0, { at: 1, v: 2.2 }); c8.to(c8.T + 0.4, -8.9, 4.8, { at: 1, v: 2.2 });
+  const { c5, c6, c1, c3 } = P; X.own('target', S, 0.5, ['c5', 'c6']); X.wheel(c1, 'cannon', S, 0.2, 13.8, [-1.12, 0.32], F(-90)); c3.to(e(S, -13), -13.75, 9.85, { at: 1, v: 1.2, behind: 4.75 }); X.wheel(c3, 'cannon', S, 0.2, 13.8, [-1.12, -0.32], F(-90)); c5.to(c5.T + 0.2, 10.4, 8.3, { at: 1, v: 2.1 }); c6.to(c6.T + 0.5, 11.2, 8.9, { at: 1, v: 2.1 }); c1.to(c1.T + 0.15, -9.1, 10.0, { at: 1, v: 2.4 }); c3.to(c3.T + 0.5, -9.2, 10.65, { at: 1, v: 2.4 });
   // ---- before the cloth, a phrase: he loosens up, and looks along his thumb at where he means to land
-  ren.to(e(S, -19), -1.2, 2.3, { f: PI, front: 4.1, v: 1.5 }); ren.do(ren.T, 'strut', null, { rate: 0.87 }); ren.do(ren.T, 'talk-excited').do(e(S, 5.7), 'strut', null, { rate: 1.05 }).do(e(S, 9.5), 'fa-point-high', [5, 2.5, 7]).do(e(S, 12.4), 'fa-cuff-high').do(t('cloth', 0.2), 'fa-ask-both');
+  ren.to(e(S, -90), -8.7, 1.6, { at: 1, behind: 4.75 }); ren.to(e(S, -14), -1.2, 2.3, { f: PI, front: 4.1, v: 1.4 }); ren.do(ren.T, 'strut', null, { rate: 0.87 }); ren.do(e(S, 0.4), 'talk-excited').do(e(S, 5.7), 'strut', null, { rate: 1.05 }).do(e(S, 9.5), 'fa-point-high', [5, 2.5, 7]).do(e(S, 12.4), 'fa-cuff-high').do(t('cloth', 0.2), 'fa-ask-both');
   // ---- what they are: a cannon, and a drum with paper on it
   nell.to(e(S, 10), -2.3, 5.2, { f: F(-40), behind: 4.75, v: 1.8 }); otis.to(e(S, 12), 6.3, 7.9, { f: F(60), behind: 4.75, v: 1.8 });
   nell.along(t('show'), [[-1.7, 0, 7.4], [-0.6, 0, 8.0]], { f: F(-20), v: 1.1 }); nell.hand(nell.T + 0.2, nell.T + 1.2, 'R', [-0.2, 1.3, 7.1], { ease: 0.3 }); nell.along(nell.T + 1.6, [[-1.7, 0, 7.4], [-2.1, 0, 5.3]], { f: F(-50), v: 1.2 }); nell.do(nell.T, 'fa-ask-both', [0, 1.2, Z]).do(nell.T + 3, 'idle', 'ren');
@@ -22,6 +22,6 @@ export function shortWay(X) {
   // ---- through the paper on the bang
   ren.do(t('bang', 0.15), 'fa-silhouette-fist', null, { k: 0.18 }); ren.along(t('bang', 0.32), [[4.75, 0.24, 8.15], [4.75, 0, 7.3]], { f: PI, v: 2.1 }); ren.do(t('ta', -0.3), 'fa-ta', null, { k: 0.3 }); for (const p of [nell, otis]) p.do(t('bang', 1.2), 'clap', 'ren');
   ren.along(t('ta', 2.6), [[3.2, 0, 4.8], [0.4, 0, 2.6]], { f: PI, v: 1.9 }); ren.do(ren.T, 'fa-bow-big').do(ren.T + 3.4, 'strut', null, { rate: 1.05 }).do(t('button', -0.12), 'fa-ta', null, { k: 0.2 }); ren.to(t('end', 0.6), 8.6, 2.1, { front: 4.1, v: 1.7 }); nell.to(t('end', 3), -8.6, 5.2, { v: 1.6 }); otis.to(t('end', 3.4), -8.9, 4.85, { at: 1, v: 1.6 });
-  X.own('target', 'fa-10', 1, ['c5', 'c6']); X.own('cannon', 'fa-10', 0.5, ['c7', 'c8']); c5.to(c5.T + 0.3, -9.1, 8.4, { at: 1 }); c6.to(c6.T + 0.6, -9.3, 9.0, { at: 1 }); c7.to(c7.T + 0.3, -9.9, 5.0, { at: 1, v: 1.8 }); c8.to(c8.T + 0.6, -8.9, 4.8, { at: 1, v: 1.8 });
+  X.own('target', 'fa-10', 1, ['c5', 'c6']); X.wheel(c1, 'cannon', 'fa-10', 0.5, 13.7, [-1.12, 0.32], F(-90)); X.wheel(c3, 'cannon', 'fa-10', 0.5, 13.7, [-1.12, -0.32], F(-90)); c1.to(c1.T + 0.3, -9.1, 10.0, { at: 1 }); c3.to(c3.T + 0.8, -9.2, 10.65, { at: 1 });
   void toward; void muzzleOf;
 }
