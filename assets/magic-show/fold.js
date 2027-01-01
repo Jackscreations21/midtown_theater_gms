@@ -8,7 +8,7 @@ export const POSES = {
   /* in halfB: sitting in the well, bent forward over the knees, feet out */
   feet: { up: [.16, 1, 0], front: [-1, .16, 0], hips: [.71, .17, 0], bend: [['Spine', .25], ['Spine1', .34], ['Spine2', .30], ['Neck', .35], ['Head', .35]], sides: [['Thigh', 'Calf', [-.84, .62, .14]], ['Calf', 'Foot', [-1, .18, -.05]], ['Foot', 'Toe0', [-.9, .75, .06]], ['UpperArm', 'Forearm', [-.5, -.7, .2]], ['Forearm', 'Hand', [-.7, -.3, -.05]]] },
   /* as `feet`, before they are put out: the shins drawn up, inside the box */
-  in: { up: [.16, 1, 0], front: [-1, .16, 0], hips: [.71, .17, 0], bend: [['Spine', .25], ['Spine1', .34], ['Spine2', .30], ['Neck', .35], ['Head', .35]], sides: [['Thigh', 'Calf', [-.80, .62, .14]], ['Calf', 'Foot', [-.34, .93, -.05]], ['Foot', 'Toe0', [-.5, .86, .06]], ['UpperArm', 'Forearm', [-.5, -.7, .2]], ['Forearm', 'Hand', [-.7, -.3, -.05]]] },
+  in: { up: [.16, 1, 0], front: [-1, .16, 0], hips: [.71, .17, 0], bend: [['Spine', .25], ['Spine1', .34], ['Spine2', .30], ['Neck', .35], ['Head', .35]], sides: [['Thigh', 'Calf', [-.80, .62, .14]], ['Calf', 'Foot', [-.64, .74, -.05]], ['Foot', 'Toe0', [-.8, .55, .06]], ['UpperArm', 'Forearm', [-.5, -.7, .2]], ['Forearm', 'Hand', [-.7, -.3, -.05]]] },
 };
 export function fold(B, M, P) {
   const F = B.F, ix = F.ix, nrm = M.nrm, up = nrm(P.up), f = nrm(P.front), x = M.cross(up, f); for (let i = 0; i < B.n; i++) B.q[i] = F.restQ[i].slice(); B.rp = F.restP[0].slice(); B.q[0] = M.qm([0, 0, 0, 1], M.basis(x, up, f), F.restQ[0]); B._fk();
