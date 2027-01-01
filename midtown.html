@@ -45434,9 +45434,10 @@ function loSubF(pit, F, sit) { const d = loP1(sit).sub(loP1(pit)).multiply(F.s).
 // the heading of a path at d: the line from 0.8 m behind to 0.8 m ahead (a corner turned over 1.6 m, not in a frame)
 function loHead(g, d) { if (g.fixed !== undefined && g.fixed !== null) return g.fixed; const a = loAlong(g.pts, g.cum, Math.max(0, d - 2.4), [0, 0, 0, 0]), b = loAlong(g.pts, g.cum, Math.min(g.L, d + 2.4), [0, 0, 0, 0]); return Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-3 ? Math.atan2(b[0] - a[0], b[1] - a[1]) : a[3]; }
 // ---- THE PLAN BUILDER'S CONTEXT. dir 'out' (from look 'a1' or 'a2' into the store) or 'in' (from the store into Act One)
-function loPlanCtx(dir, look) {
-  const key = dir === 'out' ? 'out-' + look : 'in';
-  const man = loManifest(), G = loGrids(); if (!man || !G) return null;
+// src: another show's things in place of The Understudy's: { key, man: { items, byId }, ends(it, out) -> [where it is at the start, and at the end: { F, level, vis }] }; the ways, the crew and the reservation are the same
+function loPlanCtx(dir, look, src) {
+  const key = (src ? src.key + '-' : '') + (dir === 'out' ? 'out-' + look : 'in');
+  const man = src ? src.man : loManifest(), G = loGrids(); if (!man || !G) return null;
   const t0w = performance.now(), S = vwStore.api, sp = S.spec, deck = VWS.deck, out = dir === 'out';
   const P = { key, dir, look: out ? look : 'a1', items: new Map(), bodies: [], lift: [], stair: [], door: [], batt: [], lines: [], ghost: [], lights: [], steps: [], R: loRes(), jobs: [], warn: [], stats: {}, dur: 0, plan: null };
   P.plan = P;
@@ -45448,6 +45449,7 @@ function loPlanCtx(dir, look) {
     return { F: { p: new THREE.Vector3(h.x, h.y, h.z), q: I.clone(), s: fold ? new THREE.Vector3(it.homeSize.x / Math.max(0.05, sz.x), it.homeSize.y / Math.max(0.05, sz.y), it.homeSize.z / Math.max(0.05, sz.z)) : ONE.clone() }, level: h.level, vis: it.split ? false : both(it) }; };
   const show = (it, lk) => { const F = loF0(it, lk); return { F, level: it.where === 'house' ? 'house' : 'deck', vis: it.split ? (it.parentItem ? false : man.looks[lk][it.pid].vis) : it.parentItem ? false : man.looks[lk][it.pid].vis }; };
   for (const it of man.items) {
+    if (src) { const [a, b] = src.ends(it, out); P.items.set(it.id, { it, F0: loFc(a.F), vis0: a.vis, segs: [], cur: { F: loFc(a.F), level: a.level, vis: a.vis }, end: b, start: a, done: false, te: 0, plan: P }); continue; }
     const a = out ? show(it, look) : home(it), b = out ? home(it) : show(it, 'a1');
     if (it.travel === 'roll') { const f = show(it, 'a1'); a.F = loFc(f.F); b.F = loFc(f.F); a.level = b.level = 'deck'; a.vis = out; b.vis = !out; }
     if (it.parentItem) { a.vis = out ? false : both(it); b.vis = out ? both(it) : false; }
