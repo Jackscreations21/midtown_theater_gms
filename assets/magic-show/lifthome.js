@@ -18,11 +18,18 @@ export function liftHome(X) {
   augustin.to(T0 + 4, 0.2, 4.3, { f: 0, v: 1.5 }); augustin.do(augustin.T, 'fa-raise', [1.8, 1.5, 5.3]); augustin.along(T0 + 15, [[-1.1, 0, 5.2], [-1.2, 0, 8.2], [4.9, 0, 8.3], [5.0, 0, 5.0], [3.6, 0, 4.4]], { f: F(-20), v: 1.15 }); augustin.do(augustin.T, 'folded', [-4.5, 4, 6.4]).do(t('bang', 0.3), 'shrug', [-4.5, 1, 6.4]).do(t('horn', 0.1), 'fa-ask', [1.8, 1.5, 5.3]).do(t('reveal', -0.6), 'fa-ask-both', [1.8, 1.2, 6.4]).do(t('reveal', 5), 'clap', 'ren').do(t('button', -0.3), 'fa-bow-big'); augustin.to(t('button', 4), 8.5, 4.9, {});
   void toward;
 }
-/* THE INTERVAL'S STRIKE: what Act One alone uses goes to the dock. Whoever pushed comes back round the stage right end of the black */
+/* THE INTERVAL: what Act One alone uses goes to the dock, and what Act Two needs comes in from it, through the slit in the back black; the roundabout goes last, round the stage right end of it. Two pairs stay
+   out there between the booths they take out and the drum and the cannon they bring in. Nobody goes through the black but where it is open */
 export function strike(X) {
-  const { P, e } = X, I = 'fa-intermission', { c1, c2, c3, c4, c5, c6, c7, c8 } = P, home = (p, d, pts) => { p.along(p.T + 0.3 + d, [...pts, [0, 0, 14.4], [-1.0, 0, 12.95], [-10.9, 0, 12.85], [-11.3, 0, 11.3]], { v: 1.6 }); p.along(p.T + 0.1, [[-6.3, 0, 11.3], [-6.0, 0, 10.2]], { v: 1.6 }); };
-  X.own('carousel', I, 16, ['c1', 'c3', 'c2', 'c4']); [[c1, 0], [c3, 0.8], [c2, 1.6], [c4, 2.4]].forEach(([p, d]) => home(p, d, [[0, 0, 18.4]])); X.own('car', I, 95, ['c1', 'c2', 'c3', 'c4']);
-  X.own('mat', I, 88.5, ['c7']); P.nell.to(e(I, 60), -8.9, 8.2, { at: 1, behind: 4.75 }); X.own('lifter', I, 118, ['nell', 'otis']); X.own('lifter', I, 197, ['nell', 'otis']); P.nell.to(P.nell.T + 0.4, -8.95, 8.3, { at: 1 }); P.otis.to(P.otis.T + 1.2, -9.6, 8.9, { at: 1 });
-  X.own('boothB', I, 121, ['c5', 'c6']); home(c5, 0, [[1.2, 0, 15.4]]); home(c6, 0.8, [[1.0, 0, 15.2]]); X.own('boothA', I, 128, ['c7', 'c8']); home(c8, 0, [[-1.2, 0, 15.0]]); home(c7, 2.4, [[-1.4, 0, 15.2]]);
-  X.own('houseR', I, 145, ['c1', 'c3']); home(c1, 0, [[0, 0, 18.3]]); home(c3, 0.8, [[0, 0, 18.1]]); X.own('houseL', I, 155.5, ['c2', 'c4']); home(c2, 0, [[0, 0, 18.3]]); home(c4, 0.8, [[0, 0, 18.1]]); [[c1, -9.1, 10.0], [c3, -9.2, 10.65], [c2, 8.9, 10.2], [c4, 9.2, 10.75], [c5, 11.4, 4.75], [c6, 12.3, 4.75], [c7, -9.9, 5.0], [c8, -8.9, 4.8]].forEach(([p, x, z]) => p.to(p.T + 0.3, x, z, { at: 1, behind: 4.75 }));
+  const { P, e } = X, I = 'fa-intermission', { c1, c2, c3, c4, c5, c6, c7, c8, nell, otis } = P, SLIT = [[7.3, 0, 10.7], [7.3, 0, 12.8], [0.4, 0, 12.9], [0, 0, 14.6]], go = (p, T, pts, v = 1.7) => p.along(Math.max(p.T, T), pts, { v }), home = { c1: [-9.1, 10.0], c3: [-9.2, 10.65], c2: [8.9, 10.2], c4: [9.2, 10.75], c5: [11.4, 4.75], c6: [12.3, 4.75], c7: [-9.9, 5.0], c8: [-8.9, 4.8] }, off = (p, d = 0.3) => p.to(p.T + d, ...home[p.id], { at: 1, behind: 4.75 });
+  X.own('boothB', I, 16, ['c5', 'c6']); go(c5, c5.T + 0.3, [[3.0, 0, 18.4], [3.4, 0, 18.6]]); go(c6, c6.T + 0.3, [[2.6, 0, 18.0]]); X.own('boothA', I, 23, ['c7', 'c8']); go(c7, c7.T + 0.3, [[-3.0, 0, 20.2]]); go(c8, c8.T + 0.3, [[-2.3, 0, 20.9]]);
+  X.own('mat', I, 88.5, ['nell']); nell.to(nell.T + 0.5, -8.9, 8.2, { at: 1, behind: 4.75 }); X.own('car', I, 93, ['c1', 'c2', 'c3', 'c4']);
+  /* the two pairs who wait in the dock come out once for the roundabout, and go back in with it */
+  for (const [p, x, z] of [[c5, -9.0, 10.0], [c6, -9.1, 10.9], [c7, -8.4, 10.3], [c8, -8.2, 10.9]]) { go(p, e(I, 54 + 0.9 * [c5, c6, c7, c8].indexOf(p)), [[0, 0, 18.0], ...[...SLIT].reverse(), [5.9, 0, 9.0]], 1.8); p.to(p.T, x, z, { at: 1, behind: 4.75, v: 1.8 }); }
+  X.own('carousel', I, 100, ['c5', 'c7', 'c6', 'c8']); [[c5, -0.1, 19.6], [c6, -1.8, 17.3], [c7, -1.2, 18.6], [c8, -1.9, 22.3]].forEach(([p, x, z], i) => go(p, p.T + 0.3 + 0.5 * i, [[0, 0, 18.4], [x, 0, z]], 1.5));
+  X.own('lifter', I, 113, ['nell', 'otis']); X.own('lifter', I, 165, ['nell', 'otis']); nell.to(nell.T + 0.4, -8.95, 8.3, { at: 1 }); otis.to(otis.T + 1.2, -9.6, 8.9, { at: 1 });
+  X.own('cannon', I, 138, ['c5', 'c6', 'c7']); X.own('houseR', I, 143, ['c1', 'c3']); X.own('houseL', I, 152.5, ['c2', 'c4']);
+  [[c1, -1.4, 17.2], [c3, -1.9, 22.6], [c2, -2.0, 24.2], [c4, -3.2, 24.6]].forEach(([p, x, z]) => go(p, p.T + 0.4, [[0, 0, 18.0], ...(z > 20 ? [[-0.5, 0, 22.0]] : []), [x, 0, z]], 1.5));
+  X.own('target', I, 199, ['c3', 'c4']); X.own('halfA', I, 213, ['c8']); X.own('halfB', I, 218, ['c1']); go(c2, e(I, 222), [[-0.6, 0, 18.4], [0, 0, 14.4], ...[...SLIT].reverse().slice(1)], 1.7);
+  X.own('frame', I, 238, ['c5', 'c6']); for (const p of [c1, c2, c3, c4, c5, c6, c7, c8]) off(p);
 }

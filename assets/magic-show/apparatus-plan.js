@@ -1,7 +1,7 @@
 /* THE MAGIC SHOW: THE NEW PIECES, WHERE THEY ARE  (assets/magic-show/apparatus-plan.js)  BUILDERS ONLY. Pure data, in plan.js's contract frame; plan.js takes it in.
    A piece is in the evening only when its name is in IN: until then it is built, stands nowhere, and costs nothing. To bring one in: add its name to IN and write its moves in TRACKS, as plan.js writes
    its own ([first value, [scene, from, to, value, ease, corners between]…]; scenes without their `fa-`). home: where it waits. Every other track is 0 to 1, for you to time. */
-export const IN = new Set(['carousel', 'houseL', 'houseR', 'boothA', 'boothB']);
+export const IN = new Set(['carousel', 'houseL', 'houseR', 'boothA', 'boothB', 'halfA', 'halfB', 'cannon', 'target', 'timeL', 'timeR']);
 /* THE SCENE DOCK, behind the back wall: through the roller door (x -3.5 to 3.5, z 13.85 to 15.62), whose floor is 4 cm over the deck. Where each thing stands there, clear of what the hall keeps in it */
 export const DOCK = { door: { x: [-3.5, 3.5], z: [13.85, 15.62] }, lip: .043, /* what the other production keeps there, as measured */ kept: [-4.45, -2.35, 18.05, 21.05], carousel: [2.60, 20.50], houseL: [2.20, 18.55], houseR: [3.78, 18.55], boothB: [3.62, 16.58], boothA: [-3.60, 16.75], timeL: [2.60, 23.40], timeR: [4.30, 23.40], cannon: [-.85, 21.40, -90], target: [-3.00, 23.40], halfA: [-4.90, 23.40], halfB: [-6.30, 23.40] };
 const ramp = z => { const u = Math.min(1, Math.max(0, (z - 13.95) / .6)); return DOCK.lip * u * u * (3 - 2 * u); };
@@ -34,6 +34,7 @@ export const muzzleOf = q => { const a = (q.yaw || 0) * Math.PI / 180, T = (q.pa
 export const TRACKS = { 'chest.floor': [0], 'chestStand.shelf': [0] };
 for (const [id, p] of Object.entries(NEW)) { TRACKS[id] = [p.home]; for (const k of p.parts) TRACKS[(p.share || id) + '.' + k] = [0]; }
 export const NEW_PIECE = Object.fromEntries(Object.entries(NEW).filter(([id]) => IN.has(id)).map(([id, p]) => [id, g => { const q = g(id); return { x: q[0], y: ramp(q[1]), z: q[1], yaw: q[2] || 0, parts: Object.fromEntries(p.parts.map(k => [k, g((p.share || id) + '.' + k)])) }; }]));
+export const NEW_MID = { cannon: NEW.cannon.mid };
 const pick = k => Object.fromEntries(Object.entries(NEW).filter(([id]) => IN.has(id)).map(([id, p]) => [id, p[k]]));
 export const NEW_VMAX = pick('vmax'), NEW_FOOT = pick('foot'), NEW_TALL = pick('tall');
 /* where somebody can be inside one: boxes in its own frame, as VOLUMES */

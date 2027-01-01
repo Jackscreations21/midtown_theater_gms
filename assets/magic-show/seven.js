@@ -9,7 +9,7 @@ export function seven(X) {
   // ---- the interval: the four tall cards are stood behind the black; then each to their wing
   const STASH = [-0.95, 0.95, 1.15, -1.15], G4 = ['c1', 'c2', 'c3', 'c4']; X.jobs(0, e(I, 15)); X.strike(X); X.jobs(e(I, 15), e(I, 690));
   G4.forEach((w, i) => { const p = P[w], sd = i % 2 ? 1 : -1, T0 = e(I, 700 + 9 * i); p.to(Math.max(p.T, T0), sd * 9.2, 10.55, { at: 1, behind: 8.2 }); take('tall card ' + (i + 1), w, p.T + 0.6, [0, 1.02, -0.72], PI, 0.01); p.along(p.T + 1.2, [[sd * 6.4, 0, 10.2], [STASH[i], 0, 9.15 + 0.42 * (i >> 1)]], { f: PI, v: 1.2 }); put('tall card ' + (i + 1), w, p.T + 0.2); });
-  [['nell', WL], ['otis', WR], ['c1', WR], ['c2', WL], ['c3', WL], ['c4', WL]].forEach(([w, W], i) => { const p = P[w], q = W[1]; p.to(Math.max(p.T, e(I, 760 + 5 * i)), q[0] + Math.sign(q[0]) * 0.55 * (i % 3), q[1] + 0.12 * (i % 2), { at: 1, behind: 8.2, f: PI }); });
+  [['nell', WL], ['otis', WR], ['c1', WR], ['c2', WL], ['c3', WL], ['c4', WL]].forEach(([w, W], i) => { const p = P[w], q = W[1]; p.to(Math.max(p.T, e(I, 760 + 5 * i)), q[0] + Math.sign(q[0]) * [0, 0.2, 0.66][i % 3], q[1] + [0, -0.62, 0.1][i % 3], { at: 1, behind: 8.2, f: PI }); });
   // ---- a hoop rolls across the dark in Nell's hands; eight cards are taken from Cass's fingers, one a bar, and hung on the line
   take('white hoop 1', 'nell', R(-0.8), [0, 0.48, -0.6], 'roll', 0.01); nell.do(R(-0.6), 'fa-rod'); go(nell, R(-0.4), [...IN(WL), [-6.9, Z], [2.35, Z]], { v: 1.75, by: R(8.0), max: 2.0 });
   cass.to(e(s, -30), 8.4, 5.4, {}); cass.to(R(1), 4.6, 6.9, { f: -PI / 2 }); cass.along(R(6.4), [[3.6, 0, 6.5], [2.6, 0, 5.9]], { f: PI, v: 1.0 }); out(nell, R(9), WR); put('white hoop 1', 'nell', nell.T + 0.2);
