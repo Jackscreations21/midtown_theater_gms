@@ -63,6 +63,7 @@ Real speed: out of Act One 2:14, out of Act Two 2:15, in 2:27 (`MIDTOWN.vanWezel
   the act, the speed, about how long is left at that speed, where it is at real speed, pieces to go and the step.
 - Console: `MIDTOWN.vanWezel.loadout.out()`, `.in()`, `.speed(x)`, `.pause()`, `.cancel()`, `.seek(f)`, `.state`,
   `.manifest()`, `.plan(dir, look)`, `.check()`.
+- **Now You See Me Live** has the same buttons (2027-01-01; `docs/magic-show-loadout.md`): with it on the stage Load out takes it out; on an empty stage Load in asks which show. Console: `MIDTOWN.vanWezel.loadout.visit`.
 - A struck stage is a dark house: the show does not start; the Show panel and Skip to say "The stage is struck — a cyc at
   mid stage — load the show in", and Skip to offers the load-in. It survives a reload (sessionStorage).
 

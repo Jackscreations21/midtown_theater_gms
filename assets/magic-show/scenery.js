@@ -88,7 +88,7 @@ export async function build(ctx) {
      hangs or is drawn carries it: the legs, the black across the end of each wing, the full black and its lower part, the blacks at the dock's door, the three cloths, silks and curtains. Somebody walking pushes through them,
      as he would; towers, pieces and boxes stay as hard as they are. api.drapes: which they are */
   api.drapes = []; group.traverse(o => { if (o.isMesh && o.name === 'lifter arm solid') o.name += ' (decal: in the wing it lies knee-high across the head of the stair, and nobody would stop for it)'; if (o.isMesh && DRAPE.test(o.name)) { api.drapes.push(o); if (!/decal/.test(o.name)) o.name += ' (decal: cloth)'; } });
-  /* THE LOAD-OUT (loadout.js, strike.js): sets.setLoadout(on), sets.strike(n, u), sets.loadoutSteps, sets.loads */ makeStrike({ api, K, rig, cloths, under, pieces, screen, root, state });
+  /* THE LOAD-OUT (loadout.js, strike.js): sets.setLoadout(on), sets.strike(n, u), sets.loadoutSteps, sets.loads */ makeStrike({ THREE, api, K, rig, cloths, under, pieces, screen, root, state });
   const chk = await import('./check.js').catch(() => null); api.check = chk ? chk.makeCheck({ THREE, api, K, state }) : () => ({ pass: false, rows: [{ ok: false, name: 'no check yet' }] });
   api.setScene(SCENES[0].id, 0); return api;
 }
