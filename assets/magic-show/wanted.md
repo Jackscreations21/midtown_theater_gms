@@ -127,6 +127,32 @@ Three ushers (`h1`, `h2`, `h3`) fill the six tables before the doors, go round a
 - **The interval:** `company.foh.look(s)` once, a minute in.
 - **Drawing:** the three and their boxes are in `company.fohGroup`. The company's group is not drawn from the foyer, so take `fohGroup` out of it and put it in the scene at (77, 2.557, 0), shown when the foyer is.
 
+## ACT ONE, NEW: what the engine must do (branch magic-act-one-b)
+
+Seconds of each scene; every number's music starts at its second 0 and its hits fall on the cues. `QUIET`: nothing, in any of them. The screen is not used in the act: it stays out from the opening until the interval. **The mid stage black is out all through the act.**
+
+| scene | s | music | cues |
+|---|---|---|---|
+| fa-02 | 140 | swagger | `cloth` 8, `open` 17.14, `shut` 34.29, `burst` 51.43, `rise` 68.57, `burst2` 85.71, `sweep` 102.86, `button` 120, `end` 125 |
+| fa-03 | 116 | trance (from 0, no glass) | `cloth` 19.2, `shut1` 38.4, `open1` 57.6, `shut2` 62.4, `open2` 76.8, `shut3` 81.6, `gone` 88.8, `both` 96, `button` 100.8, `end` 103 |
+| fa-04 | 276 | soar | `ask` 0, `cross` 49.09, `lie` 54.55, `rise1` 76.36, `hoop` 103.64, `down1` 147.27, `silk` 163.64, `rise2` 196.36, `pull` 240, `entrance` 245.45, `set` 256.36, `roll1` 92.36, `tableOff` 201.36, `gone` 211.36 |
+| fa-05 | 160 | swagger (from 0, no stroll) | `cloth` 17.14, `in` 27.86, `wave` 36.43, `shut` 42.86, `open` 94.29, `shut2` 102.86, `lid` 137.14, `end` 150, `blade1` 51.43, `blade10` 90, `out1` 107.14, `out10` 126.43 |
+| fa-splice | 90 | link | `tree` 12, `place` 16, `grow` 20, `grown` 44, `turn` 52, `turned` 55.5, `pluck` 60, `aEnd` 70, `end` 80 |
+| fa-06 | 142 | brink | `volunteer` 11.43, `in` 26.67, `locks` 34.29, `curtain` 53.33, `T0` 60.95, `lift` 68.57, `hang` 80.95, `frantic` 91.43, `still` 104.76, `bang` 106.67, `horn` 110.48, `reveal` 114.29, `button` 129.52 |
+
+Old cues that are gone and are still read: `reveal`, `broom`, `out`, `pick` … (fa-02); `stand`, `one`, `turn` … (fa-03); `choose`, `sign`, `match` … (fa-05). In `light.js`, `screens.js` and `underscore.js`.
+
+**Light**
+- **fa-02:** before the eye cloth to 8; then bright and warm on the two halves, which stand at x -4.5 and 4.5 with their insides to the house from 15 to 30. Hits at `open`, `shut`, `burst`, `rise`, `burst2`, `button`. At `burst` everything up at once on x 0, z 6.4.
+- **fa-03:** two people in dark clothes inside two dark booths, at (-4.5, 6.4) and (4.75, 8.85): a follow spot or a mover straight into each from the front, whenever they are open, or nobody will see who it is. Shut (`shut1` to `open1`, `shut2` to `open2`, `shut3` to `gone` and `both`): down to the booths' own bulbs and a slow pulse on the bar. A hit on each of the other cues.
+- **fa-04:** NOTHING on the deck upstage of z 7, no floor battens, booms or upstage washes, from 30 until `tableOff`: what stands at (0, 8.6) is black on black and only the lit deck behind it gives it away. In the test page's look it can be made out. The sets are measuring it.
+- **fa-05:** the case at (0, 6.3) bright from all sides; a hit on each `blade1` to `blade10` (every two bars) and at `open`, `shut2`, `lid`.
+- **fa-06:** the silk box stands at x 1.85 from the first second, drawn up. NO light on it from behind or above, and none inside, until `reveal`: a shadow on it would tell. Nobody mentions it. Everything is on the cage at (-4.5, 6.4) and up where it hangs. At `bang` a white flash on the cage and a blink of the rest; at `horn` the car's own headlamps; at `reveal` the whole rig.
+
+**Sound:** as the JSON has it. New: `boom` twice in fa-02, `blade` on the bars in fa-05.
+
+**The interval:** the dock's door (`vwStore.api.setDoor`, and the house's own black out) from 14 s to 198 s, behind the eye cloth, for what is struck. The eye cloth is in from 13 s to 300 s.
+
 ## The seats over the pit
 
 Nothing to build: the hall keeps a wagon of 85 of its own stalls seats, four rows, under the stalls (`midtown.html`, THE SEATING WAGON). For this show they stand on the orchestra lift at the seating level all evening.

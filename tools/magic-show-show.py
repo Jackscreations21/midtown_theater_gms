@@ -40,41 +40,44 @@ scene('fa-01b', 1, 'The Four', 150,
        'bare': 82, 'roll': 84, 'raise': 96, 'appear': 100, 'aEnd': 110, 'line': 114, 'say': 118, 'hit': 122, 'cloth': 124, 'welcome': 125},
       [(118, 'cass', 'This is Now You See Me Live.'), (125, 'cass', "Good evening. I'm Cass Tolliver. That's Ren, that's Sibyl, and Augustin does everything too big for a pocket."), (135, 'cass', "You've each a card. Look after it. And mind that box up there: it was here before you were.")],
       [], [[12, 'whoosh'], [16, 'whoosh'], [22, 'clap:3'], [36, 'gasp'], [52, 'cloth'], [52.6, 'gasp'], [53.4, 'clap:4']] + [[t, 'blade'] for t in (62, 63, 64, 65, 67, 67.5, 68, 68.5, 72)] + [[72.3, 'gasp'], [73, 'clap:5'], [100, 'cloth'], [100, 'spark:3'], [100.5, 'gasp'], [101.5, 'clap:10'], [122, 'spark:2.4'], [122.4, 'clap:6']], [], [(136, 'game')])
-scene('fa-02', 1, 'Everyone Pick a Picture', 370,
-      {'pick': 6, 'neighbour': 24, 'spell': 38, 'move1': 52, 'off1': 78, 'move2': 100, 'off2': 116, 'move3': 144, 'off3': 164, 'move4': 192, 'hold': 210, 'reveal': 224, 'broom': 250, 'out': 352},
-      [(6, 'cass', "Everybody has a card. Nine pictures. Put a finger on one. Any one. I don't mind."), (24, 'cass', "Look at your neighbour's. It's not the same as yours. Good."),
-       (38, 'cass', 'Now spell it, one move for each letter. Up, down, left or right. Never slantwise.'), (78, 'cass', "I don't think anyone's on the key."), (94, 'cass', 'Three more moves.'),
-       (114, 'cass', 'Not one of you is on the dove. Or the bell.'), (136, 'cass', 'Five moves. Go where you like.'), (162, 'cass', 'Hat. Clock. Gone.'), (180, 'cass', 'Three more, then stop.'),
-       (208, 'cass', 'Hold it up. High. Now look around you.'), (250, 'cass', 'A whole magic show to choose from.'), (256, 'cass', 'And you all picked the broom.')],
-      [], ticks(52, 6) + ticks(100, 3) + ticks(144, 5) + ticks(192, 3) + [[78, 'bell'], [116, 'bell'], [164, 'bell'], [224, 'bell'], [228, 'gasp'], [259, 'laugh'], [262, 'clap:7']], [(0, 280, 'room')],
-      [(0, 'game'), (300, 'emblem'), (352, 'out')])
-SCENES[-1]['seconds'] = 370
-scene('fa-03', 1, 'What You Nearly Said', 310,
-      {'stand': 12, 'one': 48, 'oneGiver': 78, 'two': 112, 'twoFix': 126, 'twoGiver': 150, 'three': 184, 'draw': 192, 'describe': 236, 'turn': 252, 'end': 280},
-      [(10, 'silas', "Some of you thought about this tonight. You haven't told me. Please don't start now."), (24, 'silas', 'Stand up, if you like. Think of the one thing you would save.'),
-       (48, 'silas', 'Row {row1}. You. Look at me. It is {saved1}.'), (78, 'silas', "{giver1} gave it to you. They'd be glad you said it."), (112, 'silas', "Row {row2}. It's small. It is not {wrong2}."), (124, 'silas', 'No. Forgive me. It is {saved2}.'), (150, 'silas', 'From {giver2}.'),
-       (184, 'silas', "Row {row3}. Don't describe it yet. I'll draw. Then you tell them."), (236, 'silas', 'Now. Tell everybody what you were thinking of.'), (246, 'v4', '{drawing}.')],
-      [], [[60, 'gasp'], [86, 'clap:5'], [132, 'gasp'], [158, 'clap:5'], [253, 'gasp'], [256, 'clap:8']], [(4, 294, 'low')], [])
-scene('fa-04', 1, 'The Lightest Sleeper', 330,
-      {'ask': 0, 'cross': 55, 'lie': 60, 'rise1': 100, 'roll1': 116, 'hoop': 140, 'down1': 190, 'silk': 206, 'rise2': 230, 'tableOff': 235, 'gone': 245, 'pull': 280, 'entrance': 286, 'set': 300},
-      [(4, 'augustin', 'I require somebody of no importance.'), (12, 'pip', "I'm on my break."), (66, 'augustin', 'Lighter. Lighter. Think of nothing.'), (74, 'pip', 'Easy.'), (142, 'augustin', 'Observe the hoop. It has no opinions.'), (287, 'pip', 'Has anyone seen my sandwich?')],
-      [], [[14, 'laugh'], [76, 'laugh'], [104, 'gasp'], [170, 'clap:4'], [236, 'gasp'], [280.3, 'cloth'], [281, 'gasp'], [291, 'clap:9']], [(24, 50, 'wind'), (80, 199.5, 'box')], [])
-scene('fa-05', 1, 'Lunch', 400,
-      {'choose': 40, 'sign': 70, 'back': 100, 'top': 120, 'bury': 200, 'spread': 230, 'tray': 240, 'count': 245, 'countEnd': 265, 'lunch': 275, 'cut': 310, 'open': 326, 'match': 342, 'out': 384},
-      [(6, 'cass', "The camera's here so the back row can be fooled as well as the front."), (38, 'cass', "Any card. Not that one. I'm joking. That one's fine."), (68, 'cass', "Sign it. Big. So there's only one in the world."), (120, 'cass', 'On top.'), (160, 'cass', 'And again. On top.'), (199, 'cass', 'Put it in the middle yourself.'), (228, 'cass', 'Lost. Properly lost.'),
-       (266, 'cass', "Fifty-one. That's awkward. I came with fifty-two."), (283, 'cass', 'Pip. Is that an orange?'), (288, 'pip', 'It was.'), (300, 'cass', 'May I?'), (344, 'cass', 'Is that your name?')],
-      [], [[45, 'laugh'], [123, 'gasp'], [163, 'clap:4'], [290, 'laugh'], [328, 'gasp'], [347, 'clap:9']], [(16, 340, 'brush')], [(0, 'live'), (366, 'emblem'), (384, 'out')])
+# THE CARD HOUSE, to `swagger` from second 0 (112 a minute, a bar 2.143 s): every phrase of eight bars begins with a hit, at 17.143, 34.286 ... and the button at 120
+H = 120 / 7
+scene('fa-02', 1, 'The House of Cards', 140,
+      {'cloth': 8, 'open': round(H, 2), 'shut': round(2 * H, 2), 'burst': round(3 * H, 2), 'rise': round(4 * H, 2), 'burst2': round(5 * H, 2), 'sweep': round(6 * H, 2), 'button': 120, 'end': 125},
+      [(2, 'cass', 'Where I come from, people will tell you never to build on cards.')],
+      [], [[17.2, 'clap:2'], [51.4, 'boom'], [51.9, 'gasp'], [53, 'clap:7'], [85.7, 'boom'], [86.3, 'gasp'], [89, 'laugh'], [120.2, 'clap:7']], [], [])
+# THE TWO BOOTHS, to `trance` from second 0 (100 a minute, a bar 2.4 s): a phrase is 19.2 s. Shut for eight bars, then six, then three and six; the cloth goes at the first phrase
+scene('fa-03', 1, 'A Change of Mind', 116,
+      {'cloth': 19.2, 'shut1': 38.4, 'open1': 57.6, 'shut2': 62.4, 'open2': 76.8, 'shut3': 81.6, 'gone': 88.8, 'both': 96, 'button': 100.8, 'end': 103},
+      [(2.4, 'silas', 'Pip is thinking one thing. I am thinking another. Shall we swap?')],
+      [], [[14.6, 'laugh'], [57.8, 'gasp'], [58.6, 'clap:3'], [77, 'gasp'], [77.8, 'clap:3'], [89, 'gasp'], [96.2, 'gasp'], [97, 'clap:8']], [], [])
+# THE LIGHTEST SLEEPER, to `soar` from second 0 (88 a minute, a bar 2.727 s, a phrase 21.818): the silk goes up at the ninth phrase and is pulled at the eleventh
+B4 = 30 / 11
+scene('fa-04', 1, 'The Lightest Sleeper', 276,
+      {'ask': 0, **{k: round(n * B4, 2) for k, n in {'cross': 18, 'lie': 20, 'rise1': 28, 'hoop': 38, 'down1': 54, 'silk': 60, 'rise2': 72, 'pull': 88, 'entrance': 90, 'set': 94}.items()}, 'roll1': round(28 * B4 + 16, 2), 'tableOff': round(72 * B4 + 5, 2), 'gone': round(72 * B4 + 15, 2)},
+      [(3, 'augustin', 'I require somebody of no importance.'), (9, 'pip', "I'm on my break."), (58, 'augustin', 'Lighter. Lighter. Think of nothing.'), (65, 'pip', 'Easy.'), (246.5, 'pip', 'Has anyone seen my sandwich?')],
+      [], [[11, 'laugh'], [67, 'laugh'], [80, 'gasp'], [134, 'clap:4'], [202, 'gasp'], [240.3, 'cloth'], [241, 'gasp'], [250, 'clap:9']], [(24, 24, 'wind'), (57, 101, 'box')], [])
+# TEN CARDS, to `swagger` from second 0 (a bar 2.143 s, a phrase 17.143): the cloth at the first phrase, a card every two bars, the front open on a bar, the lid at the eighth phrase
+B5 = 15 / 7
+scene('fa-05', 1, 'A Full House', 160,
+      dict({'cloth': round(8 * B5, 2), 'in': round(13 * B5, 2), 'wave': round(17 * B5, 2), 'shut': round(20 * B5, 2), 'open': round(44 * B5, 2), 'shut2': round(48 * B5, 2), 'lid': round(64 * B5, 2), 'end': 150},
+           **{f'blade{i + 1}': round((24 + 2 * i) * B5, 2) for i in range(10)}, **{f'out{i + 1}': round((50 + i) * B5, 2) for i in range(10)}),
+      [(2, 'cass', 'Ren says he can fold himself up smaller than a pack of cards. So I brought some cards.')],
+      [], [[43.2, 'lock']] + [[round((24 + 2 * i) * B5, 2), 'blade'] for i in range(10)] + [[95, 'gasp'], [137.2, 'lock'], [138, 'gasp'], [139.5, 'clap:9']], [], [])
 # a minute and a half before the eye cloth while the last number is set behind it; 120 beats a minute, a bar 2.0 s
 scene('fa-splice', 1, 'The Late Spring', 90,
       {'tree': 12, 'place': 16, 'grow': 20, 'grown': 44, 'turn': 52, 'turned': 55.5, 'pluck': 60, 'aEnd': 70, 'end': 80},
       [(8, 'augustin', 'A pot. A stick. And a very late spring.')],
       [], [[34, 'gasp'], [44.5, 'clap:4'], [52.5, 'gasp'], [54, 'clap:5'], [71, 'clap:3']], [], [])
 T = 200
-scene('fa-06', 1, 'Ninety Seconds', 335,
-      {'volunteer': 50, 'in': 110, 'locks': 125, 'curtain': 185, 'T0': T, 'lift': T + 14, 'hang': T + 30, 'silkUp': T + 48, 'frantic': T + 75, 'still': T + 88, 'bang': T + 90, 'horn': T + 93, 'reveal': T + 95, 'button': 326},
-      [(8, 'ren', "If I get out, I'm going to need a lift home."), (54, 'ren', "Steel. Locks. Four of them. You've got strong hands. Do them up properly."), (168, 'ren', "Ninety seconds. Then the pins pull. I've asked them not to. They're pins."),
-       (T + 18, 'ren', "I'm fine."), (T + 34, 'ren', "It's fine."), (T + 52, 'ren', 'One of these is stiff.'), (T + 66, 'ren', 'Talk among yourselves.'), (T + 87, 'ren', 'Two...'), (T + 97.5, 'ren', 'Anyone need a lift?')],
-      [], [[125, 'lock'], [132, 'lock'], [139, 'lock'], [146, 'lock'], [T + 14, 'motor:16'], [T + 90, 'crash'], [T + 91, 'gasp'], [T + 93, 'horn'], [T + 94, 'motorcar:8'], [T + 95.1, 'cloth'], [T + 95.2, 'spark:3'], [T + 99, 'clap:16']], [(20, 160, 'low'), (T, 90, 'clock')], [])
+# THE LIFT HOME, to `brink` from second 0 (126 a minute, a bar 1.905 s, a phrase 15.238): the minute begins on a phrase, the cage falls where the loop comes round, the silk on the half phrase after
+B6 = 40 / 21
+T6 = round(32 * B6, 2)
+scene('fa-06', 1, 'A Lift Home', 142,
+      {'volunteer': round(6 * B6, 2), 'in': round(14 * B6, 2), 'locks': round(18 * B6, 2), 'curtain': round(28 * B6, 2), 'T0': T6, 'lift': round(36 * B6, 2), 'hang': T6 + 20, 'frantic': round(48 * B6, 2), 'still': round(55 * B6, 2), 'bang': round(56 * B6, 2), 'horn': round(58 * B6, 2), 'reveal': round(60 * B6, 2), 'button': round(68 * B6, 2)},
+      [(3, 'ren', "If I get out of this, I'm going to need a lift home."), (14, 'ren', "Steel. Four locks. You've got strong hands. Do them up properly."), (44, 'ren', 'Forty-five seconds. Then the pins pull. They are only pins.'),
+       (T6 + 22, 'ren', "I'm fine."), (T6 + 32, 'ren', 'One of these is stiff.'), (round(53 * B6, 2), 'ren', 'Two...'), (round(62.5 * B6, 2), 'ren', 'Anyone need a lift?')],
+      [], [[round((18 + 2 * i) * B6, 2), 'lock'] for i in range(4)] + [[round(36 * B6, 2), 'motor:12.4'], [round(56 * B6, 2), 'crash'], [round(56 * B6, 2) + .8, 'gasp'], [round(58 * B6, 2), 'horn'], [round(58 * B6, 2) + 1, 'motorcar:6'], [round(60 * B6, 2) + .1, 'cloth'], [round(60 * B6, 2) + .2, 'spark:3'], [round(60 * B6, 2) + 3, 'clap:14']], [(T6, round(24 * B6, 2), 'clock')], [])
 
 # ---- ACT TWO. fa-07 begins at the first spark; its recording at 6.2
 M = 6.2
