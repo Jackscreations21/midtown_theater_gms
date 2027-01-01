@@ -1,7 +1,7 @@
 /* THE MAGIC SHOW: THE NEW PIECES, WHERE THEY ARE  (assets/magic-show/apparatus-plan.js)  BUILDERS ONLY. Pure data, in plan.js's contract frame; plan.js takes it in.
    A piece is in the evening only when its name is in IN: until then it is built, stands nowhere, and costs nothing. To bring one in: add its name to IN and write its moves in TRACKS, as plan.js writes
    its own ([first value, [scene, from, to, value, ease, corners between]…]; scenes without their `fa-`). home: where it waits. Every other track is 0 to 1, for you to time. */
-export const IN = new Set(['houseL', 'houseR', 'boothA', 'boothB', 'halfA', 'halfB', 'cannon', 'target', 'timeL', 'timeR', 'plane', 'glass', 'press', 'pressL', 'pressR', 'anvil']);
+export const IN = new Set(['houseL', 'houseR', 'boothA', 'boothB', 'halfA', 'halfB', 'cannon', 'target', 'timeL', 'timeR', 'plane', 'glass', 'press', 'pressL', 'pressR', 'anvil', 'cardBox', 'ace', 'whole']);
 /* struck from the show: it still has its tracks, so that nothing that asks for it falls over, but it is not built, drawn, checked or kept in the dock. Take it out of IN when nobody asks any more */
 export const GONE = new Set(['carousel']);
 /* THE SCENE DOCK, behind the back wall: through the roller door (x -3.5 to 3.5, z 13.85 to 15.62), whose floor is 4 cm over the deck. Where each thing stands there, clear of what the hall keeps in it */

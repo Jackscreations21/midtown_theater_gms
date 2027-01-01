@@ -56,6 +56,11 @@ scene('fa-03', 1, 'A Change of Mind', 116,
       {'cloth': 19.2, 'shut1': 38.4, 'open1': 57.6, 'shut2': 62.4, 'open2': 76.8, 'shut3': 81.6, 'gone': 88.8, 'both': 96, 'button': 100.8, 'end': 103},
       [(2.4, 'silas', 'Pip is thinking one thing. I am thinking another. Shall we swap?')],
       [], [[14.6, 'laugh'], [57.8, 'gasp'], [58.6, 'clap:3'], [77, 'gasp'], [77.8, 'clap:3'], [89, 'gasp'], [96.2, 'gasp'], [97, 'clap:8']], [], [])
+# THE BIG ACE, to `brass` from second 0 (120 a minute, a bar 2.0 s): the cloth at 16, the card is touched at 48, goes at 64, comes again at 96, and the piece goes home at 112
+scene('fa-03b', 1, 'The Big Ace', 154,
+      {'cloth': 16, 'round': 32, 'touch': 48, 'ready': 56, 'tear': 64, 'torn': 72, 'piece': 78, 'give': 84, 'whole': 96, 'fit': 112, 'button': 124, 'end': 127},
+      [(3, 'cass', "Pick a card. It's quite all right, I only brought the one.")],
+      [], [[8, 'laugh'], [64, 'rip'], [64.8, 'gasp'], [72.4, 'laugh'], [95.5, 'whoosh'], [97, 'gasp'], [98, 'clap:5'], [112.3, 'gasp'], [113, 'clap:7'], [124.3, 'clap:8']], [], [])
 # THE LIGHTEST SLEEPER, to `soar` from second 0 (88 a minute, a bar 2.727 s, a phrase 21.818): the silk goes up at the ninth phrase and is pulled at the eleventh
 B4 = 30 / 11
 scene('fa-04', 1, 'The Lightest Sleeper', 276,
