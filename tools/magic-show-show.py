@@ -55,11 +55,13 @@ scene('fa-04', 1, 'The Lightest Sleeper', 330,
       {'ask': 0, 'cross': 55, 'lie': 60, 'rise1': 100, 'roll1': 116, 'hoop': 140, 'down1': 190, 'silk': 206, 'rise2': 230, 'tableOff': 235, 'gone': 245, 'pull': 280, 'entrance': 286, 'set': 300},
       [(4, 'augustin', 'I require somebody of no importance.'), (12, 'pip', "I'm on my break."), (66, 'augustin', 'Lighter. Lighter. Think of nothing.'), (74, 'pip', 'Easy.'), (142, 'augustin', 'Observe the hoop. It has no opinions.'), (287, 'pip', 'Has anyone seen my sandwich?')],
       [], [[14, 'laugh'], [76, 'laugh'], [104, 'gasp'], [170, 'clap:4'], [236, 'gasp'], [280.3, 'cloth'], [281, 'gasp'], [291, 'clap:9']], [(24, 50, 'wind'), (80, 199.5, 'box')], [])
-scene('fa-05', 1, 'Lunch', 400,
-      {'choose': 40, 'sign': 70, 'back': 100, 'top': 120, 'bury': 200, 'spread': 230, 'tray': 240, 'count': 245, 'countEnd': 265, 'lunch': 275, 'cut': 310, 'open': 326, 'match': 342, 'out': 384},
-      [(6, 'cass', "The camera's here so the back row can be fooled as well as the front."), (38, 'cass', "Any card. Not that one. I'm joking. That one's fine."), (68, 'cass', "Sign it. Big. So there's only one in the world."), (120, 'cass', 'On top.'), (160, 'cass', 'And again. On top.'), (199, 'cass', 'Put it in the middle yourself.'), (228, 'cass', 'Lost. Properly lost.'),
-       (266, 'cass', "Fifty-one. That's awkward. I came with fifty-two."), (283, 'cass', 'Pip. Is that an orange?'), (288, 'pip', 'It was.'), (300, 'cass', 'May I?'), (344, 'cass', 'Is that your name?')],
-      [], [[45, 'laugh'], [123, 'gasp'], [163, 'clap:4'], [290, 'laugh'], [328, 'gasp'], [347, 'clap:9']], [(16, 340, 'brush')], [(0, 'live'), (366, 'emblem'), (384, 'out')])
+# TEN CARDS, to `swagger` from second 0 (a bar 2.143 s, a phrase 17.143): the cloth at the first phrase, a card every two bars, the front open on a bar, the lid at the eighth phrase
+B5 = 15 / 7
+scene('fa-05', 1, 'A Full House', 160,
+      dict({'cloth': round(8 * B5, 2), 'in': round(13 * B5, 2), 'wave': round(17 * B5, 2), 'shut': round(20 * B5, 2), 'open': round(44 * B5, 2), 'shut2': round(48 * B5, 2), 'lid': round(64 * B5, 2), 'end': 150},
+           **{f'blade{i + 1}': round((24 + 2 * i) * B5, 2) for i in range(10)}, **{f'out{i + 1}': round((50 + i) * B5, 2) for i in range(10)}),
+      [(2, 'cass', 'Ren says he can fold himself up smaller than a pack of cards. So I brought some cards.')],
+      [], [[43.2, 'lock']] + [[round((24 + 2 * i) * B5, 2), 'blade'] for i in range(10)] + [[95, 'gasp'], [137.2, 'lock'], [138, 'gasp'], [139.5, 'clap:9']], [], [])
 # a minute and a half before the eye cloth while the last number is set behind it; 120 beats a minute, a bar 2.0 s
 scene('fa-splice', 1, 'The Late Spring', 90,
       {'tree': 12, 'place': 16, 'grow': 20, 'grown': 44, 'turn': 52, 'turned': 55.5, 'pluck': 60, 'aEnd': 70, 'end': 80},
