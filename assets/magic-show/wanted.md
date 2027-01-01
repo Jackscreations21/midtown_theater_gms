@@ -68,7 +68,7 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 
 **For the engine**, fa-01b "The Four", 150 s, and fa-splice "The Late Spring", 90 s. **120 beats a minute, a bar 2.0 s, from second 0 of each.** `CUES['fa-01b']` and `CUES['fa-splice']` read cues that no longer exist: they must be written again with these.
 - fa-01b, hits on bar lines: `through` 12, `back` 16, `lift` 28, `stays` 36, `bowing` 42, `snap` 46, `drop` 52, `blade1` to `blade8` 62 to 68.5, `leap` 72, `appear` 100, `hit` 122. The three biggest: 52, 72 and 100.
-- Light: from `silk` 9 the frame lit from the front; from `shadow` 26 to `snap` 46 from behind, so that a shadow is thrown on the silk (the opening's own look); at `snap` front again. From `roll` 84 to `appear` 100 nothing at all upstage of z 7, no haze low there; at `appear` everything, the roundabout's own bulbs, `F1` `F2` `F5` `F6` and the header for 3 s. Sparks again at `hit`.
+- Light: from `silk` 9 the frame lit from the front; from `shadow` 26 to `snap` 46 from behind, so that a shadow is thrown on the silk (the opening's own look); at `snap` front again. For `appear` 100 see "The engine and the great piece" below. Sparks again at `hit`.
 - Speech: "This is Now You See Me Live." at 118 is said by all four together; the table gives it to `cass` because it holds one voice a line.
 - fa-splice: `grow` 20 to `grown` 44, `turn` 52, `pluck` 60.
 - Voices: Cass a British man, Sibyl (`silas`) a woman, Ren a man.
@@ -80,7 +80,7 @@ Built, and in nothing yet. To bring one in: put its name in `IN` and write its m
 
 | id | tracks | size (x, z, y) | stands |
 |---|---|---|---|
-| `carousel` | `.top` (0.8 s), `.cover` (0.6 s; 1 = gone), `.turn`; its bulbs burn from the moment the cover goes (`parts.lamps` to hold them) | 3.8 × 1.6; 2.24 high under its cover, 3.90 with its top up; floor 0.45, seats 0.91 at x ±0.95 | home (-11.6, 10.65) |
+| `carousel` | struck from the show: not built, no tracks in `plan.js` | | |
 | `houseL`, `houseR` | `.seat`, `.fall` (0.7 s, `fall`) | 1.35 × 1.6, 2.1 each | shut at (-0.675, 6.4) and (0.675, 6.4); home (10.70, 8.62) and (12.15, 8.62) |
 | `boothA`, `boothB` | `.seat`, `.open` (0.4 s), `.lamps` | 1.05 × 1.05 on a step 1.66 × 1.66 × 0.12, 2.2 over all | (-4.5, 6.4) and (4.75, 8.85); they wait in the scene dock |
 
@@ -126,6 +126,34 @@ Built, and in nothing yet. To bring one in: put its name in `IN` and write its m
 ### The lifter with the mid stage Black out (fa-04, the real page, main's light)
 
 It is now one mast 0.12 wide on two low runners. At rest (45, 170 and 205 s) it differs from what is behind it by 2 to 7 of 255, always darker, never lighter: an eye does not find that. While somebody lies on it (70 to 140 s) there are points up to 28 of 255 and beyond that close to the lit body and the table, as there were with the Black in. The deck behind is what shows it, most from S10 and S1: the darker, the better. The unlit lenses of the eye and the trusses are grey against the black in that scene, and want to be dark.
+
+## The great piece of the introductions (plane.js; `PLANE` in apparatus-plan.js)
+
+- **`plane`** [x, z]: the front of the propeller's boss; all the rest is upstage of it. Waits at (0, 12.0), out at (0, 6.5). Span 8.9, 2.72 high, 6.57 long, the back edge of the wings 1.8 behind the propeller, wheels 1.70 apart. Turning, the propeller's lower blade comes 0.18 further forward than the boss.
+- **Tracks:** `.prop` turns (the blades blur by themselves from about 3 turns a second and are gone at 5); `.lamps`; `.fold` 1 = 4.0 wide, for which it needs 10 s and nobody within 4 m of a wing tip; `.smoke` 0 to 1 once through, 3 s; `.up` 1 = hung 3.05 m over the dock's floor.
+- **The cockpit** is 2.05 to 2.72 behind the propeller, 0.8 wide, its floor about 0.6 over the deck: whoever stands in it has his head at about 2.4. A step for the foot is on the picture's right side of the body.
+- **`back.low`**: the lower middle of the full black, x -4.9 to 4.9, 3.4 high. Cut out of the same cloth, pleat by pleat, so there is no joint to find. 0 to 1 in 0.6 s (`line`, its own ease is in it).
+- **`dock.mask`** (1 from the start of the evening, up fa-01b 136 to 140): a black tunnel in the dock, x -1.67 to 1.67, z 13.9 to 19.3, and black across the rest of the door. Down whenever `back.low` is up and the eye cloth is not in; up before the folded piece goes through the door and before anything else does. Blacks on the back wall either side stay.
+- **As staged** (`PLANE` in apparatus-plan.js): `back.low` up at `appear` in 0.6 s, out 100.7 to 105.7, its propeller slowing from 108 and still at 112. Folded where it stands, at z 6.5 behind the eye cloth, 132 to 142: anywhere with its nose upstage of z 8.8 a wing tip goes through the back wall on its way round. In one roll to its hoists 142.2 to 149.4; `back.low` down fa-02 0 to 0.6; up fa-02 3 to 14.5. Everything else goes its ways under it.
+- **Between numbers 8 and 9:** down in 11.5 s, out folded to z 6.5 in 7.2, spread there in 10: 30 s in all with four hands, the eye cloth in and `dock.mask` 0 until the tail is through the door, then 1. The middle of the dock, x -2.1 to 2.1 and z 15.9 to 22.6, must be empty while it comes down.
+- **The dock plan:** the roundabout is out of it. `houseL` (3.60, 20.50); the lane is at z 23.60: cannon (-1.37, yaw 0, no turning any more), target (-3.30), halves (-5.05, -6.35), time machine (2.60, 4.30).
+- **The roundabout** has no tracks and nobody on it any more, and is out of `IN`. What is left of it in `GONE`, `NEW` and `STRIKE` can go when the sets like.
+- **The low step under the eye is gone.**
+- **For the engine:** from before the doors until 32 s into fa-02 (four people come out by it last) the dock's door is open and the house's own black out, and the dock's shutter must really be up, not only the door counted as open: shut, it is a pale square straight behind the piece. No light in the strip behind the black (the house has two low lamps there, at x 2 and -2, z 12.6): out. On it: white and warm from the front, for blue light turns its cream and yellow blue and green. The plot has to leave `plane lamps` alone: they burn by the track.
+
+## The engine and the great piece (fa-01b 96 to 150, and the first half minute of fa-02)
+
+| second | what happens | what is wanted |
+|---|---|---|
+| to 100 | a bare stage; Augustin walks it up to z 10.8 and back (83.6 to 96) and lifts both arms at `raise` 96 | light on him and the deck only. Nothing on or behind the full black, no haze low upstage, the house's two low lamps (x 2 and -2, z 12.6) out from before the doors, the dock's shutter really up |
+| 97 | | the sound of a starter, low, from upstage |
+| 100 `appear` | the black goes up, it is there | the engine catches and roars; landing lights (by their track: leave `plane lamps` alone), blinders, everything for 3 s; then WHITE and WARM from the front on it, no blue |
+| 100.7 to 105.7 | it comes down the stage to z 6.5 | the light goes with it |
+| 103.4 | somebody stands up in the cockpit, (0, 2.0, 8.8), and waves | a spot there to 109 |
+| 108 to 112 | the propeller slows and stops | the engine's sound runs down with it and is OUT by 112: their line is at 118 |
+| 112 | the pilot gets down and goes off stage right | nothing |
+| 124 to 133 | the eye cloth comes in | everything upstage of it out by 131, and no light there until fa-02 1: five people are at work behind it |
+| fa-02 0 to 32 | behind the full black | nothing upstage of z 11.7. The door may shut at 32 |
 
 ## The ushers and the card tables: what the engine must do
 

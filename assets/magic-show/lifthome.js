@@ -26,7 +26,7 @@ export function strike(X) {
   X.own('mat', I, 88.5, ['nell']); nell.to(nell.T + 0.5, -8.9, 8.2, { at: 1, behind: 4.75 }); X.own('car', I, 93, ['c1', 'c2', 'c3', 'c4']);
   X.own('lifter', I, 113, ['nell', 'otis']); X.own('lifter', I, 165, ['nell', 'otis']); nell.to(nell.T + 0.4, -8.95, 8.3, { at: 1 }); otis.to(otis.T + 1.2, -9.6, 8.9, { at: 1 });
   X.own('cannon', I, 138, ['c5', 'c6', 'c7']); X.own('houseR', I, 143, ['c1', 'c3']); X.own('houseL', I, 152.5, ['c2', 'c4']);
-  [[c1, -1.4, 17.2], [c3, -1.9, 22.6], [c2, -2.0, 24.2], [c4, -3.2, 24.6]].forEach(([p, x, z]) => go(p, p.T + 0.4, [[0, 0, 18.0], ...(z > 20 ? [[-0.5, 0, 22.0]] : []), [x, 0, z]], 1.5));
+  [[c1, -1.4, 17.2], [c3, -1.9, 22.6], [c2, -2.0, 24.2], [c4, -3.2, 24.6]].forEach(([p, x, z]) => go(p, p.T + 0.4, [[0, 0, 18.0], ...(z > 20 ? [[-0.5, 0, 22.0]] : []), [x, 0, z]], p === c4 ? 1.9 : 1.5));
   X.own('target', I, 199, ['c3', 'c4']); X.own('halfA', I, 213, ['c8']); X.own('halfB', I, 218, ['c1']); go(c2, e(I, 222), [[-0.6, 0, 18.4], [0, 0, 14.4], ...[...SLIT].reverse().slice(1)], 1.7);
   X.own('frame', I, 238, ['c5', 'c6']); for (const p of [c1, c2, c3, c4, c5, c6, c7, c8]) off(p);
 }
