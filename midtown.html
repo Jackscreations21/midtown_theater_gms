@@ -45524,7 +45524,7 @@ function loPlanCtx(dir, look, src) {
     if (opt.foldStart) seg(T, { t0: tA, t1: tB, k: 'lin', F0: loFc(A.F), F1: { p: A.F.p.clone(), q: A.F.q.clone(), s: to.F.s.clone() }, vis: A.vis, level });
     else seg(T, { t0: tA, t1: tB, k: 'hold', F0: loFc(A.F), F1: loFc(A.F), vis: A.vis, level });
     const Fs = { p: A.F.p.clone(), q: A.F.q.clone(), s: opt.foldStart ? to.F.s.clone() : A.F.s.clone() }, Fe = { p: to.F.p.clone(), q: to.F.q.clone(), s: Fs.s.clone() };
-    seg(T, { t0: tB, t1: tC, k: 'path', F0: Fs, F1: Fe, pts: pp.map(q => [q[0], q[1], 0]), cum, L: Lp, v, a: acc, h0, hc, h1, level, vis: A.vis, fixed: pq3.fixed, turn: pq3.turn });
+    seg(T, { t0: tB, t1: tC, k: 'path', F0: Fs, F1: Fe, pts: pp.map(q => [q[0], q[1], 0]), cum, L: Lp, v, a: acc, h0, hc, h1, level, vis: A.vis, fixed: pq3.fixed, ...(src ? { turn: pq3.turn } : null) });
     if (opt.foldEnd) seg(T, { t0: tC, t1: tD, k: 'lin', F0: loFc(Fe), F1: loFc(to.F), vis: to.vis, level: to.level });
     else seg(T, { t0: tC, t1: tD, k: 'hold', F0: loFc(Fe), F1: loFc(to.F), vis: to.vis, level: to.level });
     T.cur = { F: loFc(to.F), level: to.level, vis: to.vis };
