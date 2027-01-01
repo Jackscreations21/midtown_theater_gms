@@ -18,7 +18,7 @@ About 86 minutes: Act One 38, the interval 15, Act Two 32. Ids: `fa-preshow`, `f
 - **Before the show and in the interval**: the long quiet loop of "It's a Seal". Play waits up to a bar, and it goes over into the original on a bar line; Act One's opening is set to that recording.
 - **Act Two**: the loop stops on a bar line, five seconds of sparks up both sides of the arch and across it, everything goes out, and one second later "Circus" starts.
 - **The end**: after the bows the four come to the front, say good night (in the owner's own words), sparks from the arch, everything out for nine seconds, and then the stage and the house lights come up.
-- Everything else for now: silence, or sounds made in the page. When there are recordings for the other numbers they go into `music` and a scene's `clips` in the tool.
+- Everything else: our own music under it (THE MUSIC UNDER THE SHOW, below), and sounds made in the page. When there are recordings for the other numbers they go into `music` and a scene's `clips` in the tool.
 
 ## The seconds: `assets/magic-show-show.json`
 
@@ -26,7 +26,7 @@ Made by `tools/magic-show-show.py`: one table of numbers, cues, lines, clips, so
 
 ## The voices (`speech.js`) and the captions
 
-The browser's own speech: one voice, pitch and rate a person, picked the same way every time. If the computer has an English voice of its own only those are used, so no words leave it. A line starts when the clock crosses it; a pause, a seek
+The browser's own speech: one voice, pitch and rate a person, picked the same way every time. If the computer has English voices of its own only those are used, except for Cass (THE VOICES, below). A line starts when the clock crosses it; a pause, a seek
 or a stop cuts it. The words are also on the ribbon over the stage, in pieces, so the show works with no speech at all. To replace a voice with a recording later: give the line a clip and take it out of `D.says`.
 
 ## The screen (`screens.js`, `pictures.js`)
