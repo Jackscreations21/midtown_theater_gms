@@ -116,7 +116,7 @@ Read off the page on 2027-01-01 (main `7d8e847`, this show on).
 - **Under the stage**: 21 of those 36 stand where this show's platform and its stair go: eight truss posts, three monitors, three flash pots, a guitar and a bass, the gong, a ladder, a hand truck, a road case and a cable coil. Two people can move them in a few trips.
 - **Still in the house**: 41 pieces of The Understudy's decoration that its load-out leaves on the walls. While this show is on they are only left out of the picture.
 - **Floor wanted**: about 89 square metres for this show's pieces with a footprint, the long ones on edge or folded (an estimate from `FOOT` in `plan.js`; trusses, cloths, lamps, platform and covers come on top). Bay 2 is 45, bay 3 is 53 and has the house's stock in it.
-- **Time at real speed, with the hall's eighteen**: 4 hours 51 minutes, out or in (the first plan; the house and the foyer not in it). At the slider's usual 30 that is about 10 minutes; at 200, about a minute and a half; at 1, the real time.
+- **Time at real speed, with the hall's eighteen**: 4 hours 52 minutes, out or in ( the house and the foyer not in it). At the slider's usual 30 that is about 10 minutes; at 200, about a minute and a half; at 1, the real time.
 
 ## 7. The order of building, a pull request each
 
@@ -136,8 +136,9 @@ same as play; no secret piece uncovered in any second of it; the lift, line 29 a
 
 `LM` and the buttons are in `midtown.html` (banner A VISITING SHOW'S LOAD-OUT AND LOAD-IN), the planner in `assets/visiting-show/loadplan.js`, what waits for what in `assets/magic-show/loadorder.js`. On the console: `MIDTOWN.vanWezel.loadout.visit` (`out()`, `in()`, `seek(0…1)`, `state`).
 
-- **The ways.** A cart goes lengthwise, one behind another on the one way, round everything The Understudy has in the store. The door under the stage is 0.90 m clear (the sets helper's measure); the loads that go through it are made for it. The dock is emptied first, because everything else has to pass through it.
-- **Who goes where.** The store is packed like a lorry, without aisles. Loads of the same size change places so that the first go deepest (`SLOTS`, looked for once from `V.slots(plan)`). **Still to be settled: the big ones that come late pass through parked ones in the last metres to their place** (some hundred and forty crossings of more than 0.3 m, nearly all in the bays and the store under the stage).
-- **The swaps.** A cloth is held up round each, from the floor, and let down again; what rolls as it is has its own cover pulled over it. What is folded on the floor is drawn together into its hamper.
-- **The trusses** come apart from their feet up as they are let down; the lengths are not yet carried to their carts one by one.
-- **The seats over the pit, the house's decorations and the card tables** still change behind the card at the start and at the end.
+- **The ways.** A cart goes lengthwise, one behind another on the one way, round everything The Understudy has in the store. The dock is emptied first, because everything else has to pass through it. The store is packed in the order the strike fills it (`loadfill.js`, the sets'). Long carts take two places on the orchestra lift.
+- **Hands.** `tasks(step)` in `loadorder.js` says what in a step wants somebody at it, when, and where they stand: pushed, carried, or a cloth held. It repeats the seconds and ways of `strike.js`: who changes them there changes them here. The four who pack the small things are the company's own plan (`company.pack`, `HANDS`).
+- **The trusses and the eye** (`loadout-lengths.js`) are let down, unbolted from their feet up, and each length is carried by two to its cart, which fills as they come. What stands on the floor with the first truss is carried too. The black floor is rolled up in twelve strips.
+- **Covered from the first minute.** Every piece of the list's secret ones that stands on a floor has its cover or a cloth on from the start, a mat lies over each opening, and a black curtain that stops whoever walks hangs round what is below. Measured from the eyes of the crew and from the fly rail, every four minutes of the load-out: no more than slivers, but for `case` once from close by.
+- **The check**: `MIDTOWN.vanWezel.loadout.visit.check()`, also rows of `loadout.check()` and a row of checkAll.
+- **Still open.** The store when this show is off: its loads stand in The Understudy's own ways there (161 pairs; the sets are packing it again). The seats over the pit, the house's decorations and the card tables change behind the card. What hangs is let down by nobody in particular, and the crew walk through one another now and then.
