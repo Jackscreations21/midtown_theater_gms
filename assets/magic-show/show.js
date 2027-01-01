@@ -31,7 +31,7 @@ export function compile(show, plan) {
   const one = show.scenes.filter(s => s.act === 1), two = show.scenes.filter(s => s.act === 2), rest = show.intermission.minutes * 60;
   add('open', TIMES.open, { act: 1, scene: one[0], name: 'The house lights go down' }); one.forEach(play); add('close', TIMES.close, { act: 1, scene: one[one.length - 1], name: 'The end of Act One' });
   const I = add('interval', rest - TIMES.close, { act: 0, scene: bare('fa-intermission', rest), name: 'The intermission' }); two.forEach(play); const len = P; add('after', TIMES.after, { act: 2, scene: bare('fa-after', TIMES.after), name: 'After the show' });
-  if (plan && plan.SCENES) { for (const s of plan.SCENES) { const q = J.get(s.id); if (q) { s.seconds = q.seconds; s.cues = Object.assign({}, q.cues); s.screen = q.screen; } else if (s.id === 'fa-intermission') s.seconds = rest; } if (plan.retime) plan.retime(); }
+  if (plan && plan.SCENES) { for (const s of plan.SCENES) { const q = J.get(s.id); if (q) { s.seconds = q.seconds; s.cues = Object.assign({}, s.cues, q.cues);   /* (what only the plan times is kept: number 12's platform had lost its second) */ s.screen = q.screen; } else if (s.id === 'fa-intermission') s.seconds = rest; } if (plan.retime) plan.retime(); }
   fx.sort((a, b) => a.P - b.P); says.sort((a, b) => a.P - b.P);
   const D = { title: show.title, line: show.line, segs, items, byId, clips, fx, beds, says, len, end: P, interval: I, act2: I.t0 + I.dur, scenes: segs.filter(s => s.k === 'scene').map(s => s.scene), plan: Object.assign({}, plan), raw: show, idle: 1385, placeholder: [], optional: new Set(), files: [...new Set(clips.map(c => c.file))] };
   D.refill = rows => { if (rows) D.night.rows = rows; for (const l of says) l.text = fill(D.night, l.raw); };
@@ -55,7 +55,7 @@ export const keptOf = E => [...Object.values(E.seats).map(s => [s.x, s.z]), [LAT
 export function pictureAt(D, P) {
   const { seg, t, top } = at(D, P); if (top) return { name: 'preshow', u: 0, level: 1 }; if (seg.k === 'open') return { name: 'preshow', u: t, level: 1 - .35 * ramp(t, 3, 7) }; if (seg.k === 'close') return { name: null, u: 0, level: 0 };
   if (seg.k === 'interval') return { name: 'interval', u: t, level: ramp(t, 14, 17) }; if (seg.k === 'after') return { name: 'after', u: t, level: ramp(t, 12.2, 14) };
-  let c = null, n = null; for (const q of seg.scene.screen) { if (q[0] <= t) c = q; else { n = q; break; } } if (!c || c[1] === 'out') return { name: null, u: 0, level: 0 }; return { name: c[1], u: t - c[0] + (c[1] === 'interval' ? D.interval.dur : 0), level: ramp(t, c[0] + (c[0] ? .2 : -1), c[0] + (c[0] ? 1 : 0)) * (n && n[1] === 'out' ? 1 - ramp(t, n[0] - .5, n[0] - .05) : 1) };
+  let c = null, n = null; for (const q of seg.scene.screen) { if (q[0] <= t) c = q; else { n = q; break; } } if (!c || c[1] === 'out') return { name: null, u: 0, level: 0 }; return { name: c[1], u: t - c[0] + (c[1] === 'interval' ? D.interval.dur : 0), level: ramp(t, c[0] + (c[0] ? .2 : -1), c[0] + (c[0] ? 1 : 0)) * (n && n[1] === 'out' && c[1] !== 'film' ? 1 - ramp(t, n[0] - .5, n[0] - .05) : 1) };
 }
 export const lightAt = (D, P, opt) => light(D, P, opt, { at, pictureAt });
 

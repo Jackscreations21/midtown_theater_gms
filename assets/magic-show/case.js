@@ -10,7 +10,7 @@ export function caseOf(X, s) {
 }
 export function fullHouse(X) {
   const { P, e, c } = X, S = 'fa-05', t = (k, d = 0) => c(S, k, d), B = 15 / 7, { cass, ren, nell, otis, c4 } = P;
-  X.own('rack', S, 3, ['c4']); c4.to(c4.T + 0.4, 9.2, 10.75, { at: 1, behind: 4.75 }); X.own('rack', 'fa-splice', 1, ['c4']); c4.to(c4.T + 0.4, 9.2, 10.75, { at: 1, behind: 4.75 }); nell.to(e(S, 14.3), -1.75, 6.1, { f: F(-90), skip: ['table'], v: 1.9, behind: 4.75 }); otis.to(e(S, 11), 1.75, 6.1, { f: F(90), skip: ['table'], v: 1.9, behind: 4.75 });
+  X.own('rack', S, 3, ['c4']); c4.to(c4.T + 0.4, 9.2, 10.75, { at: 1, behind: 4.75 }); c4.to(c4.T + 0.2, 13.88, 11.15, { at: 1, behind: 4.75 }); P.c2.to(e(S, 10), 13.88, 10.35, { at: 1, behind: 4.75 });   /* (by the tail of the car, which they push in the link) */ nell.to(e(S, 14.3), -1.75, 6.1, { f: F(-90), skip: ['table'], v: 1.9, behind: 4.75 }); otis.to(e(S, 11), 1.75, 6.1, { f: F(90), skip: ['table'], v: 1.9, behind: 4.75 });
   // ---- before the cloth: Ren shows how small he goes, and Cass measures it
   cass.to(e(S, 0.2), -1.5, 2.2, { f: PI, front: 4.1, v: 1.9 }); ren.to(e(S, 0.9), 0.5, 2.4, { f: PI, front: 4.1, v: 1.9 }); cass.do(cass.T, 'talk', 'ren'); ren.do(ren.T, 'talk-excited'); ren.do(e(S, 4 * B), 'fa-stoop', null, { k: 0.5 }).do(e(S, 5 * B), 'fa-ta', null, { k: 0.3 }).do(e(S, 6.4 * B), 'strut', null, { rate: 0.93 }); cass.do(e(S, 4 * B), 'fa-tray', 'ren').do(e(S, 5 * B), 'shrug').do(e(S, 6.4 * B), 'fa-step', null, { rate: 0.93 }).do(t('cloth', -0.2), 'fa-ask-both', null, { k: 0.3 });
   ren.to(t('cloth', 4.8), 0, 4.95, { f: PI, v: 1.5, at: 1 }); ren.do(ren.T, 'fa-small', 'cass'); cass.to(t('cloth', 2.4), -3.0, 4.1, { f: toward(-3.0, 4.1, 0, 6.3), v: 1.5 });
@@ -18,5 +18,5 @@ export function fullHouse(X) {
   // ---- he brings each one in: from one side to the other, and a snap of the fingers on every bar that one goes home
   for (let i = 1; i <= 10; i++) { const T = t('blade' + i), sd = i % 2 ? -1 : 1; cass.do(T - 1.3, 'fa-raise', [0, 1.0, 6.3], { k: 0.8 }).do(T - 0.2, 'fa-snap', [0, 1.0, 6.3], { k: 0.22 }); if (i === 4 || i === 7) cass.along(T + 0.9, [[0, 0, 3.3], [-sd * 3.0, 0, 4.1]], { f: toward(-sd * 3.0, 4.1, 0, 6.3), v: 2.0 }); }
   cass.do(t('open', -1), 'fa-ask-both', null, { k: 0.5 }).do(t('open', 3), 'shrug'); for (let i = 1; i <= 10; i += 3) cass.do(t('out' + i, -0.4), 'fa-point-high', null, { k: 0.4 }); cass.along(t('out10', 1), [[-1.9, 0, 3.0]], { f: PI, v: 1.3 }); cass.do(t('lid', -2.4), 'fa-raise', null, { k: 1.2 }).do(t('lid', -0.2), 'fa-snap', null, { k: 0.22 }).do(t('lid', 2), 'clap', 'ren').do(t('lid', 9), 'fa-bow-big').do(t('end', -0.5), 'idle'); cass.to(t('end', 0.3), -8.6, 2.0, { v: 1.7, front: 4.1 });
-  nell.to(t('end', 3), -8.6, 5.2, { v: 1.6, skip: ['table'] }); otis.to(t('end', 3), 8.8, 5.9, { v: 1.6, skip: ['table'] });
+  X.own('rack', 'fa-splice', 1, ['nell']); nell.to(nell.T + 0.4, -8.6, 5.2, { v: 1.6, behind: 4.75 }); otis.to(t('end', 3), 8.8, 5.9, { v: 1.6, skip: ['table'] });
 }

@@ -163,7 +163,38 @@ Old cues that are gone and are still read: `reveal`, `broom`, `out`, `pick` … 
 
 **Sound:** as the JSON has it. New: `boom` twice in fa-02, `blade` on the bars in fa-05.
 
-**The interval:** the dock's door (`vwStore.api.setDoor`, and the house's own black out) from 14 s to 198 s, behind the eye cloth, for what is struck. The eye cloth is in from 13 s to 300 s.
+**The interval:** the dock's door (`vwStore.api.setDoor`, and the house's own black out) from 13 s to 265 s, behind the eye cloth, for what is struck and what is brought in. The eye cloth is in from 13 s to 300 s.
+
+## ACT TWO, NEW: what the engine must do (branch magic-act-two)
+
+fa-07 is as it was. Every other number's music starts at its second 0. `QUIET`: nothing. **The mid stage black is for fa-07 alone:** it goes out in the first 7.5 s of fa-08, behind the eye cloth, and is not seen again.
+
+| scene | s | music | cues |
+|---|---|---|---|
+| fa-08 | 143 | sly (from 0) | `cloth` 18.46, `lid` 27.69, `getin` 34.62, `shut` 43.85, `feet` 46.15, `part` 55.38, `round` 73.85, `join` 97, `open` 101.54, `button` 110.77, `end` 115 |
+| fa-09 | 124 | brink (from 0, to the end) | `cloth` 15.24, `show` 22.86, `climb` 45.71, `inside` 53.33, `wave` 57.14, `tilt` 62.86, `tilted` 68.57, `fuse` 76.19, `bang` 91.43, `ta` 95.24, `button` 106.67, `end` 110 |
+| fa-10 | 171 | soar (from 0) | `on` 0, `behind` 43.64, `in` 65.45, `T0` 87.27, `smoke` 88.27, `white` 89.07, `clear` 92.77, `empty` 94.77, `spot` 95.45, `walk` 101, `bow` 130.91, `end` 141.82 |
+| fa-11 | 313 | trance (from 0, carried round; the film is six phrases of it) | `ask` 4, `show` 38.4, `cloth` 57.6, `lamps` 69.6, `in` 79.2, `shut` 81.6, `flash` 86.4, `gone` 87.2, `film` 96, `filmEnd` 211.2, `back` 211.2, `table` 237.6, `lower` 247.2, `landed` 261.6, `open` 268.8, `held` 273.6, `give` 278.4, `button` 297.6, `end` 301 |
+| fa-12 | 320 | hush; its recordings at 51, 60.14, 139, 190 | `gather` 0, `step` 28, `silkUp` 44, `shadows` 51, `sink1` 94, `sink2` 98, `sink3` 102, `sink4` 105.5, `swapBack` 108, `alone` 110, `tug` 124, `again` 127.5, `collar` 137, `snap` 139, `cards` 156, `gap` 176, `reprise` 190, `repriseHit` 277.65, `bonnet` 284, `black` 306 |
+
+Every old cue of fa-08, fa-09 and fa-11 is gone (`lift1`, `blade1` …, `got1`, `last`, `key` …); fa-10 and fa-12 have most of theirs at new seconds.
+
+**Light**
+- **fa-08:** the two tables end to end at z 5, bright from the front. Hits at `shut`, `feet`, `part`, `join`, `open`, `button`. From `feet` on, a light on each end: a head and hands at x 1.2, two feet at x -1.2, and after `part` at x 2.9 and -2.9. The feet go all the way round from `round`, 15 s.
+- **fa-09:** he is loaded with the cannon side on to the house (yaw 0) and it is swung round to aim from `tilt` to `tilted`, when he has gone. From `climb` + 5 to `wave` he lies head and shoulders out of the mouth of it, at (2.9, 1.2, 6.4), one arm up and waving: a spot tight on that, please, for the house has to know he is in there. Hits at `fuse` and `bang`; at `bang` a white flash at the muzzle (`muzzleOf()` gives it), smoke, and everything up on the target at (4.75, 1.2, 8.3) 0.3 s after. Nothing may light the gap between the cannon and the target from `wave` + 1.3 to `bang`.
+- **fa-10:** the talk is before the eye cloth now. As it was from `behind` on, at the new seconds.
+- **fa-11:** the house lights a third up on the front rows from `ask` to `show` (three guests, all on the wagon's aisle: v13, v8, v12) and again from `give` to `button`. The machine's own lamps from `cloth`. At `flash` a white flash, and the sparks C1 to C4. From `film` the stage is dark but for the screen. At `back`, which is the film's last frame, a follow spot on the last house-right door, portal 13, contract (-25.7, 5.4, -28.8), and then on the four all the way down the aisle to the stage: they start 0.9 s apart. From `lower` the chest, at (2.4, y, 1.32).
+- **fa-12:** a second silk goes up at `again` and falls at `snap`. Until `snap` NO light on it from behind or inside. Nobody comes from behind the black any more.
+
+**Sparks:** `bang` of fa-09 and `flash` of fa-11, as the JSON has them.
+
+**The film in fa-11, `film` to `filmEnd`, 115.2 s now (it was 96):** `company.film(t)`, t 0 to 115.2; `company.filmShow(true)` before the picture is drawn and `filmShow(false)` after it; `company.filmCamera(t)`; `sets.setScene('fa-film', t)` for the set, and its own scene back afterwards. Work light only, every seat empty. The shots change at 21.6 (the three things, close), 52.8 (the lid and the lock), 64.8 (the haul), 79.2 (the haul, from below), 93.6 (the rope made fast), 100.8 (into the lens, and off they run). **It ends at 211.2, and in the same moment the light finds the first of them at the last door:** no gap, and no dark between the two.
+
+**After it, in Jack's order:** they come down the aisle and are all on the stage by 237; at `table` somebody brings the table on, in full light; at `lower` the chest comes down on to it; at `open` it is opened.
+
+**The dock's door** (`vwStore.api.setDoor`, and the house's own black out): in the interval from 13 s to 265 s, and in fa-11 from 0 to 56 s and from 100 to 160 s. The eye cloth is in each time.
+
+**The bows:** the white frame now stays at the middle through the bows and goes off in fa-after, 300 to 322 s.
 
 ## The seats over the pit
 

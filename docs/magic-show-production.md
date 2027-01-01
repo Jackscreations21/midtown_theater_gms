@@ -13,7 +13,7 @@ Code: `midtown.html`, banner **THE EIGHTH SHOW** (on the sixth's machinery), and
 
 ## The evening
 
-About 66 minutes: Act One 19, the interval 15, Act Two 32. Ids: `fa-preshow`, `fa-01`, `fa-01b` (the four introductions, two and a half minutes to `rush-intro`), `fa-02` to `fa-05`, `fa-splice`, `fa-06`, `fa-intermission`, `fa-07` to `fa-12`, `fa-bows`, `fa-after`.
+About 58 minutes: Act One 19, the interval 15, Act Two 24. Ids: `fa-preshow`, `fa-01`, `fa-01b` (the four introductions, two and a half minutes to `rush-intro`), `fa-02` to `fa-05`, `fa-splice`, `fa-06`, `fa-intermission`, `fa-07` to `fa-12`, `fa-bows`, `fa-after`.
 
 - **Before the show and in the interval**: the long quiet loop of "It's a Seal". Play waits up to a bar, and it goes over into the original on a bar line; Act One's opening is set to that recording.
 - **Act Two**: the loop stops on a bar line, five seconds of sparks up both sides of the arch and across it, everything goes out, and one second later "Circus" starts.
@@ -32,7 +32,7 @@ or a stop cuts it. The words are also on the ribbon over the stage, in pieces, s
 ## The screen (`screens.js`, `pictures.js`)
 
 Out unless a number uses it, and dark before it moves. Before the show: the emblem, the name, four notices in turn. The numbers' own pictures. The interval: somebody playing patience (no clock, at his word). After: the emblem and good night.
-Over the table there is a real camera: the page draws the stage a second time from it, through the same light (THE LIVE CAMERA, `wwLiveDraw`), 1280 × 720, at most thirty times a second and only while it is on the screen.
+The page can draw the stage a second time for it (THE LIVE CAMERA, `wwLiveDraw`), 1280 × 720, only while it is on the screen. One number shows a film in it, drawn fifteen times a second from this theatre itself (`wwFilmIn`).
 
 ## The light (`light.js`)
 
