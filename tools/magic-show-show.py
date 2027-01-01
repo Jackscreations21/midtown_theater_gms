@@ -39,7 +39,7 @@ scene('fa-01b', 1, 'The Four', 150,
        'board': 58, 'blade1': 62, 'blade2': 63, 'blade3': 64, 'blade4': 65, 'blade5': 67, 'blade6': 67.5, 'blade7': 68, 'blade8': 68.5, 'leap': 72, 'rEnd': 76,
        'bare': 82, 'roll': 84, 'raise': 96, 'appear': 100, 'aEnd': 110, 'line': 114, 'say': 118, 'hit': 122, 'cloth': 124, 'welcome': 125},
       [(118, 'cass', 'This is Now You See Me Live.'), (125, 'cass', "Good evening. I'm Cass Tolliver. That's Ren, that's Sibyl, and Augustin does everything too big for a pocket."), (135, 'cass', "You've each a card. Look after it. And mind that box up there: it was here before you were.")],
-      [], [[12, 'whoosh'], [16, 'whoosh'], [22, 'clap:3'], [36, 'gasp'], [52, 'cloth'], [52.6, 'gasp'], [53.4, 'clap:4']] + [[t, 'blade'] for t in (62, 63, 64, 65, 67, 67.5, 68, 68.5, 72)] + [[72.3, 'gasp'], [73, 'clap:5'], [100, 'cloth'], [100, 'spark:3'], [100.5, 'gasp'], [101.5, 'clap:10'], [122, 'spark:2.4'], [122.4, 'clap:6']], [], [])
+      [], [[12, 'whoosh'], [16, 'whoosh'], [22, 'clap:3'], [36, 'gasp'], [52, 'cloth'], [52.6, 'gasp'], [53.4, 'clap:4']] + [[t, 'blade'] for t in (62, 63, 64, 65, 67, 67.5, 68, 68.5, 72)] + [[72.3, 'gasp'], [73, 'clap:5'], [97, 'engine:15'], [100, 'cloth'], [100, 'spark:3'], [100.5, 'gasp'], [101.5, 'clap:10'], [122, 'spark:2.4'], [122.4, 'clap:6']], [], [])
 # THE CARD HOUSE, to `swagger` from second 0 (112 a minute, a bar 2.143 s): every phrase of eight bars begins with a hit, at 17.143, 34.286 ... and the button at 120
 H = 120 / 7
 scene('fa-02', 1, 'The House of Cards', 140,

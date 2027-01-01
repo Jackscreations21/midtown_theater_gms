@@ -9,7 +9,7 @@
    THE FRAME of every position is the contract frame: x stage right + (the audience's left), y over the deck, z upstage +.  No timers. */
 import { ramp, CHANNELS } from '../visiting-show/light-kit.js';
 import { Player } from '../visiting-show/player.js';
-import { night, fill, seatOf } from './night.js'; import { LATE } from './track.js'; import { Speech } from './speech.js'; import { hit, HOUSE, Beds } from './sfx.js';
+import { night, fill, seatOf } from './night.js'; import { LATE } from './track.js'; import { Speech } from './speech.js'; import { hit, HOUSE, Beds, readyEngine } from './sfx.js';
 import { Underscore, checkUnderscore } from './underscore.js';
 import { Card, checkCard } from './card.js'; import { lightAt as light, sourcesOf, applyLamps, checkLight } from './light.js';
 import { buildStub, stubCompany } from './stub.js';
@@ -70,7 +70,7 @@ export class Show extends Player {
   }
   setNoises() {}                                              // (its sounds are in the timing file)
   quiet() { for (const h of this.hits) { const t = h.out.context.currentTime; if (h.till > t) h.out.gain.setTargetAtTime(0, t, .03); } this.hits = []; }
-  tick(dt) { if (this.waiting && this.D.idle >= PRE.busy[1]) this.play(); const r = super.tick(dt), on = this.mode === 'play'; if (this.waiting) this.note = 'clearing the stage: the show starts in a moment'; this.card.tick(this.P, this.host.uv ? this.host.uv() : 0, this.host.level(false) > .3); this.speech.tick(this.P, on); this.beds.tick(this.P, on, this.host); this.under.tick(this.P, Math.min(dt, .25), on, this.host); if (!on && this.hits.length) this.quiet(); if (this.hits.length > 40) { const t = this.hits[0].out.context.currentTime; this.hits = this.hits.filter(h => h.till > t); } return r; }
+  tick(dt) { if (this.waiting && this.D.idle >= PRE.busy[1]) this.play(); const r = super.tick(dt), on = this.mode === 'play'; if (this.waiting) this.note = 'clearing the stage: the show starts in a moment'; this.card.tick(this.P, this.host.uv ? this.host.uv() : 0, this.host.level(false) > .3); this.speech.tick(this.P, on); this.beds.tick(this.P, on, this.host); this.under.tick(this.P, Math.min(dt, .25), on, this.host); if (!this.engine) { const x = this.host.ctx(); if (x) { this.engine = 1; readyEngine(x.ctx); } } if (!on && this.hits.length) this.quiet(); if (this.hits.length > 40) { const t = this.hits[0].out.context.currentTime; this.hits = this.hits.filter(h => h.till > t); } return r; }
   play() {                                                    // (from the top: once nobody is halfway across the stage)
     if (this.P <= 0 || this.mode === 'after') { const D = this.D, [a, b] = PRE.busy; if (this.mode === 'after' || this.P === 0) this.stop(); if (D.idle > a && D.idle < b) { this.waiting = true; this.ui(true); return this.state(); } D.idle = PRE.go; } this.waiting = false; return super.play();
   }

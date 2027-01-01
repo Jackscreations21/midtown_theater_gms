@@ -111,3 +111,5 @@ The design is a file outside the repository, and stays there. In this repository
 - The company (`docs/magic-show-company.md`) is given `sets`, `show` and `night` as it is built, so the night is settled then. From `fa-12` the light follows `bell2` whenever a line is Augustin's.
 - `stub.js` is a stand-in rig and company, for tests with `mods` null.
 - A lamp or cloth whose shader moves its own corners is marked `lxShape`: the page's light pass then draws it where it is.
+- **The end of fa-01b.** `visit.dock` in `midtown.html` lists when the dock's door, its shutter and the house's own black stand open although nothing passes: from before the doors to 32 s into fa-02. Every light box but the house's stops at z 11.8, just upstage of the full black, except `great`, which only the looks from `appear` on may use.
+  `veil` (from 2 s before `roll`) is the fore light and the follow spot only. Upstage is dark again under `frontLast`, until 1 s into fa-02. The sound is made in `sfx.js` (`readyEngine`), worked out once when the sound starts; its entry is at 97 in `tools/magic-show-show.py` and it is out by 112.

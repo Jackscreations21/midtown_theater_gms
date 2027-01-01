@@ -21,4 +21,4 @@ export const STARS = ['silas', 'ren', 'cass', 'augustin'], BODIES = [...new Set(
 // who is a pair: the check counts them as two (docs/magic-show-company.md)
 export const PAIRS = [['augustin', 'bell2']];
 // what else is put on and taken off in the evening (each its own object: wardrobe.js)
-export const EXTRA = { velvet: ['nell', 'otis', 'c1', 'c2', 'c3', 'c4'], cape: ['cass', 'augustin', 'ren', 'silas'], raincoat: ['bell2'], cap: ['bell2'], tophat: ['cass', 'augustin', 'ren', 'silas'] };
+export const EXTRA = { flying: ['c3'], velvet: ['nell', 'otis', 'c1', 'c2', 'c3', 'c4'], cape: ['cass', 'augustin', 'ren', 'silas'], raincoat: ['bell2'], cap: ['bell2'], tophat: ['cass', 'augustin', 'ren', 'silas'] };

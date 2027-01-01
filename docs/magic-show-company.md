@@ -27,7 +27,7 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 - `house.js` (fa-02), `booths.js` (fa-03), `case.js` (fa-05 and fa-09), `lifthome.js` (fa-06, and the interval's strike to the dock): a number each, written on its music's bars. fa-04 is in `act1.js`. Act Two: `seven.js`, `divided.js` (fa-08; how two people lie in the half-tables is in `fold.js`), `cannon.js` (fa-09), `glass.js` (fa-10), `thebox.js` (fa-11), and fa-12 in `act2.js`.
 - `film.js`: the film of fa-11, 115.2 s on a clock of its own, with four figures and three things (`things.js`) of its own in `co.filmGroup`.
 - Nobody walks through the full black at the back: the route-finder goes round its ends, or through the slit when it is open, and R3 looks for it.
-- `intro.js`, `intro-props.js`: fa-01b, the four introductions to a beat, and fa-splice, the tree before number 6. The card he walks through, Ren's board and the tree are built here; the frame, its lift and the roundabout are the sets'.
+- `intro.js`, `intro-props.js`: fa-01b, the four introductions to a beat, and fa-splice, the tree before number 6. The card he walks through, Ren's board and the tree are built here; the frame, its lift and the aeroplane are the sets'.
 - `lives.js`: every object's one life: hand, pocket, a place on a piece, a place on the floor; carried between them. `deck.js`: 51 cards and the one that is chosen; the rope. In fa-07 the blocking itself takes things up and puts them down (`X.take`, `X.put`, … in `evening.js`), so a thing is where its carrier is. P1 alone is not enough: it passed while 39 objects crossed the stage at a walking pace with nobody near them. Garments that come off are one mesh that runs between the body and wherever it is gathered.
 - One of each: given `sets`, the pad, the big door card, the paper roll and the blue silk are the sets' own, taken up here; the sets' doubles of the rest are taken out once, at build.
 - `augustin` and `bell2` are two people, each with a whole evening. After fa-10 T0 the one in the house is `bell2`: the engine's lines for Augustin go to him from fa-12.
@@ -54,14 +54,15 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | 2.1, 3.1, 8.1, 9.1, 11.2 | numbers 2, 3, 8, 9 and 11: whoever is not to be seen is not, from the twelve seats |
 | 11.1 | the three things are in the table before it is brought on; each of the four is at the last door before the light finds them; the table comes on only when all four are on the stage, and the chest moves only when the table stands |
 | 7.1 | number 7 is what Jack saw and liked: everybody a seat can see is within 10 cm of where they were then and doing the same, second by second (`seven-ref.js`, made from 03ea104), and nobody can be seen who could not be then |
-| R5 | nobody stands or walks inside a piece of scenery (four seconds of a number at most, passing between small things in a wing) |
+| R5 | nobody stands or walks inside a piece of scenery (four seconds of a number at most, passing between small things in a wing); of the aeroplane, its body, its tail and its lower wings each by themselves (`planeBoxes`) |
 | R2 | the orchestra lift is at the seating level: whoever is over it walks on it or on the hall's stair, and through nobody's chair |
 | P1 | every object, 30 times a second at every handing over, under 6 m/s |
 | P7 | no hand or head goes faster than 9 m/s, seen from the body, at any moment a gesture or a reach begins or ends |
 | I1 | the tree is one mesh with the same parts all through, and nothing of it below the rim is ever outside the pot |
 | I2 | the leaves of the card stand open at least as far as he is wide, at every height, while he is in it, and are shut when he is half a metre off |
 | I3 | no steel card comes within 5 cm of Ren, on the posed body |
-| I4 | the roundabout is in place, covered, its two riders on it and the rig out of its way before it is seen |
+| I.4 | from the twelve seats none of the four who wait with it can be seen before `appear` |
+| I4 | it is there, whole, still and behind its blacks, with its pilot on it and three at its tail, before anybody knows of it |
 | Q1 | never more than 6 s of the show in which nobody in view walks, begins something or moves something, and no piece moves; the interval and the two blackouts apart |
 | P5 | whatever moves has a hand within 0.75 m of its nearest part, or hangs on its threads, or stands on a piece |
 | P6 | whatever lies waiting in a wing is hidden from all twelve seats |
