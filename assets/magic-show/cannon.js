@@ -8,7 +8,7 @@ export function shortWay(X) {
   // ---- before the cloth, a phrase: he loosens up, and looks along his thumb at where he means to land
   ren.to(e(S, -90), -8.7, 1.6, { at: 1, behind: 4.75 }); ren.to(e(S, -14), -1.2, 2.3, { f: PI, front: 4.1, v: 1.4 }); ren.do(ren.T, 'strut', null, { rate: 0.87 }); ren.do(e(S, 0.4), 'talk-excited').do(e(S, 5.7), 'strut', null, { rate: 1.05 }).do(e(S, 9.5), 'fa-point-high', [5, 2.5, 7]).do(e(S, 12.4), 'fa-cuff-high').do(t('cloth', 0.2), 'fa-ask-both');
   // ---- what they are: a cannon, and a drum with paper on it
-  nell.to(e(S, 10), -2.3, 5.2, { f: F(-40), behind: 4.75, v: 1.8 }); otis.to(e(S, 12), 6.3, 7.9, { f: F(60), behind: 4.75, v: 1.8 });
+  nell.to(e(S, 10), -2.3, 5.2, { f: F(-40), behind: 4.75, v: 1.8 }); otis.to(e(S, 13.6), 6.3, 7.9, { f: F(60), behind: 4.75, v: 1.8 });
   nell.along(t('show'), [[-1.7, 0, 7.4], [-0.6, 0, 8.0]], { f: F(-20), v: 1.1 }); nell.hand(nell.T + 0.2, nell.T + 1.2, 'R', [-0.2, 1.3, 7.1], { ease: 0.3 }); nell.along(nell.T + 1.6, [[-1.7, 0, 7.4], [-2.1, 0, 5.3]], { f: F(-50), v: 1.2 }); nell.do(nell.T, 'fa-ask-both', [0, 1.2, Z]).do(nell.T + 3, 'idle', 'ren');
   otis.along(t('show', 1), [[5.0, 0, 7.75]], { f: F(20), v: 1.1 }); otis.hand(otis.T + 0.2, otis.T + 1.3, 'R', [4.9, 1.4, 8.33], { ease: 0.3 }); otis.along(otis.T + 1.8, [[6.2, 0, 8.0], [6.3, 0, 10.0], [6.6, 0, 9.9], [6.5, 0, 7.6]], { f: F(40), v: 1.35 }); otis.do(otis.T, 'fa-ta', null, { k: 0.5 }).do(otis.T + 3, 'idle', 'ren');
   // ---- in he goes: a foot on the carriage, and down the barrel feet first
