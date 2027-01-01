@@ -81,8 +81,8 @@ Built, and in nothing yet. To bring one in: put its name in `IN` and write its m
 | id | tracks | size (x, z, y) | stands |
 |---|---|---|---|
 | `carousel` | `.top` (0.8 s), `.cover` (0.6 s; 1 = gone), `.turn`; its bulbs burn from the moment the cover goes (`parts.lamps` to hold them) | 3.8 × 1.6; 2.24 high under its cover, 3.90 with its top up; floor 0.45, seats 0.91 at x ±0.95 | home (-11.6, 10.65) |
-| `houseL`, `houseR` | `.seat`, `.fall` (0.7 s, `fall`) | 1.35 × 1.6, 2.1 each | shut at (-0.675, 6.4) and (0.675, 6.4); home (8.42, 8.62) and (9.88, 8.62) |
-| `boothA`, `boothB` | `.seat`, `.open` (0.4 s), `.lamps` | 1.05 × 1.05 on a step 1.66 × 1.66 × 0.12, 2.2 over all | (-4.5, 6.4) and (4.75, 8.85); home (11.50, 8.62) and (13.25, 8.62) |
+| `houseL`, `houseR` | `.seat`, `.fall` (0.7 s, `fall`) | 1.35 × 1.6, 2.1 each | shut at (-0.675, 6.4) and (0.675, 6.4); home (10.70, 8.62) and (12.15, 8.62) |
+| `boothA`, `boothB` | `.seat`, `.open` (0.4 s), `.lamps` | 1.05 × 1.05 on a step 1.66 × 1.66 × 0.12, 2.2 over all | (-4.5, 6.4) and (4.75, 8.85); they wait in the scene dock |
 
 - **`seat`** lets a piece down off its castors: 1 before anything opens under it. 0.3 s is plenty. Until then there is a gap of about a centimetre at the deck.
 - **The house, fallen,** lies from x -3.45 to 3.45 and z 3.5 to 9.3, 9 cm high, its card backs up: nobody and nothing may stand there.
@@ -91,6 +91,15 @@ Built, and in nothing yet. To bring one in: put its name in `IN` and write its m
 - **The mid stage Black is for fa-07 only**: that is a change to `BD.y` in `plan.js`, not made here.
 - **`frame.small`** (0 to 1): a plate in the floor of the frame that drops and slides in under the rest. Its hole is 0.7 square set cornerwise, as the small platform is, and lies over (0, 6.4) when the frame stands at x 1.85. Not together with `frame.panel`: they stow in the same place.
 - **The blades** are cards drawn long, ace to ten, 0.09 wide as before, for the slots are 0.10. A card of true proportions as long would be 0.68 wide and want slots to match.
+
+## Apparatus, batch 2 (apparatus.js, pieces.js, apparatus-plan.js)
+
+- **`boothA.ledge`** (0 folded, 1 level): a plate on its back wall, 0.90 by 0.22, 0.12 up. Both booths have a rail 1.25 up along the back and both sides. From the ledge's edge to the ladder is 0.77 m in a straight line, 0.63 across and 0.44 down: a long stride, holding the side rail.
+- **`chest.floor`** (1 = its two leaves stood up inside it) and **`chestStand.shelf`**: to 0.2 the top of the stand opens under the chest, from there to 1 the shelf rises 0.30 (`sets.pieces.chestStand.shelfAt(u)` is its height over the deck, 0.70 to 1.00). What lies on it: 0.30 by 0.20 and 0.12 high. `floor` must be 1 before `shelf` passes 0.3. The apron of the stand is 8 cm deeper than it was; the rest of its outside is as it was.
+- **The time machine** is two pieces, `timeL` and `timeR` (stage left's half has the dial), that meet at x -0.75 and 0.75, z 6.4. They share four tracks: `time.shut` (0.5 s), `time.ring` (times round, for the outer ring; the inner goes the other way), `time.lamps`, `time.seat`. Floor open 2.6 by 1.4, step 0.12, clear height 2.05. Front and both sides shut; the back is glass, and no seat has a line to it. Sparks on its crown: `sets.sparks('crown', t)` or `C1` to `C4`, for when it stands over the first trap.
+- **`back.slit`** parts the full black at x 7.3, from 6.3 to 8.3. **`back.end`** draws its stage left end in 0.6 m. **`rig.load`** lifts the two hung trusses 0.6 more.
+- **The dock:** `STRIKE` and `BRING` in `apparatus-plan.js` have every way, its time and its hands, and the set's check walks them. All of it behind a front cloth. Nothing of it is in the evening yet.
+- **For the engine: the dock's door.** `vwStore.api.setDoor(k)` up (and the house's own black, `WW.back`, out) while anything goes through, as `wwDock` does for Wrong Way: a visiting show does not get that now. The dock's floor is 4 cm over the deck; the pieces' own y takes it.
 
 ## The ushers and the card tables: what the engine must do
 

@@ -35,7 +35,8 @@ export const RIG = {
   /* the same eye, smaller, on the face of the black front cloth */
   clothEye: { y: 4.45, a: 3.60, b: 1.50, w: .13, z: .13, lamps: 14, ring: .78 },
   floor:    { Z: -.22, n: 9, pitch: 1.62, quads: [[-3.24, -1.02], [3.24, -1.02]], wedges: [[-6.0, -.45], [-.95, -.42], [.95, -.42], [6.0, -.45]] },
-  low:      { X: 5.62, Z: -3.05, y: .36 }, booms: [{ X: 7.08, Z: -9.38, y: 1.95 }, { X: 6.75, Z: -10.55, y: 2.10, star: 1 }],
+  low:      { X: 5.62, Z: -3.05, y: .36 }, booms: [{ X: 7.08, Z: -9.38, y: 1.95 }, { X: 6.75, Z: -10.55, y: 2.10, star: 1 }],   // (hung from the second truss's own line: they go up when it does)
+ 
   floorBattens: { Z: -11.63, list: [[-5.4, 1.2], [-3.4, 1.2], [3.4, 1.2], [5.4, 1.2]] },
   gauze:    { set: 19, Z: -5.52, half: 7.30, top: 7.70 }, legs: { X: [7.40, 13.6], h: 10.6 }, back: { set: 46, Z: -11.73, half: 10.2, h: 10.6 },
 };
@@ -52,6 +53,8 @@ for (const [k, s] of [['L', -1], ['R', 1]]) for (let i = 0; i < 6; i++) SPARKS.p
 for (let i = 0; i < 9; i++) SPARKS.push({ id: 'H' + (i + 1), set: 'header', X: (i - 4) * 1.437, y: 6.90, Z: -2.80, dir: [i % 2 ? .25 : -.25, -1, .02], v: 2.6, life: 1.05, cone: .22 });
 [[-6.15, -2.25], [-4.6, -2.0], [-2.30, -10.95], [2.30, -10.95], [4.6, -2.0], [6.15, -2.25]].forEach(([X, Z], i) => SPARKS.push({ id: 'F' + (i + 1), set: 'floor', X, y: .20, Z, dir: [0, 1, 0], v: 8.2, life: 1.25, cone: .085 }));
 [-3.6, -1.2, 1.2, 3.6].forEach((X, i) => SPARKS.push({ id: 'T' + (i + 1), set: 'falls', X, y: 6.62, Z: -8.30, dir: [0, -1, 0], v: 1.6, life: 1.25, cone: .30 }));
+
+[-1.15, -.42, .42, 1.15].forEach((X, i) => SPARKS.push({ id: 'C' + (i + 1), set: 'crown', X, y: 2.46, Z: -5.60, dir: [X * .25, 1, .10], v: 4.6, life: .9, cone: .30 }));   // (on the crown of the time machine, when it stands over the first trap)
 
 /* ---- THE RUNNING ORDER. One scene a number; every change happens inside a scene, behind the front cloth or the screen. The engine writes `seconds` and `cues` over these, then calls retime(). */
 export const SCENES = [
@@ -161,8 +164,8 @@ const PIECE = {
   cage: g => ({ x: PLACE.cage[0], y: g('cage.y'), z: PLACE.cage[1], yaw: 0, parts: { roof: g('cage.roof'), walls: g('cage.walls'), curtain: g('cage.curtain'), door: g('cage.door'), hatch: g('cage.hatch'), figure: g('cage.figure') } }),
   lifter: g => at2(g('lifter'), g('lifter.y'), { arm: g('lifter.arm') }), pallet: g => at2(g('pallet'), .15), palletBase: g => at2(g('palletBase')), car: g => { const p = g('car'); return { x: p[0], y: g('car.y'), z: p[1], yaw: p[2], parts: {} }; }, mat: g => at2(g('mat'), 0, { tip: g('mat.tip') }),
   form: g => { const y = g('form.y'), t = g('table'); return { x: y < 0 ? t[0] : 0, y: y < 0 ? .615 : y < .615 ? .615 : y, z: y < 0 ? t[1] : 6.3, yaw: 0, parts: { up: y < 0 ? 0 : 1 } }; },
-  chest: g => ({ x: PLACE.chest[0], y: g('chest.y'), z: PLACE.chest[1], yaw: 0, parts: { lid: g('chest.lid') } }), chestStand: g => at2(g('chestStand')), chair: g => at2(g('chair')), cardTable: g => at2(g('cardTable')), camera: g => at2(g('camera')), littleStand: g => at2(g('littleStand')),
-  truss2: g => ({ x: 0, y: RIG.main[1].dh * g('rig.up') + 1.75 * g('rig.more'), z: -RIG.main[1].Z, yaw: 0, parts: {} }), truss3: g => ({ x: 0, y: RIG.main[2].dh * g('rig.up'), z: -RIG.main[2].Z, yaw: 0, parts: {} }), eye: g => ({ x: 0, y: RIG.eye.dh * g('eye.up'), z: -RIG.eye.Z, yaw: 0, parts: {} }),
+  chest: g => ({ x: PLACE.chest[0], y: g('chest.y'), z: PLACE.chest[1], yaw: 0, parts: { lid: g('chest.lid'), floor: g('chest.floor') } }), chestStand: g => at2(g('chestStand'), 0, { shelf: g('chestStand.shelf') }), chair: g => at2(g('chair')), cardTable: g => at2(g('cardTable')), camera: g => at2(g('camera')), littleStand: g => at2(g('littleStand')),
+  truss2: g => ({ x: 0, y: RIG.main[1].dh * g('rig.up') + 1.75 * g('rig.more') + .60 * g('rig.load'), z: -RIG.main[1].Z, yaw: 0, parts: {} }), truss3: g => ({ x: 0, y: RIG.main[2].dh * g('rig.up') + .60 * g('rig.load'), z: -RIG.main[2].Z, yaw: 0, parts: {} }), eye: g => ({ x: 0, y: RIG.eye.dh * g('eye.up'), z: -RIG.eye.Z, yaw: 0, parts: {} }),
   screen: g => ({ x: 0, y: g('screen.y'), z: -SCREEN.Z, yaw: 0, parts: {} }), FC: g => ({ x: 0, y: g('FC.y'), z: CLOTHS.FC.z, yaw: 0, parts: {} }), MB: g => ({ x: 0, y: g('MB.y'), z: CLOTHS.MB.z, yaw: 0, parts: {} }), BD: g => ({ x: 0, y: g('BD.y'), z: CLOTHS.BD.z, yaw: 0, parts: { open: g('BD.open') } }),
 };
 for (let i = 0; i < 10; i++) PIECE['blade' + (i + 1)] = g => { const u = g('blade' + (i + 1)), T = g('table'), R = g('rack'), s = SLOTS[i], home = [T[0] + s.x, s.y, T[1] + s.z], over = [home[0] - s.dir[0], home[1] - s.dir[1] * 1.05, home[2] - s.dir[2] * 1.05], rest = [R[0] - .36 + i * .08, 1.02, R[1]], a = u <= .5 ? EASE.line(u * 2) : 1, b = u > .5 ? (u - .5) * 2 : 0, lift = Math.sin(a * Math.PI) * .35; return { x: rest[0] + (over[0] - rest[0]) * a + (home[0] - over[0]) * b, y: rest[1] + (over[1] - rest[1]) * a + (home[1] - over[1]) * b + lift, z: rest[2] + (over[2] - rest[2]) * a + (home[2] - over[2]) * b, yaw: 0, parts: { turn: s.dir[2] ? a : 0, in: b } }; };
