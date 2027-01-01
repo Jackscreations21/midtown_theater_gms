@@ -100,11 +100,11 @@ scene('fa-10', 2, 'Now, and Over There', 230,
       {'on': 0, 'behind': 40, 'in': 100, 'T0': 120, 'smoke': 121, 'white': 121.8, 'clear': 125.5, 'empty': 127.5, 'spot': 128, 'walk': 134, 'bow': 176, 'end': 200},
       [(66, 'augustin', 'I am told one should never leave a party without saying goodbye.'), (75, 'augustin', 'I disagree.')],
       [], [[128, 'bell'], [128.4, 'gasp'], [132, 'clap:14'], [178, 'clap:8']], [(0, 118, 'low'), (120, 8, 'rise')], [])
-scene('fa-11', 2, 'The Box That Has Been There All Night', 360,
-      {'ask1': 20, 'got1': 44, 'ask2': 80, 'got2': 104, 'ask3': 140, 'last': 200, 'recap': 206, 'lower': 217, 'key': 221, 'landed': 234, 'open': 245, 'read': 260, 'match1': 264, 'match2': 270, 'match3': 276, 'ps': 286, 'out': 344},
-      [(18, 'silas', 'A city. Any city.'), (40, 'v9', '{city}.'), (47, 'silas', 'Change your mind if you like. No? Good.'), (80, 'silas', "A number, one to a thousand. Don't be reasonable."), (102, 'v10', '{number}.'), (140, 'silas', "You're going away tomorrow. You may take one thing."), (197, 'v11', '{object}.'),
-       (206, 'silas', '{city}. {number}. And {object}.'), (217, 'silas', 'That box was here before you were. Pip, the key.'), (250, 'silas', 'Read it, please. All of it.'), (262, 'v11', '{city}.'), (268, 'v11', '{number}.'), (274, 'v11', '{object}.'), (286, 'v11', 'P.S. When the four of them have gone, ask Pip.')],
-      [], [[217, 'motor:17'], [246, 'lock'], [264, 'gasp'], [270, 'gasp'], [277, 'clap:7'], [294, 'clap:6']], [(0, 330, 'low')], [(0, 'choices'), (344, 'out')])
+# THE BOX THAT HAS BEEN THERE ALL NIGHT, to `trance` from second 0 (a bar 2.4 s, a phrase 19.2): the cloth at the third phrase, gone at four and a half, the film from the fifth to the tenth (one round of the music), in at the back a bar after the eleventh, the chest open at the thirteenth
+scene('fa-11', 2, 'The Box That Has Been There All Night', 294,
+      {'ask': 4, 'show': 38.4, 'cloth': 57.6, 'lamps': 69.6, 'in': 79.2, 'shut': 81.6, 'flash': 86.4, 'gone': 87.2, 'film': 96, 'filmEnd': 192, 'back': 213.6, 'lower': 218, 'landed': 234, 'open': 249.6, 'held': 254.4, 'give': 259.2, 'button': 278.4, 'end': 282},
+      [(1.5, 'silas', 'Three things, please. Small ones. Things you would miss.'), (32.5, 'augustin', 'You shall have them back. Nobody has said when.'), (243, 'cass', 'It has been up there all night. You have all been looking at it.')],
+      [], [[36, 'laugh'], [81.6, 'lock'], [86.4, 'spark:3'], [86.5, 'boom'], [88, 'gasp'], [214.2, 'gasp'], [215.9, 'clap:12'], [250.6, 'gasp'], [254.8, 'clap:6'], [278.6, 'clap:8']], [], [(96, 'film'), (192, 'out')])
 scene('fa-12', 2, 'The Last Card', 380,
       {'gather': 0, 'step': 74, 'silkUp': 90, 'shadows': 97, 'sink1': 140, 'sink2': 144, 'sink3': 148, 'sink4': 151.5, 'swapBack': 154, 'alone': 156, 'tug': 170, 'collar': 176, 'snap': 178, 'cards': 195, 'gap': 230, 'reprise': 250, 'repriseHit': 337.65, 'bonnet': 344, 'black': 366},
       [(8, 'cass', "We came in like this. It's only polite."), (182, 'cass', 'Get your cards out.'), (188, 'cass', 'Look at the plain side.'), (236, 'pip', 'I am on my break.')],

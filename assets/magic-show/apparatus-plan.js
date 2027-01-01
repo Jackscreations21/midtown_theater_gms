@@ -1,7 +1,7 @@
 /* THE MAGIC SHOW: THE NEW PIECES, WHERE THEY ARE  (assets/magic-show/apparatus-plan.js)  BUILDERS ONLY. Pure data, in plan.js's contract frame; plan.js takes it in.
    A piece is in the evening only when its name is in IN: until then it is built, stands nowhere, and costs nothing. To bring one in: add its name to IN and write its moves in TRACKS, as plan.js writes
    its own ([first value, [scene, from, to, value, ease, corners between]…]; scenes without their `fa-`). home: where it waits. Every other track is 0 to 1, for you to time. */
-export const IN = new Set(['carousel', 'houseL', 'houseR', 'boothA', 'boothB', 'cannon', 'target']);
+export const IN = new Set(['carousel', 'houseL', 'houseR', 'boothA', 'boothB', 'cannon', 'target', 'timeL', 'timeR']);
 /* THE SCENE DOCK, behind the back wall: through the roller door (x -3.5 to 3.5, z 13.85 to 15.62), whose floor is 4 cm over the deck. Where each thing stands there, clear of what the hall keeps in it */
 export const DOCK = { door: { x: [-3.5, 3.5], z: [13.85, 15.62] }, lip: .043, carousel: [2.60, 20.50], houseL: [-.35, 20.50], houseR: [3.78, 18.55], boothB: [3.62, 16.58], boothA: [-3.60, 16.75], timeL: [1.0, 23.40], timeR: [-1.0, 23.40], cannon: [-4.2, 21.7], target: [-3.7, 18.9] };
 const ramp = z => { const u = Math.min(1, Math.max(0, (z - 13.95) / .6)); return DOCK.lip * u * u * (3 - 2 * u); };

@@ -4,6 +4,7 @@ import { F, toward } from './track.js'; import * as PLAN from './plan.js';
 const PI = Math.PI, D2 = PLAN.DIM.deck2.y, Z = 6.4, BORE = 0.93;
 export function shortWay(X) {
   const { P, e, c } = X, S = 'fa-09', t = (k, d = 0) => c(S, k, d), { ren, nell, otis } = P;
+  const { c5, c6, c7, c8 } = P; X.own('target', S, 0.1, ['c5', 'c6']); X.own('cannon', S, 1.6, ['c7', 'c8']); c5.to(c5.T + 0.2, 10.4, 8.3, { at: 1, v: 2.1 }); c6.to(c6.T + 0.5, 11.2, 8.9, { at: 1, v: 2.1 }); c7.to(c7.T + 0.2, -9.9, 5.0, { at: 1, v: 2.2 }); c8.to(c8.T + 0.4, -8.9, 4.8, { at: 1, v: 2.2 });
   // ---- before the cloth, a phrase: he loosens up, and looks along his thumb at where he means to land
   ren.to(e(S, -4), -1.2, 2.3, { f: PI, front: 4.1, v: 1.9 }); ren.do(ren.T, 'talk-excited').do(e(S, 5.7), 'strut', null, { rate: 1.05 }).do(e(S, 9.5), 'fa-point-high', [5, 2.5, 7]).do(e(S, 12.4), 'fa-cuff-high').do(t('cloth', 0.2), 'fa-ask-both');
   // ---- what they are: a cannon, and a drum with paper on it
@@ -21,5 +22,6 @@ export function shortWay(X) {
   // ---- through the paper on the bang
   ren.do(t('bang', 0.15), 'fa-silhouette-fist', null, { k: 0.18 }); ren.along(t('bang', 0.32), [[4.75, 0.12, 8.2], [4.75, 0, 7.3]], { f: PI, v: 2.1 }); ren.do(t('ta', -0.3), 'fa-ta', null, { k: 0.3 }); for (const p of [nell, otis]) p.do(t('bang', 1.2), 'clap', 'ren');
   ren.along(t('ta', 2.6), [[3.2, 0, 4.8], [0.4, 0, 2.6]], { f: PI, v: 1.9 }); ren.do(ren.T, 'fa-bow-big').do(ren.T + 3.4, 'strut', null, { rate: 1.05 }).do(t('button', -0.12), 'fa-ta', null, { k: 0.2 }); ren.to(t('end', 0.6), 8.6, 2.1, { front: 4.1, v: 1.7 }); nell.to(t('end', 3), -8.6, 5.2, { v: 1.6 }); otis.to(t('end', 3.4), -8.9, 4.85, { at: 1, v: 1.6 });
+  X.own('target', 'fa-10', 1, ['c5', 'c6']); X.own('cannon', 'fa-10', 0.5, ['c7', 'c8']); c5.to(c5.T + 0.3, -9.1, 8.4, { at: 1 }); c6.to(c6.T + 0.6, -9.3, 9.0, { at: 1 }); c7.to(c7.T + 0.3, -9.9, 5.0, { at: 1, v: 1.8 }); c8.to(c8.T + 0.6, -8.9, 4.8, { at: 1, v: 1.8 });
   void toward;
 }
