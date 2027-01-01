@@ -48,6 +48,10 @@ export const LOOKS = {
   dark: DARK, house: HOUSE, interval: L({ eye: .32, house: .62, work: .2, amb: ['#6a78ff', .1], src: { houseWarm: .2, screen: .16 }, prac: {  } }, HOUSE), preset: L({ house: .2, work: 0, prac: {  } }, HOUSE), after: L({ house: .8, work: .16, src: { houseWarm: .24, small: .6, fore: .16 }, prac: {  } }, HOUSE),
   // 1
   lantern: L({ fog: .16, src: { screen: .1 }, lamps: { a: [.08, DEEP, 0] } }), groove: BEAMS, grooveLow: L({ prac: { frameEdge: 1 }, run: .4, src: { frontC: .1, frameFront: .3 }, lamps: { p: [.5, ICE, .4], b: [.2, WHITE, 0] } }, BEAMS), glow: SHADOW, reveal: L({ src: { frame: .5, frontC: .46 } }, WIN), full: FULL, talk: TALK, cross: CROSS,
+  // the introductions, one after another; the last of them comes out of the dark; and the late spring
+  quick: L({ run: .7, pulse: .35, say: .4, src: { fore: .6, frontC: .22, frontL: .12, frontR: .12, foreSide: .2 } }, BEAMS), quickSilk: L({ run: .6, src: { fore: .5, frontC: .14, frameFront: .34, foreSide: .2 }, lamps: { p: [.6, ICE, .5], b: [.2, WHITE, 0] } }, BEAMS), quickRed: L({ run: .6, src: { fore: .3, frontC: .44, frontL: .24, frontR: .24 }, tint: { sideL: '#ff3a2a', sideR: '#ff6a2a' }, lamps: { p: [.6, '#ff6a3a', .4], t: [.6, '#ff2a14', 0], l: [.7, '#ff3a1c', .8] } }, BEAMS),
+  veil: L({ fog: .03, hz: .15, gloss: 0, say: 0, src: { fore: .46, foreSide: .1 }, lamps: { p: [.1, CYAN, 0], f: [.2, AMB, 0] } }),
+  spring: L({ eye: .2, say: .4, src: { fore: .34, one: .8, foreSide: .22 }, tint: { one: '#ffe6d6', foreSide: '#ff8ab8' } }, FORE), springWarm: L({ eye: .3, say: .4, src: { fore: .5, one: .9, foreSide: .26 }, tint: { one: '#ffdcae', foreSide: '#ffb45a' }, lamps: { p: [.5, WARM, 0], f: [.5, WARM, 0] } }, FORE),
   // 2, 3
   game: L({ eye: .3, src: { screen: .2, fore: .44, houseWarm: .1 } }, FORE), gameEnd: L({ house: .22, src: { screen: .24, houseWarm: .3 }, lamps: { b: [.3, WHITE, 0], f: [.7, WARM, 0], p: [.6, WARM, 0] } }, FORE), mind: L({ eye: .55, say: .4, amb: ['#0c1a66', .03], src: { fore: .12, foreSide: .16, one: 1.1, houseBlue: .09, houseWarm: .03 }, lamps: { p: [.12, CYAN, 0], f: [.06, CYAN, 0], l: [.3, BLUE, .7] } }, FORE),
   // 4
@@ -71,9 +75,10 @@ export const LOOKS = {
 /* THE CUES: a number's seconds are its own cues' (c), so stretching the table in the tool moves the light with it: [second, look, seconds of the fade] */
 const CUES = {
   'fa-01': c => [[0, 'lantern', .4], [c.walk, 'groove', .1], [c.silkUp, 'grooveLow', 1.8], [c.swap, 'glow', .06], [c.reveal, 'reveal', .07], [c.all, 'full', .06], [c.button, 'dark', .06], [c.button + 1.9, 'talk', 1.6]],
-  'fa-01b': c => [[0, 'talk', .6], [c.tree, 'front', 3], [c.rEnd, 'talk', 2.4], [c.cards, 'front', 2.4], [c.set, 'cross', 3]],
+  // (120 to the minute, a bar 2 s: the hits are on its bars. From `roll` to `appear` nothing at all is lit upstage, and no haze hangs low there)
+  'fa-01b': c => [[0, 'quick', .5], [c.silk, 'quickSilk', 1.2], [c.shadow, 'glow', .5], [c.snap, 'quickSilk', .07], [c.drop, 'reveal', .07], [c.board - 1, 'quickRed', 1.5], [c.leap, 'win', .07], [c.rEnd, 'quick', 1.5], [c.roll - 2.2, 'veil', 2.1], [c.appear, 'full', .06], [c.appear + 3.4, 'quick', 2], [c.line, 'four', 2], [c.hit, 'full', .06], [c.cloth, 'front', 2.2], [c.welcome + 20, 'cross', 3]],
   'fa-02': c => [[0, 'game', 1.6], [c.reveal, 'gameEnd', 1], [c.broom + 16, 'game', 4], [c.out - 5, 'cross', 2.4]], 'fa-03': c => [[2, 'mind', 3], [c.turn + 2, 'front', 2], [c.end + 8, 'cross', 2.4]],
-  'fa-04': c => [[1, 'sleepTalk', 2], [c.cross, 'sleep', 5], [c.rise2 - 6, 'sleepHigh', 6], [c.entrance, 'sleepTalk', .5], [c.set + 4, 'cross', 2.4]], 'fa-05': c => [[0, 'lunch', 1.8], [c.match + 20, 'cross', 2.6]], 'fa-splice': c => [[0, 'front', 2], [c.end + 18, 'cross', 2.6]],
+  'fa-04': c => [[1, 'sleepTalk', 2], [c.cross, 'sleep', 5], [c.rise2 - 6, 'sleepHigh', 6], [c.entrance, 'sleepTalk', .5], [c.set + 4, 'cross', 2.4]], 'fa-05': c => [[0, 'lunch', 1.8], [c.match + 20, 'cross', 2.6]], 'fa-splice': c => [[0, 'front', 2], [c.grow - 2, 'spring', 6], [c.turn, 'springWarm', 1.6], [c.end + 3, 'cross', 2.6]],
   'fa-06': c => [[0, 'cage', 2.4], [c.T0 - 1, 'cageHang', 2], [c.frantic, 'cageFrantic', 4], [c.bang, 'crash', .04], [c.bang + .4, 'hush', .9], [c.horn + .6, 'headlights', .15], [c.reveal + .15, 'win', .1], [c.button, 'dark', .06]],
   'fa-07': c => [[0, 'sparks', .15], [c.dark, 'dark', .001], [c.hoop, 'hoop', 1], [c.verse1, 'art', 4.17], [c.chorus1, 'artBig', .1], [c.break1, 'artFreeze', .12], [c.verse2, 'art', .8], [c.chorus2, 'artBig', .1], [c.break2, 'artFreeze', .12], [c.bridge, 'artNarrow', 2.6], [c.last1, 'artBig', .12], [c.hit, 'everything', .05], [c.say + 12, 'confess', 4], [c.end + 4, 'cross', 3]],
   'fa-08': c => [[0, 'single', 2.6], [c.end + 16, 'cross', 2.6]], 'fa-09': c => [[0, 'case', 2.6], [c.shut + 2, 'caseBlades', 3], [c.open, 'caseOpen', .5], [c.shut2, 'caseBlades', 2], [c.lid, 'win', .08], [c.end, 'cross', 3]], 'fa-10': c => [[4, 'glass', 4], [c.in + 6, 'glassHeld', 5], [c.spot, 'aisle', .3], [c.bow, 'glassBow', .8], [c.end, 'cross', 2.6]],
@@ -97,7 +102,8 @@ function blend(a, b, k) {
 }
 const endLook = (D, i) => { for (; i >= 0; i--) { const c = cuesOf(D.segs[i]); if (c.length) return c[c.length - 1][1]; } return 'house'; };
 /* the band's beat: { q: beats since its first, k } or null, for the lamps that run and pulse */
-export function beatAt(D, P) { for (const c of D.clips) if (P >= c.P0 && P < c.P0 + c.len) { const m = D.raw.music[c.which], x = c.from + P - c.P0 - m.downbeat; return { q: x / (m.bar / m.beats), k: ramp(P - c.P0, .3, 1.2) }; } return null; }
+const TEMPO = { 'fa-01b': .5, 'fa-splice': .5 };                // (seconds a beat, where the music was made for the scene)
+export function beatAt(D, P, at) { for (const c of D.clips) if (P >= c.P0 && P < c.P0 + c.len) { const m = D.raw.music[c.which], x = c.from + P - c.P0 - m.downbeat; return { q: x / (m.bar / m.beats), k: ramp(P - c.P0, .3, 1.2) }; } const s = at ? at(D, P) : null, c = s && s.seg.k === 'scene' && TEMPO[s.seg.scene.id]; return c ? { q: s.t / c, k: ramp(s.t, .3, 1.2) * (1 - ramp(s.t, s.seg.dur - 1.5, s.seg.dur)) } : null; }
 const PLACE = { cass: [0, 1.2, 1.8], silas: [0, 1.2, 1.9], ren: [0, 1.2, 3.4], augustin: [1.6, 1.2, 5.2], pip: [4.6, 1.1, 2.0], bell2: [-15.5, 1.8, -14.4] };
 /* THE WORK LIGHT: nothing of the show's; plain white from over the stage, and the page's own work light for the hall and the people */
 function workLook(D, P, opt, at) {
@@ -107,20 +113,21 @@ function workLook(D, P, opt, at) {
 export function lightAt(D, P, opt = {}, { at, pictureAt }) {
   if (opt.work) return workLook(D, P, opt, at);
   const { seg, t, top } = at(D, P); let o; if (top) o = blend(flat('house'), flat('house'), 1); else { const e = flat(endLook(D, seg.i - 1)); o = blend(e, e, 1); for (const [a, name, fade] of cuesOf(seg)) { if (a > t) break; o = blend(o, flat(name), fade > 0 ? sm((t - a) / fade) : 1); } }
-  const c = seg.scene.cues, b = top ? null : beatAt(D, P), scr = pictureAt(D, P), scene = !top && seg.k === 'scene', mul = (k, f) => { if (o.src[k]) o.src[k] = o.src[k].map(v => v * f); };
+  const c = seg.scene.cues, b = top ? null : beatAt(D, P, at), scr = pictureAt(D, P), scene = !top && seg.k === 'scene', mul = (k, f) => { if (o.src[k]) o.src[k] = o.src[k].map(v => v * f); };
   Object.assign(o, { exposure: 1, rig: {}, extra: [], sky: 1, glow: 1, id: top ? 'fa-preshow' : seg.scene.id, t: opt.now ?? P }); o.q = b ? b.q : o.t * 1.2; o.beat = b ? b.k * Math.pow(1 - (b.q - Math.floor(b.q)), 1.6) : 0;
   mul('screen', scr.level); if (scr.level < .01) delete o.src.screen; o.sparks = scene ? sparksAt(seg, t) : []; const S = { L: 0, R: 0, H: 0 };
   for (const s of o.sparks) { const k = s.k * ramp(s.t, 0, .15) * (1 - ramp(s.t, s.dur, s.dur + .16)); if (/^L|F1|F2/.test(s.which)) S.L += k; if (/^R|F5|F6/.test(s.which)) S.R += k; if (/^header/.test(s.which)) S.H += k * 2; } for (const k in S) { const v = Math.min(1, S[k] / 2) * (.88 + .12 * noise(t * 7, k.charCodeAt(0))); if (v > .004) o.src['spark' + k] = rgb(SRC['spark' + k].col).map(q => q * v * .8); }
   if (o.run > .01 && b) for (const k of ['sideL', 'sideR', 'back', 'rings', 'laneL', 'laneR']) mul(k, 1 - .06 * o.run * b.k + .12 * o.run * o.beat); if (/^cage/.test(o.name) && t > c.T0) mul('cage', .92 + .08 * noise(t * 2.2, 4));
   // THE FOLLOWSPOTS: whoever is speaking, and whoever the look keeps in one
-  const later = seg.act === 2 && /^fa-(12|bows)$/.test(seg.scene.id), W = Object.assign({}, o.spot);   // (by then he is the one who came down the aisle) if (scene && o.say > .01) for (const q of D.says) { if (q.P > P + .8) break; if (P > q.P + q.len + 2 || /^v/.test(q.who)) continue; const w = q.who === 'augustin' && later ? 'bell2' : q.who; W[w] = Math.max(W[w] || 0, o.say * win(P, q.P - .8, q.P, q.P + q.len + .6, q.P + q.len + 2)); }
+  const later = seg.act === 2 && /^fa-(12|bows)$/.test(seg.scene.id), W = Object.assign({}, o.spot);   // (by then he is the one who came down the aisle)
+  if (scene && !/^fa-(07|bows)$/.test(seg.scene.id) && o.say > .01) for (const q of D.says) { if (q.P > P + .8) break; if (P > q.P + q.len + 2 || /^v/.test(q.who)) continue; const w = q.who === 'augustin' && later ? 'bell2' : q.who; W[w] = Math.max(W[w] || 0, o.say * win(P, q.P - .8, q.P, q.P + q.len + .6, q.P + q.len + 2)); }
   let n = 0; for (const [who, k] of Object.entries(W).sort((x, y) => y[1] - x[1])) { if (k < .004 || ++n > 3) continue; const p = (opt.where && opt.where(who)) || PLACE[who]; if (!p) continue; const out = p[2] < 0; o.extra.push({ pos: SPOT.house, aim: p, cone: who === 'bell2' && out ? 6 : SPOT.cone, r: SPOT.r, c: rgb(SPOT.col).map(v => v * k * 1.9), fall: SPOT.fall, in: out ? 'all' : 'play', id: 'spot ' + who }); }
   o.level = Math.max(0, ...Object.values(o.src).map(v => Math.max(...v)), ...o.extra.map(e => Math.max(...e.c)), ...KEYS.map(g => o.lamps[g][0])); return o;
 }
 /* THE SPARKS at a second of a number: [{ which, t: since it was lit, dur, k }]. which: the set's own names, L1..7 and R1..7 up the towers, 'header', F1..6 on the deck */
 function sparksAt(seg, t) {
   const c = seg.scene.cues, id = seg.scene.id, out = [], on = (a, dur, k, ...w) => { if (t >= a && t < a + dur + 2.4) for (const q of w) out.push({ which: q, t: t - a, dur, k }); }, four = (a, d) => on(a, d, 1, 'F1', 'F2', 'F5', 'F6');
-  if (id === 'fa-01') { four(c.reveal, 2); four(c.all, 2.1); } if (id === 'fa-06') four(c.reveal + .15, 3); if (id === 'fa-bows' && t < c.black) on(c.sparks, 4.2, 1, 'L1', 'R1', 'L2', 'R2', 'L3', 'R3', 'L4', 'R4', 'L5', 'R5', 'L6', 'R6', 'L7', 'R7', 'header'); if (id === 'fa-12') { four(c.snap, 3); four(c.repriseHit, 2.4); on(c.repriseHit, 2.4, 1, 'header'); }
+  if (id === 'fa-01') { four(c.reveal, 2); four(c.all, 2.1); } if (id === 'fa-01b') { four(c.appear, 3); on(c.appear, 3, 1, 'header'); four(c.hit, 2.4); } if (id === 'fa-06') four(c.reveal + .15, 3); if (id === 'fa-bows' && t < c.black) on(c.sparks, 4.2, 1, 'L1', 'R1', 'L2', 'R2', 'L3', 'R3', 'L4', 'R4', 'L5', 'R5', 'L6', 'R6', 'L7', 'R7', 'header'); if (id === 'fa-12') { four(c.snap, 3); four(c.repriseHit, 2.4); on(c.repriseHit, 2.4, 1, 'header'); }
   if (id === 'fa-07' && t < c.dark) { const E = c.sparksOut; on(0, E, 1, 'L1', 'R1', 'L2', 'R2'); on(c.jets1, E - c.jets1, 1, 'L3', 'R3', 'L4', 'R4'); on(c.jets2, E - c.jets2, 1, 'L5', 'R5', 'L6', 'R6', 'L7', 'R7'); on(c.header, E - c.header, 1, 'header'); } return out;   // (at the dark nothing is left burning)
 }
 export function sourcesOf(o) {

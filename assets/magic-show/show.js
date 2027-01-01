@@ -61,7 +61,7 @@ export const lightAt = (D, P, opt) => light(D, P, opt, { at, pictureAt });
 
 // ---------------------------------------------------------------- THE SHOW
 /* where the music under the show keeps out of the way, over what the company asks for: the start of Act Two, up to its recording (he loves it: nothing is added to it), and the last sparks and the dark */
-const QUIET = [['fa-07', 0, 8, 'out'], ['fa-bows', 88, 101.8, 'out']];
+const QUIET = [['fa-07', 0, 8, 'out'], ['fa-bows', 88, 102.9, 'out']];
 const SPEC = { key: 'fifth-ace', folder: 'worst-kept-secret', at, curtainAt, after: TIMES.after, full: 'The two recordings are here. The people speak with this browser\'s own voices for now, and their words are over the stage.', hint: 'it has 00-login.mp3 and 04-ive-got-a-clipboard.mp3 in it', skip: 'Straight to Act Two' };
 export class Show extends Player {
   constructor(D, host) { super(D, host, Object.assign({ title: D.title }, SPEC)); this.speech = new Speech(D.says, () => host.level(false) * host.volume()); this.beds = new Beds(D.beds); this.under = new Underscore(D, at, [...QUIET, ...((host.quiet && host.quiet()) || [])]); try { const v = localStorage.getItem('midtown-magic-music'); if (v !== null && +v >= 0 && +v <= 1) this.under.vol = +v; this.under.off = localStorage.getItem('midtown-magic-music-off') === '1'; } catch (e) { /* none */ } this.hits = []; const it = D.byId.get('fa-01b'); if (it && host.strokes) { D.fx = D.fx.filter(q => q.what !== 'stroke').concat(host.strokes().map(t => ({ P: it.P + t, what: 'stroke' }))).sort((a, b) => a.P - b.P); } this.card = new Card({ D, stage: host.stage }); }
