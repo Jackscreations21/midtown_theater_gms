@@ -1,18 +1,31 @@
-# STATE — 2026-12-22 (OPEN ITEMS ONLY — `midtown_theater_gms`; PRs #1–#93 merged, main `61af811`: four houses with productions — Hamilton in house 1, The Heist at Pemberton's in Theatre 2, The Understudy at the Van Wezel, Beetlejuice at Carol Morsani Hall (dark) — one per side of the street, THE SIDES the plain URL)
+# STATE — 2027-01-01 (OPEN ITEMS ONLY — `midtown_theater_gms`; PRs #1 to #267 merged, main `ce2ca95`; the newest block is first, and what a block says of the one below it is newer)
 
 **Do not trust this file for what is next without fetching first.** `git fetch`, compare `origin/main`, then read
 this. **This file holds only what is open.** Everything finished is in HANDOFF.md (the "DONE" blocks, newest first)
 and everything wanted-but-not-built is in FUTURE.md. Do not append finished rounds here; write them to HANDOFF.md.
 
-## 2026-12-31: The magic show, the Van Wezel's fifth show: open items
+## 2027-01-01: NOW YOU SEE ME LIVE at the Van Wezel, and what else is open tonight
 
-- **It is in, with its company** (`docs/magic-show-production.md`, the manual; `docs/magic-show-scenery.md`; `docs/magic-show-company.md`): both of his recordings, the browser's voices with captions, the screen, the live camera,
-  the light, the audience's card, the dressed house. The button in the top bar puts it on. Its name everywhere is Now You See Me Live (one line, see the manual); inside the code it is still `fifth-ace`. The show must stay a surprise: nothing Jack reads says how anything is done.
-- **His files on the live site**: one press on a card (`docs/show-files.md`). Tried with a made-up folder; the browser's real folder window and its real question want his click.
-- Double, Double and The Worst-Kept Secret are out of the top bar's list (`VIS_KEYS`); `?production=double-double` and `?production=worst-kept-secret` still open them.
-- **Open**: the ways of the company through the basement and between the rows brush walls, door posts and chairs (`MIDTOWN.fifthAce.ways()` lists them); the whole show was made again on 12-31 (every number but the two openings and the ending) and nobody has watched or heard it through; the audience's reactions are sounds and clapping only.
+- **The show is in and whole.** The magic show (production key `fifth-ace`, API `MIDTOWN.fifthAce`, folder `assets/magic-show/`), the visiting show the top bar's button puts on: twenty items with the bows, Act One
+  27 minutes, a 15-minute interval, Act Two about 29. Four magicians, every number a big illusion. The manual is `docs/magic-show-production.md`; the set, the company and the music have their own (`docs/magic-show-*.md`).
+  It must stay a surprise to Jack: nothing he reads says how anything is done. That is only in those files, below their BUILDERS ONLY lines.
+- **Checked on main as it stands** (`ce2ca95`, both sides): only the standing rows fail, `vanWezel.day` on the Van Wezel side, `show` and `lx` (301 / 313) on the Midtown side. The show's own check passes all 16 rows.
+- **Open, the show:**
+  - **Nobody has watched it move or heard it**, from beginning to end or in part. It was judged from stills and measurements.
+  - **His files on the live site** (`docs/show-files.md`): one press on a card. Tried only with a made-up folder; Chrome's real folder window and its question want his click.
+  - **Cass's British voice** is Chrome's online one, and the lines of the show go to it to be spoken, unless Windows' own British voice is installed. Computer voices are for now, at his word.
+  - **The stage stands empty** for a few seconds between some numbers, longest after number 7 and number 4. The company's fix is being made.
+  - **Load-in and load-out**: not started.
+  - **Walking backstage**: both wings are open again, but the last bay stage right is still blocked for whoever walks there.
+  - **One long frame**, about 0.17 s, turned up once and is not explained.
+  - **The set is close to its limit**: 129,590 of 130,000 triangles at its fullest, in the introductions. Anything added there has to replace something.
+  - The company's ways through the basement and between the rows brush walls, door posts and chairs (`MIDTOWN.fifthAce.ways()` lists them).
+- **`vanWezel.day`** fails as it did before this show: some of the day's walks at the Van Wezel touch walls and furniture. Nobody is on it.
+- **The Understudy's last day is Sunday 10 January 2027** (`CLOSINGS`, beside `OPENINGS`). Its set stays on the stage after that until Jack presses load out.
+- **The money**: none of the three new shows (The Worst-Kept Secret, Double, Double, the magic show) has been charged for, and none is on the timetable. Jack has not decided.
+- **Off the menu, files kept**: Double, Double is on hold, its cast unfinished; The Worst-Kept Secret is off with it. `?production=double-double` and `?production=worst-kept-secret` still open them (`VIS_KEYS`).
 
-## 2026-12-31: Double, Double, the Van Wezel's fourth show: open items
+## 2026-12-31: Double, Double, the Van Wezel's fourth show (on hold, off the menu): open items
 
 - **It is in, without people**: the sets (#232, `docs/double-double-scenery.md`) and the engine, its two screens and its light (`docs/double-double-production.md`, the manual). Sung through; his script
   (`docs/shows/double-double-script.md`) and recordings are never committed. The button in the top bar puts it on; the arrow beside it lists all the visiting shows.
