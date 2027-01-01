@@ -1,7 +1,7 @@
 # The magic show's music
 
 Original music for the magic show (2026-12-31): *"it was never just silent in the show there was always some kind of mysterious music playing"*.
-Ten loops, five endings, three stings and two pieces cut to a fixed map, in `assets/audio/magic-show/`; which plays where, and every tempo and time, is in `underscore.json` there. It gives nothing away: files are named by mood.
+Ten loops, five endings, three stings and seven pieces cut to a fixed map, in `assets/audio/magic-show/`; which plays where, and every tempo and time, is in `underscore.json` there. It gives nothing away: files are named by mood.
 
 ## Two kinds
 
@@ -33,13 +33,22 @@ They are one family, so they cross into each other: all begin and end on D, and 
 
 ## Cut to a map: `cues`
 
-Played once, from the first second of their number, never looped. 120 bpm, a bar is 2.0 s.
+Played once, from the first second of their number, never looped. The first two are at 120 bpm, a bar of 2.0 s.
 
 - **`rush-intro`** (150 s, for `fa-01b`): the material of `rush`, a section for each of the four, each a minor third higher, and home to D for the largest. Hits at 12, 16, 28, 36, 42, 46, 52, 62, 63, 64, 65, 67, 67.5, 68, 68.5, 72, 100 and 122 s; the biggest 52, 72 and 100, and 100 is the biggest of all.
   It is held and quiet from 114 for the line at 118, hits at 122, and is a quiet bed under the welcome from 124 until a small button at 146.
+  From 102 to 112 the low and the middle are thinned out and the tune goes up, to leave room for a loud sound on the stage.
 - **`link`** (90 s, for `fa-splice`): gentle, D major. A soft hit every 16 s; also marked at 20, 44, 52 and 60; the last chord is at 84.
 
-The times are those of the show's table. If a time moves there, the piece has to be cut again (`cues.py`).
+| Piece | Seconds | bpm | Hits (the biggest in bold) | Button | What it is |
+|---|---|---|---|---|---|
+| `iron` | 150 | 96 | 20, 40, 60, 80, 100, **120** | 140 | machinery, heavier and heavier. At 100 everything stops: silence to 101.25, then it goes on |
+| `mirror` | 170 | 72, in three | 20, 60, 80, 100, 120, **140** | 160 | glassy, slow, uneasy |
+| `brass` | 130 | 120 | 16, 48, 56, 64, 72, **96**, 112 | 124 | bright and cheeky |
+| `court` | 130 | 132, swung | 14.55, 43.64, 58.18, 72.73, **101.82** | 116.36 | a dance; a short tag after the button, silent from about 124 |
+| `sky` | 140 | 108 | 17.78, 53.33, 88.89, **106.67** | 124.44 | wide and rising; straight after 106.67 almost nothing but air |
+
+The times are those of the show's table. If a time moves there, the piece has to be cut again (`cues.py`, `cues2.py`).
 
 ## The join
 
@@ -48,5 +57,5 @@ There is no fade in it: each instrument's tail was folded back onto the start, a
 
 ## How it was made
 
-Written as note lists in Python and rendered with the GeneralUser GS SoundFont (credit and licence: `assets/README.md`); sub pulses, booms, ticks and risers are computed. The scripts and the uncompressed files are the owner's, outside the repository, in `Music/Claude Songs/magic-underscore` (`engine.py`, `beds.py`, `pieces.py`, `cues.py`, `deliver.py`, `deliver_cues.py`).
+Written as note lists in Python and rendered with the GeneralUser GS SoundFont (credit and licence: `assets/README.md`); sub pulses, booms, ticks and risers are computed. The scripts and the uncompressed files are the owner's, outside the repository, in `Music/Claude Songs/magic-underscore` (`engine.py`, `beds.py`, `pieces.py`, `cues.py`, `cues2.py`, `deliver.py`, `deliver_cues.py`, `deliver_five.py`).
 It was balanced and checked by measurement (loudness, peaks, spectrum, the join of each decoded file). **Nobody had listened to it when this was written.**
