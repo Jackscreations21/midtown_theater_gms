@@ -45595,7 +45595,7 @@ function loLanes(dir, look, src) {
   };
   const propsLoads = (t, only) => {
     // stage props in loads of up to the slots free on the lift, each carried on by one of the crew; down; shelved; up again
-    const list = (only || props).slice().sort((a, b) => items(a.id).cur.F.p.x - items(b.id).cur.F.p.x); let k = 0, trip = 1;
+    const list = only ? only.slice() : props.slice().sort((a, b) => items(a.id).cur.F.p.x - items(b.id).cur.F.p.x); let k = 0, trip = 1;
     // the lift's slots clear of the pit's big things still on it (the deck crew take them off when the stage lets them by)
     const bigs = pitBig.map(it => loBoxF(it, items(it.id).cur.F)), free = slots.filter(s => !bigs.some(b => s[0] > b[0] - 0.75 && s[0] < b[1] + 0.75 && s[1] > b[2] - 0.65 && s[1] < b[3] + 0.65)), sl0 = free.length ? free : slots;
     while (k < list.length) {
@@ -46195,7 +46195,7 @@ const LO_BQ = { x: 0, y: 0, z: 0, face: 0, speed: 0, dist: 0, carry: false, push
 function loBodyAt(P, b, t) {
   const S = b.segs, q = LO_BQ; let s = S[0];
   for (let lo = 0, hi = S.length - 1; lo <= hi;) { const m = (lo + hi) >> 1; if (S[m].t0 <= t) { s = S[m]; lo = m + 1; } else hi = m - 1; }
-  q.speed = 0; q.carry = false; q.push = false; q.pose = 'idle'; q.broom = false; q.item = null; q.dist = t * 0.0;
+  q.speed = 0; q.carry = false; q.push = false; q.pose = 'idle'; q.broom = false; q.item = null; q.hold = null; q.dist = t * 0.0;
   const fl = (lev, x, z) => lev === 'lift' ? loLiftY(P, t) : loFloor(lev === 'pit' ? 'deck' : lev, x, z);
   if (s.k === 'stand' || s.k === 'rail') { q.x = s.x; q.z = s.z; q.y = Number.isFinite(s.y) ? s.y : fl(s.level, s.x, s.z); q.face = s.face; q.pose = s.k === 'rail' ? 'rail' : s.what; return q; }
   if (s.k === 'ride') { q.x = s.x; q.z = s.z; q.y = loLiftY(P, t); q.face = s.face; q.pose = 'idle'; return q; }
@@ -46207,6 +46207,7 @@ function loBodyAt(P, b, t) {
     const gp = loGrips(T.it, LO_F, head, s.n, s.travel)[s.slot]; q.x = gp[0]; q.z = gp[1]; q.face = gp[2] + (s.rev ? Math.PI : 0); q.y = fl(s.level, q.x, q.z); q.speed = sp;
     q.carry = s.travel !== 'push' && t >= s.tB - 0.5; q.push = s.travel === 'push'; q.pose = t < s.tB || t > s.tC ? 'hands' : 'move'; q.item = { F: LO_F, it: T.it }; return q;
   }
+  if (s.k === 'fn') { const d = s.rev ? -1 : 1, f = s.f(s.rev ? s.T - t : t), g = s.f(s.rev ? s.T - t - 0.2 : t + 0.2), v = Math.hypot(g[0] - f[0], g[1] - f[1]) / 0.2; q.x = f[0]; q.z = f[1]; q.y = fl(s.level, q.x, q.z); q.face = f[2] + (s.rev && v > 0.05 ? Math.PI : 0); q.speed = v > 0.05 ? v : 0; q.dist = t * 0.6 * d * d; q.push = s.kind === 'roll'; q.pose = q.speed ? 'move' : 'hands'; q.hold = s.kind; return q; }   // (at a piece of the show's own: assets/visiting-show/loadplan.js)
   if (s.k === 'xhold') { const [d0, v] = loProfile(s.L, s.v, s.a, t - s.t0), d = s.rev ? s.L - d0 : d0, a = loAlong(s.route, s.cum, Math.max(0, Math.min(s.L, d + s.off)), LO_PT); q.x = a[0]; q.z = a[1]; q.y = a[2]; q.face = a[3] + (s.rev ? Math.PI : 0); q.speed = v; q.dist = d0; q.carry = true; q.pose = 'move'; return q; }
   if (s.k === 'roll') { const st = P.floor.strips[s.strip], F = P.floor, u = THREE.MathUtils.clamp((t - st.t0) / Math.max(1e-6, st.t1 - st.t0), 0, 1), front = s.dir > 0 ? F.z0 + (F.z1 - F.z0) * u : F.z1 - (F.z1 - F.z0) * u;
     q.x = s.x; q.z = s.dir > 0 ? front - 0.45 : front + 0.55; q.y = VWS.deck; q.face = s.dir > 0 ? 0 : Math.PI; q.speed = u > 0 && u < 1 ? 0.22 : 0; q.dist = (t - st.t0) * 0.22; q.push = true; q.pose = 'move'; return q; }
@@ -46241,7 +46242,7 @@ function loPoseBodies(P, t) {
     const p = LO_P; p.speed = q.speed; p.dist = (q.dist + i * 0.37) * kc; p.T = t * kc; p.turn = 0; p.turnK = 1; p.rise = 0; p.carry = null;
     if (q.carry && q.item) { const ib = loBoxF(q.item.it, q.item.F), hy = THREE.MathUtils.clamp((ib[4] + Math.min(ib[5], ib[4] + 0.6)) / 2 - q.y, 0.75, 1.35); p.carry = { L: { x: 0.21, y: hy, z: 0.34 }, R: { x: -0.21, y: hy, z: 0.34 }, lean: -0.03, free: 0, k: 1 }; }
     else if (q.carry) p.carry = { L: { x: 0.2, y: 1.15, z: 0.3 }, R: { x: -0.2, y: 1.15, z: 0.3 }, lean: -0.03, free: 0, k: 1 };
-    if (hand) p.carry = hand;
+    if (hand) p.carry = hand; else if (q.hold === 'carry' || q.hold === 'cloth') p.carry = { L: { x: 0.21, y: q.hold === 'cloth' ? 1.25 : 0.95, z: 0.34 }, R: { x: -0.21, y: q.hold === 'cloth' ? 1.25 : 0.95, z: 0.34 }, lean: -0.03, free: 0, k: 1 };
     if (lifeReady()) { const lc = c.lc || (c.lc = { walk: 'Walk_Loop', upper: null, cruise: 0, stand: [], mask: null }), seed = (c.i * 0.137) % 1;
       lc.walk = p.carry ? 'Walk_Carry_Loop' : 'Walk_Loop'; lc.upper = q.push && q.speed > 0.05 ? 'Push_Loop' : null; lc.cruise = q.speed;
       const pool = q.pose === 'rail' ? ULIFE_POOL.rail : q.pose === 'hands' || q.pose === 'kneel' ? ULIFE_POOL.hands : ['Idle_Loop', 'Idle_FoldArms_Loop', 'Idle_Loop', 'Idle_TalkingPhone_Loop'];
@@ -47118,7 +47119,7 @@ async function lmGet() {
   if (LM.V) return LM; if (LM.loading) return LM.loading; const c = PRODUCTIONS[LM_KEY].visit.loadout, get = u => import(new URL(u, location.href).href);
   return (LM.loading = (async () => { const M = await get(c.plan); if (M.retime) try { M.retime(); } catch (e) { /* made already */ } const [A, L, O] = await Promise.all([get(c.planner), get(c.list), get(c.order)]);
     LM.L = L; LM.B = L.buildLoads(THREE); LM.B.material.userData.lxSelf = true; LM.B.material.toneMapped = false; LM.B.group.userData.noCollide = true; LM.B.group.visible = false; scene.add(LM.B.group);
-    LM.V = A.makeVisitLoad(VAN_WEZEL_API.loadout.kit(), L, { after: O.AFTER, at: O.AT, build: O.BUILD, blocks: O.blocks(), slots: O.SLOTS, hands: O.HANDS, key: LM_KEY }); LM.homes = LM.V.homes; LM.loading = null; return LM; })().catch(e => { LM.loading = null; console.error('the visiting show\'s load-out —', e); return null; }));
+    LM.V = A.makeVisitLoad(VAN_WEZEL_API.loadout.kit(), L, { after: O.AFTER, at: O.AT, build: O.BUILD, blocks: O.blocks(), slots: O.SLOTS, tasks: O.tasks, early: O.EARLY, hands: O.HANDS, key: LM_KEY }); LM.homes = LM.V.homes; LM.loading = null; return LM; })().catch(e => { LM.loading = null; console.error('the visiting show\'s load-out —', e); return null; }));
 }
 // the loads at home in the store, whenever the show they belong to is not on the stage: made the first time somebody is near enough to see them
 function lmShelf() {
@@ -47148,6 +47149,7 @@ function lmCover(P, t) {
   // the cloths of the set's own list, then those this page adds
   const on = new Set(); for (const c of O.cloaks) { on.add(c.id); let q = LM.cloths.get(c.id); if (!q) { q = B.cloak(...c.size, c.id); B.group.add(q.group); LM.cloths.set(c.id, q); } q.group.position.set(UAIR_OFF.x + c.x, loFloor('deck', UAIR_OFF.x + c.x, c.z), c.z); q.group.rotation.y = (c.yaw || 0) * Math.PI / 180; q.set(c.k); } for (const [id, q] of LM.cloths) if (!on.has(id)) q.group.visible = false;
   for (const q of LM.swaps) { const u = loSm(THREE.MathUtils.clamp((t - q.t + 14) / 9, 0, 1)) * (1 - loSm(THREE.MathUtils.clamp((t - q.t - 4) / 9, 0, 1))); if (!(u > 0)) { if (q.c) q.c.group.visible = false; continue; } if (!q.c) { q.c = B.cloak(...q.size, q.id); q.c.group.position.set(q.x, q.y, q.z); B.group.add(q.c.group); } q.c.group.visible = true; const m = q.c.group.children[0]; m.scale.y = Math.max(.02, u); m.position.y = 0; }
+  if (LM.apart) LM.apart.ride();
 }
 function lmPlan(dir) {
   const P = dir === 'out' ? LM.V.out() : LM.V.in(); if (!P) return null; for (const T of P.items.values()) { T.cache = null; const q = LM.B.loads[T.it.id]; if (q && !T.it.group) { T.it.group = q.group; T.it.parentInv = new THREE.Matrix4(); } } P.ownEnd = Object.fromEntries(P.cloaks.map(q => [q.id, dir === 'in' ? P.dur - q.t : q.t])); return P;
@@ -47159,12 +47161,12 @@ async function lmBegin(dir, speed = LO.speed, tau = 0) {
 async function lmBegin2(dir, speed, tau) {
   LM.hide = 0; if (!await lmGet()) return loSay('the show\'s load-out could not be read'); if (!WW.on || WW.phase !== 'on' || LM.mode) return loSay('not ready yet');
   const P = lmPlan(dir), A = WW.api; if (!P) return loSay('no plan'); WW.show.stop(); if (WW.show.el) WW.show.el.hidden = true; WW.show.setWork(true); wwPit(false); wwDoors(false);
-  LM.pack = LM.hands = null; LM.mine = []; LM.part = new Set(); LM.cloths = new Map(); { const w = LM.V.out().work.find(q => q.id === 'props'); LM.packT1 = w ? w.t1 : 0; } if (A.company && A.company.setLoadout) { A.company.setLoadout(true, { loads: LM.B }); if (A.company.pack) { const q = A.company.pack(0); LM.mine = [...new Set([...q.ready, ...q.mine])]; } } A.sets.setLoadout(true); A.sets.strikeAll(LM.V.S.map(() => 0)); lmSwaps(LM.V.out()); wksUnd(false); WW.undAt = null; LM.B.move(); LM.shelf = null; LM.B.group.visible = true; loThings(P); loBodies();
+  LM.pack = LM.hands = null; LM.mine = []; LM.part = new Set(); LM.cloths = new Map(); { const w = LM.V.out().work.find(q => q.id === 'props'); LM.packT1 = w ? w.t1 : 0; } if (A.company && A.company.setLoadout) { A.company.setLoadout(true, { loads: LM.B }); if (A.company.pack) { const q = A.company.pack(0); LM.mine = [...new Set([...q.ready, ...q.mine])]; } } A.sets.setLoadout(true); A.sets.strikeAll(LM.V.S.map(() => 0)); LM.apart = A.sets.takeApart ? A.sets.takeApart({ clip: loClipGeo, loads: LM.B }) : null; lmSwaps(LM.V.out()); wksUnd(false); WW.undAt = null; LM.B.move(); LM.shelf = null; LM.B.group.visible = true; loThings(P); loBodies();
   Object.assign(LM, { mode: dir, plan: P, tau, rate: speed, u: '', posed: -1 }); lmPose(P, tau); lmSave(); wwBtnText(); wwUI(); return loSay(`${lmName()}: the load-${dir} begun, ${(P.dur / 60).toFixed(0)} min at real speed`);
 }
 function lmPose(P, t) {
   const A = WW.api, U = LM.V.stepsAt(P, t), k = U.map(u => u.toFixed(4)).join(); const low = camera.position.y < VWS.deck - 0.3 && camera.position.z > 0; if (k !== LM.u || low !== LM.low) { LM.u = k; LM.low = low; LM.out = A.sets.strikeAll(U); WW.dirty = true; if (low) for (const id of ['truss2', 'truss3', 'eye', 'rig']) { const i = LM.V.S.findIndex(s => s.gone.includes(id)); if (U[i] > 0) for (const o of A.sets.loadoutParts(id)) o.visible = false; } }   // (what is taken apart from its feet up goes down through the floor as it is drawn: from the room under the stage it is not)
-  if (A.company && A.company.pack) { const i = LM.V.S.findIndex(s => s.id === 'props'); LM.pack = A.company.pack(U[i]); const w = P.work.find(q => q.id === 'props'); LM.hands = w && t > w.t0 && t < w.t1 && LM.pack ? { team: w.team, list: LM.pack.hands, back: P.dir === 'in' } : null; } else if (A.company && A.company.group) A.company.group.visible = false;
+  if (A.company && A.company.pack) { const i = LM.V.S.findIndex(s => s.id === 'props'); LM.pack = A.company.pack(U[i]); const w = P.work.find(q => q.id === 'props'); LM.hands = w && LM.pack && U[i] > 0 && U[i] < .667 ? { team: w.team, list: LM.pack.hands, back: P.dir === 'in' } : null; } else if (A.company && A.company.group) A.company.group.visible = false;
   loPose(P, t); lmCover(P, t); LO.posed = -1; const d = loKeysAt(P.door, t, 0); if (WW.back) WW.back.position.y = 5.25 + 11 * d; LM.posed = t; requestRender();
 }
 // it is over: the stage empty (out, or a load-in called off), or the show as it stands for its first number (in, or a load-out called off)
