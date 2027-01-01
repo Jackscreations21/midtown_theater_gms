@@ -155,6 +155,12 @@ It is now one mast 0.12 wide on two low runners. At rest (45, 170 and 205 s) it 
 | 124 to 133 | the eye cloth comes in | everything upstage of it out by 131, and no light there until fa-02 1: five people are at work behind it |
 | fa-02 0 to 32 | behind the full black | nothing upstage of z 11.7. The door may shut at 32 |
 
+## Walking about with the show on
+
+- **Cloth is nothing to walk into.** The page makes walls out of every mesh of the set that is shown, except those with certain words in their names (`wwSolid` in `midtown.html`; `decal` is one). Every leg, black, front cloth, silk and curtain of ours carries the word: `sets.drapes` is the list, `DRAPE` in `scenery.js` the rule. A new cloth has to be added to it by name. Towers, pieces and boxes are hard.
+- **A floor over every shut trap,** and in the platform of the frame: plates named `walk floor`, in no layer, so that they are never drawn. What is drawn there is instanced, or has a hair's breadth in it, and the walk went through.
+- The set's check walks from the stage to both wings and their stairs and round behind, in eight scenes.
+
 ## The ushers and the card tables: what the engine must do
 
 Three ushers (`h1`, `h2`, `h3`) fill the six tables before the doors, go round again when one runs low, and look round in the interval. They run on a clock of their own, because the stage's goes round and round until Play.
