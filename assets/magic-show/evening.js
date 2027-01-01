@@ -1,6 +1,6 @@
 /* THE FIFTH ACE: THE WHOLE EVENING  (assets/magic-show/evening.js). BUILDERS ONLY. Joins the acts, the deck crew's jobs (read off the sets' own movements), the people who come up from
    their seats, and every hand prop's life. write(show, night) → { EV, P: id → Line, props, lines }. Pure; no three.js. */
-import { CAST, BY_ID } from './cast.js'; import { seatOf as seatTonight } from './night.js'; import * as PLAN from './plan.js';
+import { CAST, BY_ID } from './cast.js'; import { seatOf as seatTonight, WAITED } from './night.js'; import * as PLAN from './plan.js';
 import { Evening, Line, F, toward, DESK, LATE, wagonSeat, seatWay, way, canGo, rectOf, upFrom, downTo, cl, sm, PACE } from './track.js';
 import { apart, aside } from './apart.js'; import { act1, ON_T1 } from './act1.js'; import { act2, CHAIRS } from './act2.js'; import { CARD_X, LINE_Z } from './seven.js';
 const U = -5.34, PI = Math.PI, D2 = PLAN.DIM.deck2.y;
@@ -14,11 +14,11 @@ export function write(show, night, seatOf = seatTonight, opt = {}) {
   // ---- where each begins
   const NS = night && night.seats ? n => seatOf(night, n) : n => { const row = 3 + (n * 7) % 11, X = 8.7 + 16.6 * row / 30, x = (((n * 37) % 76) / 100 - 0.38) * 2 * X * 0.8, v = x / X, k = row / 30; return { x, y: 0.22 + 6.7 * k ** 1.15 - 0.78, z: -(5.8 + 31.4 * k) + (2.1 + 4.7 * k) * v * v, row }; };
   const SEAT = { v7: wagonSeat(3, 0), v8: wagonSeat(2, 0), v12: wagonSeat(1, 0), v13: wagonSeat(4, 0) };   /* (the chairs on the aisle of the wagon's four rows: nobody need stand up for them) */ let k = 0;
-  for (const q of CAST) if (q.foh) continue; else if (q.guest) { const s = seats[q.id] = SEAT[q.id] || NS(k++); P[q.id] = new Line(EV, q.id, [s.x, s.y - 0.44, s.z + 0.02], Math.atan2(-s.x * 0.5, -s.z + 4)); P[q.id].do(0, 'sit'); P[q.id].sit = [[-1, 1e9, 0.45]]; } else P[q.id] = new Line(EV, q.id, DOCKED[q.id] || [DESK[q.id], U, 19.05], DOCKED[q.id] ? PI : 0);
+  for (const q of CAST) if (q.foh) continue; else if (q.guest) { const s = seats[q.id] = SEAT[q.id] || { ...NS(k), draw: k++ }; P[q.id] = new Line(EV, q.id, [s.x, s.y - 0.44, s.z + 0.02], Math.atan2(-s.x * 0.5, -s.z + 4)); P[q.id].do(0, 'sit'); P[q.id].sit = [[-1, 1e9, 0.45]]; } else P[q.id] = new Line(EV, q.id, DOCKED[q.id] || [DESK[q.id], U, 19.05], DOCKED[q.id] ? PI : 0);
   for (const q of CAST) if (!q.guest && !q.foh) P[q.id].sit = DOCKED[q.id] ? [] : [[-1, 0, 0.47]];
   const stand = (p, T) => { const l = p.sit[p.sit.length - 1]; l[1] = T; p.do(T, 'idle', null, { k: 1.0 }); }, sitDown = (p, T) => { p.do(T, 'sit', null, { k: 1.2 }); p.sit.push([T, 1e9, 0.45]); };
   const X = G.X = { night, opt, EV, P, e, c, notes, rise: (p, T) => stand(p, T), comeUp: (w, sd) => [[DESK[w], U, 18.0], ...upFrom(DESK[w], sd).slice(1)], fromLate: () => { const W = seatWay(LATE.seat); return W.slice(1); }, stand: (v, a, b) => { stand(P[v], a); P[v].do(a + 1.2, 'idle', 'silas'); sitDown(P[v], b); },
-    seat: (v, T, x, z, f, o = {}) => { const p = P[v]; stand(p, T); p.along(T + 0.8, seatWay(seats[v]).slice(1), { v: o.by ? 2.15 : 1.5 });   /* (somebody waited for hurries) */
+    seat: (v, T, x, z, f, o = {}) => { const p = P[v]; if (o.by && seats[v].draw !== undefined && !WAITED.includes(seats[v].draw)) notes.push(`${v}: waited for, and their seat is not one of the near ones (night.js, WAITED)`); stand(p, T); p.along(T + 0.8, seatWay(seats[v]).slice(1), { v: o.by ? 2.15 : 1.5 });   /* (somebody waited for hurries) */
       p.to(p.T, x, z, { f, skip: ['camera', 'littleStand', 'cardTable'], v: 1.4 }); if (o.by && p.T > o.by) notes.push(`${v}: there ${(p.T - o.by).toFixed(1)} s late`); },
     back: (v, T) => { const p = P[v], s = seats[v]; p.do(T, 'idle'); p.to(T, -7.75, 0.9, { front: 4.3, at: 1 }); p.along(p.T, [...seatWay(s).reverse().slice(1), [s.x, s.y - 0.44, s.z + 0.02]], { v: 1.4, f: Math.atan2(-s.x * 0.5, -s.z + 4) }); sitDown(p, p.T + 0.2); } };
   // the stage manager is at the desk all night; those below are at their traps from half an hour before

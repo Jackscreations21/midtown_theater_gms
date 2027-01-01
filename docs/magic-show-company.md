@@ -37,6 +37,9 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 - `v7` is the plant. `v12` is the first volunteer of fa-08.
 
 ## The rows
+
+The nights to check are 3, 82, 298 and 25141. On 82 and 298 the two who are waited for (v9, v6) drew seats furthest from the stage's stair; their draws now get near seats (`WAITED` in `night.js`), and the row `notes` fails on any night if somebody else is waited for. The hall's real seats lie up to two rows further back than the drawn ones.
+
 | Row | What it means |
 |---|---|
 | G1 | every person, 30 times a second, all evening, under 3.2 m/s |
