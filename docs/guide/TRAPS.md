@@ -3927,3 +3927,21 @@ include the place a failure would show — the corridor behind the house, not on
 - **The audience's `p.pos` is worked out only while it is drawn.** Anything that asks where somebody is off the picture calls `vwAudWhere(A, p, p.pos)` first.
 - **The first drawing of something is the dear one**: a reflection's own pass built its programs in one frame, 3.3 s, in the middle of the number. Draw each once behind the card, from a seat in the hall: from the other theatre nothing is drawn, and a test says all is well.
 - **A long frame in a show may not be the show's.** Profile it twice in one page: what is gone the second time was background building elsewhere (here the Trapdoor's people). `window.MIDTOWN` is made again late in the load: a function put on it earlier is lost.
+
+## From the magic show, rig to polish (2026-12-31 to 2027-01-01, #236 to #267)
+
+- **A piece of music made for a number did not play, and nothing said so.** A one-shot piece is taken only if the scene is within 6 s of its length. Four scenes were longer, so each got the next loop instead, for two pull requests, while the report said
+  each had its own. The check passed because it used made-up loops. Say when a piece is over (`over` in `SCORE`), and check with the real file: `under.wrong()` names any number with another piece than its own.
+- **A sound that is not in the list is dropped without a word.** The running order asked for five that nobody had made. The show's check looks every name up now.
+- **A list of scenes inside a prop goes out of date.** Two props named every scene they stand in; new scenes were added and the props vanished for the length of each and came back. When a scene is added, search for its neighbours' ids in every file.
+- **A prop given to somebody and never taken from them is carried for the rest of the night**, into numbers it has nothing to do with. Every prop needs a last place.
+- **The page makes a wall of every visible mesh of a set** (`wwSolid`), curtains too: nobody could walk into the wings. Cloth says it is cloth by name (`DRAPE` in `assets/magic-show/scenery.js`); a new one has to be added there.
+- **A check can fail, or pass, on an empty stage.** The page hides a visiting set while the camera is outside the hall. A check that asks "is it shown?" all the way up to the scene then finds nothing at all. Ask the set itself, and fail when there is nothing to ask.
+- **A budget looked at now and then misses the moment that breaks it.** Triangles were counted at 13 moments of each scene, without the sparks; the sparks at one cue were 5,000 over. Count just after every cue, with everything lit.
+  And the sparks were drawn from the first of the list to the last one burning: send only those that burn.
+- **The town goes on being built during the show.** Its background work landed inside a number as a long frame. What builds in the background asks first (`midtownHoldWork`).
+- **A check longer than the time there is.** Work stops for a while every hour and takes the browser and the server with it. Start the long runs at the top of the hour, the one that matters first; write down which files each run was on, and say which is missing.
+- **Scenery went through a wall on its way.** The check looked at where it stood before and after, not at the movement between. Sweep the whole way, a step at a time, and every part that moves by itself.
+- **A light with an edge in the air draws that edge on whatever crosses it.** A light kept inside a box showed as a hard patch riding up on the front curtain, in thirteen numbers. Keep such light off the cloth's own depth until its hem is above it.
+- **Compare with a control.** Two pictures of one moment differ when nothing has changed: lamps move, cloth stirs, a picture takes a second to settle. Take the same pair with no change at all, more than once, before believing what a comparison says.
+- **A test that moves the camera while the page moves it too** gets a faint second picture over the first. Take the last look from the page's own camera.
