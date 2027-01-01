@@ -76,6 +76,13 @@ Three ushers (`h1`, `h2`, `h3`) fill the six tables before the doors, go round a
 - **The interval:** `company.foh.look(s)` once, a minute in.
 - **Drawing:** the three and their boxes are in `company.fohGroup`. The company's group is not drawn from the foyer, so take `fohGroup` out of it and put it in the scene at (77, 2.557, 0), shown when the foyer is.
 
+## The seats over the pit
+
+Nothing to build: the hall keeps a wagon of 85 of its own stalls seats, four rows, under the stalls (`midtown.html`, THE SEATING WAGON). For this show they stand on the orchestra lift at the seating level all evening.
+- **On:** `MIDTOWN.vanWezel.lift.run('BOTTOM')`, then `.lift.wagon.run(true)`, then `.lift.run('SEATING')`; or the same by `go()` and `wagon.slide(true)`, which take their time. Off, the same way back.
+- **Stop holding the lift at the stage's height** (`wksLift`, for this show): with the wagon on and the show in, the lift was put back up to y 2.557 each time.
+- **Where the seats are:** `PIT_SEATS` in `pit.js`, world metres, `{ row, j, x, y, z, th, yaw }`, y the top of a cushion; by rows in `PIT.rows`. The aisle is house right's, clear from x 66.99 to 70.75 (contract -10.0 to -6.25); nothing stands within 0.87 m of the stage.
+
 ## The end of the evening (fa-bows, 116 s): what the engine must do
 
 The cues: `off` 66, `front` 71, `bow` 76, `say` 82, `night` 86, `sparks` 88, `black` 92.4, `up` 101.8, `house` 103.3. The JSON already has the two lines, the music's last chord, the sparks' sound and the applause.
