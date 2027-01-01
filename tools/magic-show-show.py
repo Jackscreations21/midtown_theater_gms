@@ -68,11 +68,14 @@ scene('fa-splice', 1, 'The Late Spring', 90,
       [(8, 'augustin', 'A pot. A stick. And a very late spring.')],
       [], [[34, 'gasp'], [44.5, 'clap:4'], [52.5, 'gasp'], [54, 'clap:5'], [71, 'clap:3']], [], [])
 T = 200
-scene('fa-06', 1, 'Ninety Seconds', 335,
-      {'volunteer': 50, 'in': 110, 'locks': 125, 'curtain': 185, 'T0': T, 'lift': T + 14, 'hang': T + 30, 'silkUp': T + 48, 'frantic': T + 75, 'still': T + 88, 'bang': T + 90, 'horn': T + 93, 'reveal': T + 95, 'button': 326},
-      [(8, 'ren', "If I get out, I'm going to need a lift home."), (54, 'ren', "Steel. Locks. Four of them. You've got strong hands. Do them up properly."), (168, 'ren', "Ninety seconds. Then the pins pull. I've asked them not to. They're pins."),
-       (T + 18, 'ren', "I'm fine."), (T + 34, 'ren', "It's fine."), (T + 52, 'ren', 'One of these is stiff.'), (T + 66, 'ren', 'Talk among yourselves.'), (T + 87, 'ren', 'Two...'), (T + 97.5, 'ren', 'Anyone need a lift?')],
-      [], [[125, 'lock'], [132, 'lock'], [139, 'lock'], [146, 'lock'], [T + 14, 'motor:16'], [T + 90, 'crash'], [T + 91, 'gasp'], [T + 93, 'horn'], [T + 94, 'motorcar:8'], [T + 95.1, 'cloth'], [T + 95.2, 'spark:3'], [T + 99, 'clap:16']], [(20, 160, 'low'), (T, 90, 'clock')], [])
+# THE LIFT HOME, to `brink` from second 0 (126 a minute, a bar 1.905 s, a phrase 15.238): the minute begins on a phrase, the cage falls where the loop comes round, the silk on the half phrase after
+B6 = 40 / 21
+T6 = round(32 * B6, 2)
+scene('fa-06', 1, 'A Lift Home', 142,
+      {'volunteer': round(6 * B6, 2), 'in': round(14 * B6, 2), 'locks': round(18 * B6, 2), 'curtain': round(28 * B6, 2), 'T0': T6, 'lift': round(36 * B6, 2), 'hang': T6 + 20, 'frantic': round(48 * B6, 2), 'still': round(55 * B6, 2), 'bang': round(56 * B6, 2), 'horn': round(58 * B6, 2), 'reveal': round(60 * B6, 2), 'button': round(68 * B6, 2)},
+      [(3, 'ren', "If I get out of this, I'm going to need a lift home."), (14, 'ren', "Steel. Four locks. You've got strong hands. Do them up properly."), (44, 'ren', 'Forty-five seconds. Then the pins pull. They are only pins.'),
+       (T6 + 22, 'ren', "I'm fine."), (T6 + 32, 'ren', 'One of these is stiff.'), (round(53 * B6, 2), 'ren', 'Two...'), (round(62.5 * B6, 2), 'ren', 'Anyone need a lift?')],
+      [], [[round((18 + 2 * i) * B6, 2), 'lock'] for i in range(4)] + [[round(36 * B6, 2), 'motor:12.4'], [round(56 * B6, 2), 'crash'], [round(56 * B6, 2) + .8, 'gasp'], [round(58 * B6, 2), 'horn'], [round(58 * B6, 2) + 1, 'motorcar:6'], [round(60 * B6, 2) + .1, 'cloth'], [round(60 * B6, 2) + .2, 'spark:3'], [round(60 * B6, 2) + 3, 'clap:14']], [(T6, round(24 * B6, 2), 'clock')], [])
 
 # ---- ACT TWO. fa-07 begins at the first spark; its recording at 6.2
 M = 6.2

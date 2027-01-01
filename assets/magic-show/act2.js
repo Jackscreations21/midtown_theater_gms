@@ -7,7 +7,7 @@ import { seven, CHAIRS } from './seven.js'; export { CHAIRS };
 export function act2(X) {
   const { EV, P, e, c, seat, back } = X, { cass, augustin, bell2, ren, silas, pip, nell, otis } = P;
   // ---- THE INTERVAL: the stars to their rooms and up again; Pip on the flight case with her lunch
-  const I = 'fa-intermission'; ren.do(e(I, 24.4), 'idle'); ren.move(e(I, 24.4), 2.4, [0.9, 0.3, 9.9], 0); ren.to(e(I, 27.4), 8.4, 10.3, { behind: 8.15 });
+  const I = 'fa-intermission'; ren.do(e(I, 24.4), 'idle'); ren.move(e(I, 24.4), 1.4, [1.45, 0.95, 6.45], F(90)); ren.move(e(I, 25.9), 1.2, [0.9, 0.95, 6.4], F(90)); ren.move(e(I, 27.2), 1.2, [0.0, 0.15, 6.4], F(90)); ren.along(e(I, 28.6), [[-0.45, 0.15, 6.4], [-0.95, 0, 6.4]], { v: 1.0 }); ren.to(e(I, 30.5), 8.4, 10.3, { behind: 4.75 });
   for (const [w, s] of [['cass', 1], ['augustin', 1], ['ren', 1], ['silas', 1]]) { const p = P[w]; p.to(Math.max(p.T, e(I, 22)), s * 14.6, 4.9, { behind: 5.45 }); p.along(p.T, downTo(DESK[w], s).slice(1), { f: 0 }); p.do(p.T, 'sit', null, { k: 1.2 }); p.move(p.T, 1.2, [DESK[w], U, 19.05], 0); p.do(e(I, 640), 'idle', null, { k: 1.2 }); p.move(e(I, 640), 1.2, [DESK[w], U, 18.4], PI); p.along(p.T, upFrom(DESK[w], s).slice(1), {}); }
   pip.do(e(I, 20), 'fa-hang-l'); pip.to(e(I, 20), 6.1, 2.1, { f: F(10), front: 4.5 }); pip.do(pip.T, 'fa-broom-lean', [0, 1.2, -9]); pip.do(e(I, 760), 'fa-hang-l'); pip.to(e(I, 700), 11.2, 9.4, { at: 1, behind: 5.45, f: 0 }); pip.do(pip.T, 'fa-stoop', null, { k: 0.8 }).do(pip.T + 2.4, 'idle'); X.boxIn = pip.T + 0.8; pip.to(pip.T + 3, 8.5, 5.0, {});
   // ---- 7: seven.js
