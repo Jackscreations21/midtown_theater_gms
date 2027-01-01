@@ -40,7 +40,7 @@ export const NEW = {
   ace: { home: [0, 4.83], line: 16, out: 12.5, foot: [4.84, .5, 6.4, 1], vmax: 2.6, tall: 6.5, parts: ['torn'] }, whole: { home: [0, 5.73], line: 20, out: .215, rides: 'cardBox', by: .53, foot: [4.84, .2, 6.4, 1], vmax: 2.6, tall: 6.5, parts: ['whole'] },
   /* the box of a giant pack that the two cards belong to, 5.0 by 1.5 and 0.55 high. tip: 1, stood on its long edge to be moved and kept (1.5 s). The ace hangs into the front of it and goes down into it in strips; the second
      card waits in the back of it on a roller and is drawn up out of it: whole rides on the box until its height (whole.y, its lower edge) goes over 0.5 */
-  cardBox: { home: [11.12, 12.25], meet: [0, 5.20], foot: [5.04, 1.54, .57, 4], tipFoot: [5.04, .62], vmax: 1.6, tall: 1.54, parts: ['tip', 'roll'], from: { roll: 'whole.whole' } },
+  cardBox: { home: [11.12, 12.25], meet: [0, 5.20], foot: [5.04, 1.54, .57, 4], tipFoot: [5.04, .62], vmax: 1.6, tall: 1.54, parts: ['tip', 'roll', 'strips'], from: { roll: 'whole.whole', strips: 'ace.torn' } },
   /* three court cards, each with room for one behind it: 1.17 wide, 0.47 deep, 2.06 high inside, its floor 0.19 up. open: both halves of the front, 0.3 s */
   ...Object.fromEntries([1, 2, 3].map(i => ['court' + i, { home: DOCK['court' + i], meet: [(i - 2) * 2.2, 6.4], foot: [1.25, .80, 2.36, 1], vmax: 1.2, tall: 2.36, parts: ['open'] }])),
   /* a silk across the stage, 9.50 by 3.40; its height is its foot; fall: let go (0.7 s) */
