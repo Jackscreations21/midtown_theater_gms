@@ -36,6 +36,6 @@ export function cardHouse(X) {
   cass.do(t('sweep', 2), 'clap', 'pip').do(t('sweep', 6), 'fa-ask', 'silas'); cass.to(t('button', -5), -0.9, 2.3, { f: PI, v: 1.2 }); cass.do(t('button', -0.12), 'fa-ta', null, { k: 0.2 }).do(t('button', 2), 'fa-bow-big').do(t('end'), 'idle'); cass.to(t('end', 0.3), 8.6, 1.7, { v: 1.8 });
   // ---- behind the cloth: the walls up by hand, and away
   for (const [w, [x, z]] of Object.entries(CORNER)) { const p = P[w]; p.to(t('end', 1.2), x, z, { f: toward(x, z, 0, 6.4), v: 1.7 }); p.do(t('end', 4.2), 'fa-stoop', null, { k: 0.7 }).do(t('end', 5.2), 'fa-raise', null, { k: 1.4 }).do(t('end', 7.4), 'idle'); }
-  X.own('houseR', S, t('end', 9.6) - e(S), ['c5', 'c6']); X.own('houseL', S, t('end', 9.6) - e(S), ['c2', 'c4']);   /* (and where they go from there: booths.js) */
+  X.own('houseR', S, t('end', 9.6) - e(S), ['c5']); X.own('houseL', S, t('end', 9.6) - e(S), ['c2']); c4.to(t('end', 8.2), -11.6, 5.0, { at: 1, v: 1.7 }); c6.to(t('end', 8.9), -12.4, 5.2, { at: 1, v: 1.7 });   /* (and where they go from there: booths.js) */
   void U;
 }

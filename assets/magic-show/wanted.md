@@ -155,6 +155,43 @@ It is now one mast 0.12 wide on two low runners. At rest (45, 170 and 205 s) it 
 | 124 to 133 | the eye cloth comes in | everything upstage of it out by 131, and no light there until fa-02 1: five people are at work behind it |
 | fa-02 0 to 32 | behind the full black | nothing upstage of z 11.7. The door may shut at 32 |
 
+## The pieces of the five great numbers (greats.js; batch 3)
+
+Built, and in nothing yet: put their names in `IN` and write their moves. What hangs has its height as a track of its own, `<id>.y`, metres (12.5 is out of sight); `sets.trial(id, { x, z, y, parts })` to try one.
+
+| id | tracks | what | place |
+|---|---|---|---|
+| `press` | `.y` (the plate's rim), `.belly` (1 shut, 0.4 s; it starts at 1), `.hatch` | 2.60 by 1.50 by 0.60, a rail round its back | (0, 6.4), set 22 |
+| `pressL`, `pressR` | `press.posts`, one track for both: 0 = 2.60 high, 1 = 5.70 | two posts on a truck each side | (-1.42, 6.4), (1.42, 6.4) |
+| `anvil` | none | 2.44 by 1.24, 0.90 high | (0, 6.4) |
+| `glass` | none | 4.40 by 2.80, post 0.50 wide, 0.34 through | (0, 5.6) or where you like |
+| `cardBox` | `.tip` (1 stood on its long edge, as it starts; 0 let down; 1.5 s) | a giant card box, open at the top, 5.0 by 1.5, 0.55 high; on its edge 0.62 deep, 1.52 high | (0, 5.20) |
+| `ace` | `.y`, `.torn` | 4.60 by 6.40; eight strips, one after another, from the top down into the box | z 4.83, set 16, `.y` 0.12 |
+| `whole` | `.whole` (0 to 1: drawn up), `.y` | the second card, on a roller in the back of the box; its batten draws it up out of it. The lower corner at the picture's left gone, 1.25 by 1.25, torn slantwise (`ACE.corner`) | z 5.73, set 20; it rides on the box until its `.y` goes over 0.5 |
+| `court1` to `court3` | `.open` (0.3 s) | 1.25 wide, 2.36 high with its stand | (-2.2, 0 and 2.2; 6.4) |
+| `wideSilk` | `.y` (its foot), `.fall` (0.7 s, `fall`) | 9.50 by 3.40; lamps `wide silk front`, `wide silk back` | z 5.98, set 21 |
+
+- **The man in the press fits.** 1.66 m tall he lies 1.72 long, 0.51 wide and 0.27 thick with his hands on his belly (0.34 with his arms by his sides). The shelf is 2.36 by 0.56, 0.40 clear, along the back, its top 0.15 over the rim. In front of it, with the belly open, 2.3 by 0.8 is clear right up to the top, and the hatch over that is 0.62 square. Shut, no seat sees the shelf at any height.
+- **The fall:** rim from 4.90 to 0.90, which is 4 m in 0.9 s under gravity (`fall`). On the anvil the rim sits flush and the points are 2 cm clear of it.
+- **Behind a court:** 1.17 wide, 0.47 deep, 2.03 high, its floor 0.19 up. All four of them fit as they stand: the deepest is Cass, 0.41, and 1.81 high.
+- **The strips, once down, are the box's.** From `ace.torn` 1 on they lie in `cardBox` and go where it goes, tipped or flat; `ace.y` then moves only the batten and its lines. With `ace.torn` back under 1 the card hangs whole or in part on the batten again. Nothing to set: the box reads `ace.torn` itself. Tear it with `ace.y` at 0.12.
+- **The two cards and their box.** From the first tear to the last nothing of the ace is outside the box below its rim, nor through the wall in it; down, the strips lie under the rim; no seat sees the roll. The card's lower edge stays in the box all the way up. Its top is at 6.62 then, the ace's at 6.52: for the same height take `whole.y` to 0.12 in the last half second. After the number let `whole` back on to its roller (`.whole` to 0, `.y` at 0.215 again), then take the box: flown out it would hang through the press.
+- **Where they wait, and their ways** (`BRING.greats`; the set's check walks all of it):
+
+  | piece | waits | hands | seconds | way |
+  |---|---|---|---|---|
+  | `anvil` | (-10.95, 10.65) | 3 | 13 | along the back, down between the leg and the second truss |
+  | `pressL` | (-12.55, 10.75) | 2 | 13, starting 1.5 behind | the same, turned end on (yaw 90) until it is clear of the black and the legs |
+  | `pressR` | (-13.05, 10.75) | 2 | 15, starting 3.5 behind | the same, and round upstage of the anvil |
+  | `cardBox` | (11.12, 12.25), behind the black | 4 | 15.2 with the letting down; 8.5 from `ready` (0, 12.25) | through the middle, `back.low` 1 |
+  | `glass` | (11.05, 13.30), behind the black | 2 | 19.5 | through the middle, `back.low` 1 |
+  | `court1` to `3` | the dock's lane | 1 each | 27, 28.5, 30 | through the middle, after number 10 |
+
+  The same ways back, in the same times. For the press `rig.load` 1: the towers are then 2.87 and 2.90 up and the posts 2.60. Without it they do not pass.
+- **The press away to the dock in the interval** (`away`): anvil 50 to 76.5 s, `pressL` 60 to 83, `pressR` 64 to 87, round the stage left end of the black with `back.end` at 1 from 50 to 64. They end at (-3.58, 21.85), (3.66, 22.15) and (3.66, 21.65), out of everybody's way and clear of the floor under the great piece. The frame need not leave. The box goes along to (-7.0, 12.25) in the interval, 300 to 315 s, so that there is a way round the stage right end of the black in Act Two.
+- **Whoever goes from stage right to behind the black** cannot pass at x 8.6 to 13.6 any more: the box and the frame fill it. Round by stage left, or through the slit.
+- **The house's own black** hangs at z 12.77, between the box and the frame: it has to be out when the frame is fetched. The two low lamps of the house at (2, 12.6) and (-2, 12.6), 0.30 high, stand in the way of everything that goes along behind the black.
+
 ## The ushers and the card tables: what the engine must do
 
 Three ushers (`h1`, `h2`, `h3`) fill the six tables before the doors, go round again when one runs low, and look round in the interval. They run on a clock of their own, because the stage's goes round and round until Play.
@@ -174,8 +211,11 @@ Seconds of each scene; every number's music starts at its second 0 and its hits 
 | scene | s | music | cues |
 |---|---|---|---|
 | fa-02 | 140 | swagger | `cloth` 8, `open` 17.14, `shut` 34.29, `burst` 51.43, `rise` 68.57, `burst2` 85.71, `sweep` 102.86, `button` 120, `end` 125 |
+| fa-02b | 169 | iron (from 0) | `cloth` 20, `posts` 24, `plate` 40, `rap` 50, `up` 60, `lie` 80, `fall` 100, `rise` 109, `top` 120, `down` 126, `button` 140, `end` 143 |
 | fa-03 | 116 | trance (from 0, no glass) | `cloth` 19.2, `shut1` 38.4, `open1` 57.6, `shut2` 62.4, `open2` 76.8, `shut3` 81.6, `gone` 88.8, `both` 96, `button` 100.8, `end` 103 |
+| fa-03b | 154 | brass (from 0) | `cloth` 16, `round` 32, `touch` 48, `ready` 56, `tear` 64, `torn` 72, `piece` 78, `give` 84, `whole` 96, `fit` 112, `button` 124, `end` 127 |
 | fa-04 | 276 | soar | `ask` 0, `cross` 49.09, `lie` 54.55, `rise1` 76.36, `hoop` 103.64, `down1` 147.27, `silk` 163.64, `rise2` 196.36, `pull` 240, `entrance` 245.45, `set` 256.36, `roll1` 92.36, `tableOff` 201.36, `gone` 211.36 |
+| fa-04b | 173 | mirror (from 0) | `cloth` 20, `on` 30, `swap1` 60, `swap2` 80, `swap3` 100, `swap4` 120, `leave` 125, `step` 140, `button` 160, `end` 163 |
 | fa-05 | 160 | swagger (from 0, no stroll) | `cloth` 17.14, `in` 27.86, `wave` 36.43, `shut` 42.86, `open` 94.29, `shut2` 102.86, `lid` 137.14, `end` 150, `blade1` 51.43, `blade10` 90, `out1` 107.14, `out10` 126.43 |
 | fa-splice | 90 | link | `tree` 12, `place` 16, `grow` 20, `grown` 44, `turn` 52, `turned` 55.5, `pluck` 60, `aEnd` 70, `end` 80 |
 | fa-06 | 142 | brink | `volunteer` 11.43, `in` 26.67, `locks` 34.29, `curtain` 53.33, `T0` 60.95, `lift` 68.57, `hang` 80.95, `frantic` 91.43, `still` 104.76, `bang` 106.67, `horn` 110.48, `reveal` 114.29, `button` 129.52 |
@@ -186,6 +226,16 @@ Old cues that are gone and are still read: `reveal`, `broom`, `out`, `pick` … 
 - **fa-02:** before the eye cloth to 8; then bright and warm on the two halves, which stand at x -4.5 and 4.5 with their insides to the house from 15 to 30. Hits at `open`, `shut`, `burst`, `rise`, `burst2`, `button`. At `burst` everything up at once on x 0, z 6.4.
 - **fa-03:** two people in dark clothes inside two dark booths, at (-4.5, 6.4) and (4.75, 8.85): a follow spot or a mover straight into each from the front, whenever they are open, or nobody will see who it is. Shut (`shut1` to `open1`, `shut2` to `open2`, `shut3` to `gone` and `both`): down to the booths' own bulbs and a slow pulse on the bar. A hit on each of the other cues.
 - **fa-04:** NOTHING on the deck upstage of z 7, no floor battens, booms or upstage washes, from 30 until `tableOff`: what stands at (0, 8.6) is black on black and only the lit deck behind it gives it away. In the test page's look it can be made out. The sets are measuring it.
+- **fa-02b, Ten Tons.** Anvil, posts and plate at (0, 6.4). Before the cloth: on Ren at (0, 2.2). `cloth` 20: the anvil, hard and white from above. 24 to 34 the posts go up, 30 to 40 the plate comes down out of the dark to 2.0 m; a hit at `plate`. 50, 52.5 and 55 three knocks on iron. 60 to 68 it goes up to 4.9. `lie` 80: in on him, (0, 1.0, 6.1), red from the sides, all else going down to 100.
+  - **`fall` 100:** it lets go, and lands at 100.9. The music is cut dead from 100 to 101.25: the only sound is iron on iron, as big as there is, AT 100.9, with a shake of the light and dust (no smoke between the house and the plate: the house has to see that nobody leaves). Then light on the plate only. 105 and 106.5 two knocks, and no answer.
+  - `rise` 109 to 116.5: under it on the anvil a flat red jacket, (0, 0.9, 6.1): a tight spot from 110. Nothing at all on the top of the plate before 119.7: people in the balcony look down on it. `top` 120: everything up on him, standing at (0, 6.3, 5.8); a hit, sparks. `down` 126 to 134.
+  - From `end` + 5 to fa-03 19 people and iron cross behind the eye cloth: no light upstage of it. `rig.load` is 1 from 0 to fa-03 9.
+- **fa-03b, The Big Ace.** The card is 4.6 wide and 6.5 high at z 4.83, straight behind the eye cloth's line: flat light from the front, no hard side light on it, no movers through it. The two booths of fa-03 stand where they were, at (-4.5, 6.4) and (4.75, 6.2), for the whole number: dark, their bulbs out. 15.8 to 24 it comes down; `touch` 48; `tear` 64 to 68.4 it comes down in strips (paper tearing, eight times); `torn` 72, light into the box. 79 to 85 a spot on the corner as it is taken out at (1.9, 1.0, 4.4) and given to the guest at (3.1, 2.7), and on that guest until `fit`. `whole` 96 (95.4 to 97) it is drawn up at a stroke: a hit, all up. `fit` 112 the spot on (1.9, 0.7, 5.7), and a hit.
+  - Nothing may light the inside of the box from above or behind between 15 and 72 or from 84 to 95. Behind the eye cloth from 0 to 15 and from `end` + 9: no light behind the black, `back.low` is up.
+- **fa-04b, The Dark Glass, is made by the light and by nothing else.** There is no glass in the frame at (0, 5.6), which stands 10 degrees off square. Two tight lights behind it, from above and a little in front, each a pool no wider than 1.2 m and no spill: LEFT of the post for the house (x 0.3 to 1.2, z 6.3 to 7.2) and RIGHT of it (x -0.3 to -1.3, z 6.0 to 6.7), up to 1.85 high. `company.evening` has it as `X.glass.lit(E)`: 'L', 'R', 'LR' or ''. Left from `on` - 0.5; then as she passes the post the lit one snaps out about a second before each `swap`, and the other snaps up ON the `swap`: right at 60, left at 80, right at 100, left at 120; both from `leave`. Never both before that.
+  - From 20 to `end` nothing else upstage of z 5.8: no floor battens, booms, backs, haze light or spill from the front. People cross there in the dark, one of them in red.
+  - On her, at z 4.5: from the sides, across the stage, soft and low; nothing from the front that carries on through the frame. At `step` 140 everything up on whoever comes out, at (0.95, 5.2) and then down to z 2.6; a hit on each `swap` by sound, not by light on the stage.
+  - Behind the eye cloth to 20 and from fa-05 0 to 10, `back.low` is up: no light behind the full black, the dock's door shut, `dock.mask` stays up.
 - **fa-05:** the case at (0, 6.3) bright from all sides; a hit on each `blade1` to `blade10` (every two bars) and at `open`, `shut2`, `lid`.
 - **fa-06:** the silk box stands at x 1.85 from the first second, drawn up. NO light on it from behind or above, and none inside, until `reveal`: a shadow on it would tell. Nobody mentions it. Everything is on the cage at (-4.5, 6.4) and up where it hangs. At `bang` a white flash on the cage and a blink of the rest; at `horn` the car's own headlamps; at `reveal` the whole rig.
 
@@ -209,7 +259,7 @@ Every old cue of fa-08, fa-09 and fa-11 is gone (`lift1`, `blade1` …, `got1`, 
 
 **Light**
 - **fa-08:** the two tables end to end at z 5, bright from the front. Hits at `shut`, `feet`, `part`, `join`, `open`, `button`. From `feet` on, a light on each end: a head and hands at x 1.2, two feet at x -1.2, and after `part` at x 2.9 and -2.9. The feet go all the way round from `round`, 15 s.
-- **fa-09:** he is loaded with the cannon side on to the house (yaw 0) and it is swung round to aim from `tilt` to `tilted`, when he has gone. From `climb` + 5 to `wave` he lies head and shoulders out of the mouth of it, at (2.9, 1.2, 6.4), one arm up and waving: a spot tight on that, please, for the house has to know he is in there. Hits at `fuse` and `bang`; at `bang` a white flash at the muzzle (`muzzleOf()` gives it), smoke, and everything up on the target at (4.75, 1.2, 8.3) 0.3 s after. Nothing may light the gap between the cannon and the target from `wave` + 1.3 to `bang`.
+- **fa-09:** he is loaded with the cannon's mouth turned 38 degrees towards the house (`LOAD` in plan.js) and it is swung round to aim from `tilt` to `tilted`, when he has gone. From `climb` + 5 to `wave` he lies head and shoulders out of the mouth of it, at (2.2, 1.3, 4.6), one arm up and waving: a spot tight on that, please, for the house has to know he is in there. Hits at `fuse` and `bang`; at `bang` a white flash at the muzzle (`muzzleOf()` gives it), smoke, and everything up on the target at (4.75, 1.2, 8.3) 0.3 s after. Nothing may light the gap between the cannon and the target from `wave` + 1.3 to `bang`.
 - **fa-10:** the talk is before the eye cloth now. As it was from `behind` on, at the new seconds.
 - **fa-11:** the house lights a third up on the front rows from `ask` to `show` (three guests, all on the wagon's aisle: v13, v8, v12) and again from `give` to `button`. The machine's own lamps from `cloth`. At `flash` a white flash, and the sparks C1 to C4. From `film` the stage is dark but for the screen. At `back`, which is the film's last frame, a follow spot on the last house-right door, portal 13, contract (-25.7, 5.4, -28.8), and then on the four all the way down the aisle to the stage: they start 0.9 s apart. From `lower` the chest, at (2.4, y, 1.32).
 - **fa-12:** a second silk goes up at `again` and falls at `snap`. Until `snap` NO light on it from behind or inside. Nobody comes from behind the black any more.

@@ -9,11 +9,11 @@
    THE FRAME of every position is the contract frame: x stage right + (the audience's left), y over the deck, z upstage +.  No timers. */
 import { ramp, CHANNELS } from '../visiting-show/light-kit.js';
 import { Player } from '../visiting-show/player.js';
-import { night, fill, seatOf } from './night.js'; import { LATE } from './track.js'; import { Speech } from './speech.js'; import { hit, HOUSE, Beds, readyEngine } from './sfx.js';
+import { night, fill, seatOf } from './night.js'; import { LATE } from './track.js'; import { Speech } from './speech.js'; import { hit, HOUSE, Beds, readyEngine, SOUNDS } from './sfx.js';
 import { Underscore, checkUnderscore } from './underscore.js';
 import { Card, checkCard } from './card.js'; import { lightAt as light, sourcesOf, applyLamps, checkLight } from './light.js';
 import { buildStub, stubCompany } from './stub.js';
-export { CHANNELS, seatOf, sourcesOf, applyLamps, stubCompany }; export const stubSet = (ctx, D) => buildStub({ THREE: ctx.THREE, D });
+export { dust } from './dust.js'; export { CHANNELS, seatOf, sourcesOf, applyLamps, stubCompany }; export const stubSet = (ctx, D) => buildStub({ THREE: ctx.THREE, D });
 
 // ---------------------------------------------------------------- THE EVENING
 /* BEFORE THE SHOW: half an hour of business, of which the house sees a few minutes, round and round (loop). Everybody is where they were at each of the joins (joins: [from, to]), so that nobody
@@ -87,10 +87,11 @@ export class Show extends Player {
 
 // ---------------------------------------------------------------- THE SHOW'S OWN CHECK (pure: no page needed)
 export function check(D) {
-  const fails = [], bad = (ok, s) => { if (!ok) fails.push(s); }; bad(D.items.length === 15, `${D.items.length} numbers (15 expected, the link and the bows among them)`);
+  const fails = [], bad = (ok, s) => { if (!ok) fails.push(s); }; bad(D.items.length === 18, `${D.items.length} numbers (18 expected, the link and the bows among them)`);
   for (const s of D.scenes) for (const [k, v] of Object.entries(s.cues)) bad(v >= 0 && v <= s.seconds, `${s.id}: cue ${k} outside it`);
   for (const c of D.clips) bad(D.clips.every(o => o === c || o.P0 >= c.P0 + c.len - .001 || o.P0 + o.len <= c.P0 + .001), `${c.id}: two recordings at once`); for (let i = 1; i < D.says.length; i++) bad(D.says[i].P >= D.says[i - 1].P + D.says[i - 1].len - .001, `two people speak at once at ${D.says[i].P.toFixed(0)} s`);
   { const q = checkUnderscore(D, at, QUIET); bad(q.pass, `the music under the show: ${q.fails.join('; ')}`); }
+  for (const f of D.fx) bad(!!SOUNDS[f.what.split(':')[0]], `no sound called "${f.what}"`);
   { const q = checkCard(); bad(q.pass, `the audience's card: ${q.bad.join('; ') || 'not everybody comes to the same picture'}`); }
   const L = checkLight(D, { at, pictureAt }); fails.push(...L.fails);
   const it = D.byId.get('fa-07'), c = D.scenes.find(s => s.id === 'fa-07').cues, o = lightAt(D, it.P + (c.dark + c.music) / 2); bad(o.level < 1e-6 && o.house === 0 && pictureAt(D, it.P + c.dark + .1).level === 0, 'Act Two: the dark before the band is not dark'); bad(D.clips.some(q => Math.abs(q.P0 - it.P - c.dark - 1) < .01), 'Act Two: the band does not come in a second after the dark');

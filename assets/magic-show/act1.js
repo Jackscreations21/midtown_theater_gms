@@ -1,7 +1,7 @@
 /* THE FIFTH ACE: THE BLOCKING, ACT ONE  (assets/magic-show/act1.js). BUILDERS ONLY. Who goes where, when, by which way, and what their hands do: written as code against the sets' marks and
    the engine's cues, so new timings move it. X: { EV, P (the lines), e(scene, t), c(scene, cue, d), prop(name, …) } from evening.js. */
 import { F, toward, downTo, upFrom, seatWay, DESK, PACE } from './track.js';
-import * as PLAN from './plan.js'; import { intro, link } from './intro.js'; import { cardHouse } from './house.js'; import { booths } from './booths.js'; import { fullHouse } from './case.js'; import { liftHome, strike } from './lifthome.js';
+import * as PLAN from './plan.js'; import { intro, link } from './intro.js'; import { cardHouse } from './house.js'; import { tenTons } from './press.js'; import { bigAce } from './ace.js'; import { booths } from './booths.js'; import { fullHouse } from './case.js'; import { darkGlass } from './darkglass.js'; import { liftHome, strike } from './lifthome.js';
 const D2 = PLAN.DIM.deck2.y, U = -5.34, PI = Math.PI;
 export const BELOW = x => [[x, U, 15.0], [11.8, U, 15.0], [11.8, U, 7.4], [11.46, U, 7.4], [6.6, D2, 7.4], [6.1, D2, 7.4]];
 export const ON_T1 = { silas: 0.95, cass: 0.32, augustin: -0.32, ren: -0.95 };
@@ -25,8 +25,12 @@ export function act1(X) {
   intro(X, X.night, X.opt);
   // ---- 2
   cardHouse(X);
+  // ---- 2b
+  tenTons(X);
   // ---- 3
   booths(X);
+  // ---- 3b
+  bigAce(X);
   // ---- 4
   const s4 = 'fa-04', TB = PLAN.PLACE.tableHome; augustin.to(e(s4, -7), 1.7, 3.0, { f: PI, front: 4.2, v: 1.25 }); augustin.do(augustin.T, 'fa-bow-big'); augustin.do(e(s4, 3.5), 'fa-ask-both').do(e(s4, 9), 'fa-ask', 'pip').do(e(s4, 14), 'talk-proud', 'pip').do(e(s4, 22), 'shrug', 'pip').do(e(s4, 26), 'fa-ask', 'pip').do(c(s4, 'cross', -13), 'fa-ask', 'pip');
   pip.do(e(s4, -3.1), 'fa-stoop', null, { k: 0.8 }).do(e(s4, -1.2), 'idle', null, { k: 0.8 }); pip.to(e(s4, 0.5), -3.2, 3.3, { f: F(-30), front: 4.2 }); pip.do(pip.T, 'fa-eat', 'augustin', { k: 1.0 }).do(e(s4, 12), 'shrug', 'augustin').do(e(s4, 17), 'fa-eat', 'augustin').do(e(s4, 24), 'fa-step', 'augustin', { rate: 0.73 }).do(e(s4, 29), 'fa-eat', 'augustin').do(c(s4, 'cross', -14.6), 'idle'); pip.to(c(s4, 'cross', -13.6), -0.1, TB[1] - 0.72, { f: PI, skip: ['table'] });
@@ -34,11 +38,14 @@ export function act1(X) {
   pip.ride(c(s4, 'rise1', -0.2), c(s4, 'down1', 8.2), 'lifter'); pip.do(c(s4, 'down1', 2), 'fa-lie', null, { k: 2 }); const bed = c(s4, 'rise2', -20); pip.ride(bed - 0.2, c(s4, 'gone', 2.0), 'bed'); pip.do(bed - 0.1, 'fa-fold', null, { k: 1.6 });
   { const T = c(s4, 'gone', 2.0), w = PLAN.PLACE.tableWing; pip.do(T, 'fa-stoop', null, { k: 1.6 }); pip.move(T, 1.9, [w[0], 0.60, w[1] + 0.2], 0); pip.move(T + 1.9, 1.5, [w[0], 0, w[1] + 0.84], 0); pip.do(T + 2.6, 'idle', null, { k: 0.8 }); pip.along(T + 3.45, [[-13.0, 0, w[1] + 0.35], [-13.7, 0, 5.03], [-15.65, 0, 5.05], [-15.65, 0, 9.4], [-15.2, 0, 12.4], [-11.4, 0, 12.8], [11.4, 0, 12.8], [13.82, 0, 12.3], [13.82, 0, 4.95]], { v: 2.9 }); pip.to(pip.T, 8.3, 4.85, { v: 1.9, max: 2.9, f: F(60) }); if (pip.T > c(s4, 'entrance', -3.6)) X.notes.push(`pip: ${(pip.T - c(s4, 'entrance', -3.6)).toFixed(1)} s late for the entrance`); pip.do(pip.T - 1, 'fa-broom-carry'); }
   augustin.to(c(s4, 'cross', -9), 1.9, 5.1, { f: F(30) }); augustin.do(augustin.T, 'fa-ask', 'pip'); augustin.to(c(s4, 'cross', -1.5), 0.95, TB[1] + 0.75, { f: PI, skip: ['table'], v: 1.0 }); augustin.do(augustin.T, 'fa-pass', 'pip'); augustin.do(c(s4, 'rise1', -2), 'fa-raise', 'pip'); augustin.to(c(s4, 'rise1', 16.5), 1.85, 5.25, { f: F(20), skip: ['table'] }); augustin.do(augustin.T, 'fa-raise', 'pip');
+  augustin.do(c(s4, 'lie', 4.5), 'fa-empty', 'pip', { k: 0.8 }).do(c(s4, 'lie', 9.5), 'fa-pass', 'pip');
   X.hoop(c(s4, 'hoop')); augustin.do(c(s4, 'down1', -2), 'fa-raise', 'pip').do(c(s4, 'down1', 9), 'fa-ask', 'nell'); augustin.to(c(s4, 'down1', 10), 1.9, 5.2, { f: F(20) }); augustin.do(augustin.T, 'fa-pass').do(c(s4, 'silk', 5), 'fa-pass'); augustin.along(c(s4, 'silk', 9), [[1.1, 0, 4.7], [-1.9, 0, 4.9]], { f: F(-20), v: 0.7 }); augustin.do(augustin.T, 'fa-pass').do(augustin.T + 3.2, 'fa-point-high'); augustin.along(c(s4, 'rise2', -11), [[0, 0, 4.6], [1.9, 0, 5.2]], { f: F(20), v: 0.55 }); augustin.do(c(s4, 'rise2', -2.4), 'fa-raise', [0, 2.2, 6.3]); augustin.along(c(s4, 'gone', 1), [[1.95, 0, 6.3], [1.4, 0, 7.4], [-1.4, 0, 7.4], [-1.95, 0, 6.2], [-1.3, 0, 5.1]], { f: toward(-1.3, 5.1, 0, 6.3), v: 0.5 }); augustin.do(augustin.T, 'fa-raise', [0, 2.2, 6.3]); augustin.to(c(s4, 'pull', -9), 0.75, 5.55, { f: toward(0.75, 5.55, 0.4, 6.3) }); augustin.hand(c(s4, 'pull', -1.6), c(s4, 'pull', 2.4), 'R', [0.55, 1.95, 5.95], { f: [0, 1, 0.3], ease: 0.9 }); augustin.turn(c(s4, 'pull', 2.5), F(20), 1.1); augustin.do(c(s4, 'pull', 2.2), 'fa-ta', null, { k: 0.8 }).do(c(s4, 'entrance', 1), 'idle', 'pip').do(c(s4, 'entrance', 7), 'fa-ask', 'pip').do(c(s4, 'entrance', 10), 'fa-bow-big'); augustin.to(c(s4, 'set', 2), 8.6, 5.0, { behind: undefined });
   pip.to(c(s4, 'entrance', -3.4), 6.3, 4.9, { f: F(60), v: 1.2 }); pip.do(pip.T, 'fa-broom-lean', [0, 1.5, -8]).do(c(s4, 'entrance', 9), 'shrug', 'augustin').do(c(s4, 'entrance', 13), 'fa-broom-carry'); pip.to(c(s4, 'set', 1), 8.5, 4.85, {});
   // (their hands on the table are jobs of evening.js; here: the cloth laid, the hoop taken)
   nell.to(e(s4, 1), -8.5, 5.2, { behind: 4.75 }); X.nellReady = nell.T; otis.to(e(s4, 3.5), -8.8, 4.85, { at: 1, behind: 4.75 }); nell.to(c(s4, 'cross', -11), 2.9, 5.5, { f: F(40) }); otis.to(c(s4, 'cross', -12), -2.9, 5.5, { f: F(-40) }); for (const [t, a] of [[c(s4, 'rise1', 16), 0], [c(s4, 'down1', -9), 0], [c(s4, 'tableOff'), 1]]) { X.own('table', s4, t - e(s4), ['nell', 'otis']); if (!a) { nell.to(nell.T + 0.4, 2.9, 5.5, { f: F(40), skip: ['table'] }); if (t > c(s4, 'hoop')) { nell.to(c(s4, 'silk', -5), 1.3, 5.45, { f: 0, skip: ['table'] }); nell.do(c(s4, 'silk', -1), 'fa-rod', [0, 0.8, 6.3], { k: 0.8 }).do(c(s4, 'silk', 3), 'idle'); nell.to(c(s4, 'silk', 5), 2.9, 5.5, { f: F(40), skip: ['table'] }); } otis.to(otis.T + 0.4, -2.9 - 0.9, 5.5, { f: F(40), skip: ['table'] }); } }
   nell.to(nell.T + 0.3, -8.6, 5.2, {}); otis.to(otis.T + 0.3, -8.8, 5.9, {});
+  // ---- 4b
+  darkGlass(X);
   // ---- 5
   fullHouse(X);
   // ---- the link

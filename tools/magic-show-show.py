@@ -47,16 +47,31 @@ scene('fa-02', 1, 'The House of Cards', 140,
       [(2, 'cass', 'Where I come from, people will tell you never to build on cards.')],
       [], [[17.2, 'clap:2'], [51.4, 'boom'], [51.9, 'gasp'], [53, 'clap:7'], [85.7, 'boom'], [86.3, 'gasp'], [89, 'laugh'], [120.2, 'clap:7']], [], [])
 # THE TWO BOOTHS, to `trance` from second 0 (100 a minute, a bar 2.4 s): a phrase is 19.2 s. Shut for eight bars, then six, then three and six; the cloth goes at the first phrase
+# TEN TONS, to `iron` from second 0 (96 a minute, a bar 2.5 s): the cloth at 20, a hit every 20 after it; it falls at 100, into silence, and the music comes back at 101.25
+scene('fa-02b', 1, 'Ten Tons', 169,
+      {'cloth': 20, 'posts': 24, 'plate': 40, 'rap': 50, 'up': 60, 'lie': 80, 'fall': 100, 'rise': 109, 'top': 120, 'down': 126, 'button': 140, 'end': 143},
+      [(3, 'ren', 'Ten tons. Four metres. I did ask for a pillow.')],
+      [], [[7.5, 'laugh'], [50, 'knock'], [52.5, 'knock'], [55, 'knock'], [100.9, 'slam'], [101, 'gasp'], [105, 'knock'], [106.5, 'knock'], [117, 'gasp'], [120, 'spark:3'], [120.3, 'gasp'], [121, 'clap:6'], [140.3, 'clap:8'], [149, 'laugh']], [], [])
 scene('fa-03', 1, 'A Change of Mind', 116,
       {'cloth': 19.2, 'shut1': 38.4, 'open1': 57.6, 'shut2': 62.4, 'open2': 76.8, 'shut3': 81.6, 'gone': 88.8, 'both': 96, 'button': 100.8, 'end': 103},
       [(2.4, 'silas', 'Pip is thinking one thing. I am thinking another. Shall we swap?')],
       [], [[14.6, 'laugh'], [57.8, 'gasp'], [58.6, 'clap:3'], [77, 'gasp'], [77.8, 'clap:3'], [89, 'gasp'], [96.2, 'gasp'], [97, 'clap:8']], [], [])
+# THE BIG ACE, to `brass` from second 0 (120 a minute, a bar 2.0 s): the cloth at 16, the card is touched at 48, goes at 64, comes again at 96, and the piece goes home at 112
+scene('fa-03b', 1, 'The Big Ace', 154,
+      {'cloth': 16, 'round': 32, 'touch': 48, 'ready': 56, 'tear': 64, 'torn': 72, 'piece': 78, 'give': 84, 'whole': 96, 'fit': 112, 'button': 124, 'end': 127},
+      [(3, 'cass', "Pick a card. It's quite all right, I only brought the one.")],
+      [], [[8, 'laugh'], [64, 'rip'], [64.8, 'gasp'], [72.4, 'laugh'], [95.5, 'whoosh'], [97, 'gasp'], [98, 'clap:5'], [112.3, 'gasp'], [113, 'clap:7'], [124.3, 'clap:8']], [], [])
 # THE LIGHTEST SLEEPER, to `soar` from second 0 (88 a minute, a bar 2.727 s, a phrase 21.818): the silk goes up at the ninth phrase and is pulled at the eleventh
 B4 = 30 / 11
 scene('fa-04', 1, 'The Lightest Sleeper', 276,
       {'ask': 0, **{k: round(n * B4, 2) for k, n in {'cross': 18, 'lie': 20, 'rise1': 28, 'hoop': 38, 'down1': 54, 'silk': 60, 'rise2': 72, 'pull': 88, 'entrance': 90, 'set': 94}.items()}, 'roll1': round(28 * B4 + 16, 2), 'tableOff': round(72 * B4 + 5, 2), 'gone': round(72 * B4 + 15, 2)},
       [(3, 'augustin', 'I require somebody of no importance.'), (9, 'pip', "I'm on my break."), (58, 'augustin', 'Lighter. Lighter. Think of nothing.'), (65, 'pip', 'Easy.'), (246.5, 'pip', 'Has anyone seen my sandwich?')],
       [], [[11, 'laugh'], [67, 'laugh'], [80, 'gasp'], [134, 'clap:4'], [202, 'gasp'], [240.3, 'cloth'], [241, 'gasp'], [250, 'clap:9']], [(24, 24, 'wind'), (57, 101, 'box')], [])
+# THE DARK GLASS, to `mirror` from second 0 (72 a minute, three in a bar, a bar 2.5 s): the cloth at 20, somebody else in the glass at 60, 80, 100 and 120, out of it at 140
+scene('fa-04b', 1, 'The Dark Glass', 173,
+      {'cloth': 20, 'on': 30, 'swap1': 60, 'swap2': 80, 'swap3': 100, 'swap4': 120, 'leave': 125, 'step': 140, 'button': 160, 'end': 163},
+      [(4, 'silas', 'Look into a glass for long enough, and it looks back.')],
+      [], [[60.4, 'gasp'], [80.4, 'gasp'], [81.5, 'clap:3'], [100.4, 'gasp'], [120.4, 'gasp'], [127.5, 'gasp'], [140.5, 'gasp'], [141.5, 'clap:6'], [160.3, 'clap:9']], [], [])
 # TEN CARDS, to `swagger` from second 0 (a bar 2.143 s, a phrase 17.143): the cloth at the first phrase, a card every two bars, the front open on a bar, the lid at the eighth phrase
 B5 = 15 / 7
 scene('fa-05', 1, 'A Full House', 160,

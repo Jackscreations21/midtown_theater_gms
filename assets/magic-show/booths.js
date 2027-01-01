@@ -5,8 +5,8 @@ import { F, toward } from './track.js'; import * as PLAN from './plan.js';
 const PI = Math.PI, D2 = PLAN.DIM.deck2.y, AX = -4.5, AZ = 6.4, BX = 4.75, BZ = 8.85;
 export function booths(X) {
   const { P, e, c } = X, S = 'fa-03', t = (k, d = 0) => c(S, k, d), { silas, pip, nell, otis, c1, c2, c3, c4, c5, c6, c7, c8 } = P, go = (p, T, pts, o) => p.along(Math.max(T, p.T), pts, o);
-  // ---- the change behind the cloth: the booths on, the card house off
-  const S2 = 'fa-02', d2 = d => c(S2, 'end', d) - e(S2); X.own('boothB', S2, d2(9.6), ['c1', 'c3']); X.own('boothB', S, 0, ['c1', 'c3']); X.own('boothA', S2, d2(11.4), ['c7', 'c8']); X.own('boothA', S, 0.8, ['c7', 'c8']); X.own('houseL', S, 5.5, ['c2', 'c4']); X.own('houseR', S, 7.2, ['c5', 'c6']);
+  // ---- the change behind the cloth: the booths on, the card house across behind them
+  const S2 = 'fa-02', d2 = d => c(S2, 'end', d) - e(S2); X.own('houseL', S, 0, ['c2']); X.own('boothB', S, 0.3, ['c1', 'c3']); X.own('houseR', S, 0.6, ['c5']); X.own('boothA', S, 1.6, ['c7', 'c8']); void d2;
   c1.to(c1.T + 0.3, 9.4, 8.2, { at: 1, v: 1.7 }); c3.to(c3.T + 0.9, 9.9, 8.9, { at: 1, v: 1.7 }); c7.to(c7.T + 0.3, -9.9, 5.0, { at: 1 }); c8.to(c8.T + 0.9, -8.9, 4.8, { at: 1 }); [[c2, -9.6, 8.2], [c4, -10.3, 8.9], [c5, -8.95, 8.35], [c6, -9.5, 8.85]].forEach(([p, x, z], i) => p.to(p.T + 0.3 * i, x, z, { at: 1, v: 1.5 }));
 
   // ---- before the cloth, eight bars: Pip does this and that, and she does it with Pip, to the beat, behind Pip's back
