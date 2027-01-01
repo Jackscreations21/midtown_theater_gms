@@ -238,6 +238,7 @@ compare the *same* production across stages instead.
 - **Out of the menu**, at his word: Double, Double and The Worst-Kept Secret. The shows themselves are untouched.
 - **Music, voices, ushers**: original pieces under everything that has no recording (`underscore.js`), on, off and how loud in the Show panel; Cass British; three ushers keep the foyer's card tables.
 - **The introductions again**, at his word faster: two and a half minutes, one after another to their own music, ending with his line. The four recast: the mentalist is the only woman.
+- **Chairs over the orchestra pit**, at his word: the hall's seating wagon on the lift, 81 more seats for the audience, everybody from the house up the hall's own stair.
 - Judged from stills and measurements only: nobody has watched or heard it from beginning to end.
 
 ## DONE 2026-12-31: Double, Double on the Van Wezel's stage, the sets and the engine (#232 and its wiring)

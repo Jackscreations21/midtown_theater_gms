@@ -42653,7 +42653,7 @@ function escFloors() {
 }
 function escTick(dt) {
   if (!ESC.on || !ESC.plan) return false; const p = camera.position;
-  if (!ESC.C) { if (!ESC.load) { const [x, z] = escL(p.x, p.z), dx = Math.max(-x, 0, x - 50.6), dz = Math.max(-z, 0, z - 40); if (Math.hypot(dx, dz) < ESC.near && stBuilt && ((stBuilt.shown && stBuilt.where !== 'in') || escWhere(p)) && !BOOT.on) { ESC.load = escStart().catch(e => { ESC.err.push(e.message); console.error('the trapdoor: failed to start —', e); }); } } return false; }
+  if (!ESC.C) { if (!ESC.load) { const [x, z] = escL(p.x, p.z), dx = Math.max(-x, 0, x - 50.6), dz = Math.max(-z, 0, z - 40); if (Math.hypot(dx, dz) < ESC.near && stBuilt && ((stBuilt.shown && stBuilt.where !== 'in') || escWhere(p)) && !BOOT.on && !wwShowing()) { ESC.load = escStart().catch(e => { ESC.err.push(e.message); console.error('the trapdoor: failed to start —', e); }); } } return false; }
   if (ESC.tower && (ESC.fm = (ESC.fm || 0) + dt) > 1) { ESC.fm = 0; escFloors(); }
   if (ESC.kartMenu && (ESC.km = (ESC.km || 0) + dt) > 0.5) { ESC.km = 0; ESC.kartMenu(); }
   const r = ESC.C.tick(dt), v = ESC.view; if (v) { camera.position.set(...v.eye); camera.fov = v.fov || ESC.fov; camera.lookAt(...v.to); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); return true; } return r;
@@ -46706,6 +46706,10 @@ function wwFoyerHit(ox, oy, oz, dx, dy, dz, far) {
     const px = ox - T.at[0], pz = oz - T.at[2]; if (px * px + pz * pz > (far + 2) ** 2) continue; const c = Math.cos(T.yaw), s = Math.sin(T.yaw), O = [px * c - pz * s, oy - T.at[1] - T.size[1] / 2, px * s + pz * c], D = [dx * c - dz * s, dy, dx * s + dz * c]; let a = 0, b = far;
     for (let k = 0; k < 3 && a <= b; k++) { const h = T.size[k] / 2; if (Math.abs(D[k]) < 1e-9) { if (Math.abs(O[k]) > h) b = -1; continue; } const u = (-h - O[k]) / D[k], v = (h - O[k]) / D[k]; a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); } if (a <= b && a < best) best = a; } return best;
 }
+/* A VISITING SHOW IS PLAYING IN FRONT OF HIM: what the rest of the town builds in the background a minute or so after the page comes in (the Trapdoor and its people) waits for it. It came to a quarter of a
+   second in one frame, wherever the show was. Before the show, in the intermission, or as soon as he leaves the hall, it goes on */
+function wwShowing() { return !!(WW.on && WW.phase === 'on' && WW.show && WW.show.mode === 'play' && (!vwBack || vwBack.shown)) && WW.show.state().part !== 'interval'; }
+window.midtownHoldWork = () => wwShowing();   // (asked by assets/city/people.js and assets/trapdoor/venue.js)
 const wwCrowd = () => (vwAud ? vwAudCounts(vwAud)[0] : 0);    // how many are in their seats
 // the sound's context: THE SOUND OF THE PLACE's once it runs (the show is heard as the hall sounds from where he stands), else one of its own
 function wwSoundCtx() {
@@ -46856,7 +46860,7 @@ function wwPitSeats(on) {
   const A = vwAud; if (!A || !!A.pit === !!on) return; const z = new THREE.Matrix4().makeScale(0, 0, 0);
   if (!on) {
     const gone = new Set(A.pit.people); for (const p of gone) { if (p.spot) { p.spot.taken = null; p.spot = null; } for (const m of A.seat) m.setMatrixAt(p.seat, z); } A.next -= A.people.slice(0, A.next).filter(p => gone.has(p)).length; const keep = L => { if (L) L.splice(0, L.length, ...L.filter(p => !gone.has(p))); };
-    keep(A.people); keep(A.orig); keep(A.waiting); keep(A.lobby); for (const l of A.lanes) keep(l.list); for (const E of A.gates) keep(E.list); A.outOrder = null; A.intPlan = null; A.seats.length = A.pit.seats; A.rows.length = A.pit.rows; for (const k of [...A.aisle.keys()]) if (+k.split('|')[2] >= A.pit.rows) A.aisle.delete(k); A.pit = null; if (A.limit != null) A.limit = Math.min(A.limit, A.people.length); A.seatedDirty = A.dirty = true; requestRender(); return;
+    keep(A.people); keep(A.orig); keep(WW.keptOut); keep(A.waiting); keep(A.lobby); for (const l of A.lanes) keep(l.list); for (const E of A.gates) keep(E.list); A.outOrder = null; A.intPlan = null; A.seats.length = A.pit.seats; A.rows.length = A.pit.rows; for (const k of [...A.aisle.keys()]) if (+k.split('|')[2] >= A.pit.rows) A.aisle.delete(k); A.pit = null; if (A.limit != null) A.limit = Math.min(A.limit, A.people.length); A.seatedDirty = A.dirty = true; requestRender(); return;
   }
   const P = WW.pitMod.PIT, [cx, cz] = VWA.c, rnd = vwAudRng(VWA.seed + 77), pick = a => a[Math.floor(rnd() * a.length)], [wl, ws] = VWA.ways.waves, people = [], X = 70.1, c = new THREE.Color(), near = A.rows[0]; A.pit = { seats: A.seats.length, rows: A.rows.length, people };
   for (const q of P.rows) {

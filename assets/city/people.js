@@ -147,7 +147,9 @@ export function peopleLib() { return LIB; }
 const whole = g => { let q; while (!(q = g.next()).done); return q.value; };
 const covered = () => typeof document !== 'undefined' && ['load', 'side-card'].some(i => { const e = document.getElementById(i); return e && !e.hidden; });
 const nextFrame = () => new Promise(r => { requestAnimationFrame(r); setTimeout(r, 250); });
-async function sliced(g) { let q, t = performance.now(); while (!(q = g.next()).done) if (performance.now() - t > (covered() ? 40 : 7)) { await nextFrame(); t = performance.now(); } return q.value; }
+// (holding: the page asks for no such work just now, while a show plays in front of him: midtownHoldWork, midtown.html, wwShowing)
+const holding = () => { const h = globalThis.midtownHoldWork; return !!(h && h()) && !covered(); };
+async function sliced(g) { let q, t = performance.now(); while (!(q = g.next()).done) if (performance.now() - t > (covered() ? 40 : 7)) { do await nextFrame(); while (holding()); t = performance.now(); } return q.value; }
 
 // everybody who asks while it loads waits for the same one, and nobody is given it half made
 export function loadPeople(opts = {}) { return LIB ? Promise.resolve(LIB) : LOADING ??= loadLib(opts).finally(() => { LOADING = null; }); }

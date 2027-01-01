@@ -3925,3 +3925,4 @@ include the place a failure would show — the corridor behind the house, not on
 - **The hall is "dark" while a visiting show is on** (`opDark('vw')` is `'struck'`), and its day (`UDAY`) stands still: what has to follow the day there reads the timetable and the clock (`undPerfList`, `hsNowMs`), not `undDayNowMin`.
 - **A cloned material must not chain the old `onBeforeCompile`**: the page wraps every material's for its own light, and a wrapped one wrapped again declares its varyings twice ("redefinition").
 - **The audience's `p.pos` is worked out only while it is drawn.** Anything that asks where somebody is off the picture calls `vwAudWhere(A, p, p.pos)` first.
+- **A long frame in a show may not be the show's.** Profile it twice in one page: what is gone the second time was background building elsewhere (here the Trapdoor's people). `window.MIDTOWN` is made again late in the load: a function put on it earlier is lost.

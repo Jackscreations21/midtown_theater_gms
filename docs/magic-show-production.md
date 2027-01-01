@@ -76,7 +76,7 @@ are across, at most about a minute, and says so; then the last of it is played o
 
 Room is made in the hall's floor and understage for the set (`visit.cuts`, `visit.clear`) and put back afterwards. The walls and the arch are dressed (`house-dressing.js`, `docs/magic-show-scenery.md`); in a blackout its glimmer goes out too.
 
-The forestage lift stands level with the stage (`visit.forestage`), its stair rolled in. Four pairs of the hall's legs fly out to their high trims and come back afterwards (`visit.flies`). The street signs name the show.
+The orchestra lift stands at the stalls' level with the hall's own seating wagon on it and the stair to the stage rolled out (`visit.pit`, `wwPit`): four rows more, 85 chairs, 81 of them the audience's. Put back as it was after the show. Four pairs of the hall's legs fly out to their high trims and come back afterwards (`visit.flies`). The street signs name the show.
 
 ## The audience and the company's own seats
 
@@ -85,6 +85,11 @@ Fourteen of the company sit in the house, each in a real seat of the hall's (`ww
 ## Doors
 
 The hall's own doors open for the company as they come to them and shut behind them (`wwDoors`). `await MIDTOWN.fifthAce.ways()` walks every step they take away from the stage against the hall's walls, doors and floors, and lists what is wrong.
+
+## Nothing else is built while it plays
+
+A minute or so after the page comes in the town builds the Trapdoor and its people in the background, a quarter of a second in one frame at worst. While a visiting show plays in front of him that waits (`wwShowing`, `midtownHoldWork`); before the show, in the
+intermission and once he leaves the hall it goes on.
 
 ## Checks
 
