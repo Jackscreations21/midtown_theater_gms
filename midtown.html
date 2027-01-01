@@ -45531,8 +45531,8 @@ function loPlanCtx(dir, look, src) {
 }
 // ---- THE LANES, and the plan put together
 const LO_STAIR = { x: 69.25, top: 0.55, lip: -0.15, foot: -1.95, on: -2.6 };   // the stage stair on the lift (house right): its line, its top on the deck, the lip, its foot, a step onto the lift
-function loLanes(dir, look) {
-  const C = loPlanCtx(dir, look); if (!C) return null;
+function loLanes(dir, look, src) {
+  const C = loPlanCtx(dir, look, src); if (!C) return null;
   const { P, man, out, tr, seg, pool, stand, walk, moveJob, standby, liftTop } = C, S = vwStore.api, sp = S.spec, deck = VWS.deck;
   const step = (t, name) => P.steps.push({ t, name });
   const items = id => tr(id);
@@ -45583,9 +45583,9 @@ function loLanes(dir, look) {
     for (const it of pitBig) { const T = items(it.id); T.cur.onLift = false; T.cur.level = 'deck'; }
     tP = t; return t;
   };
-  const propsLoads = (t) => {
+  const propsLoads = (t, only) => {
     // stage props in loads of up to the slots free on the lift, each carried on by one of the crew; down; shelved; up again
-    const list = props.slice().sort((a, b) => items(a.id).cur.F.p.x - items(b.id).cur.F.p.x); let k = 0, trip = 1;
+    const list = (only || props).slice().sort((a, b) => items(a.id).cur.F.p.x - items(b.id).cur.F.p.x); let k = 0, trip = 1;
     // the lift's slots clear of the pit's big things still on it (the deck crew take them off when the stage lets them by)
     const bigs = pitBig.map(it => loBoxF(it, items(it.id).cur.F)), free = slots.filter(s => !bigs.some(b => s[0] > b[0] - 0.75 && s[0] < b[1] + 0.75 && s[1] > b[2] - 0.65 && s[1] < b[3] + 0.65)), sl0 = free.length ? free : slots;
     while (k < list.length) {
@@ -45949,6 +45949,17 @@ function loLanesMore(L) {
   };
   return { houseJob, laneHouseOut, laneHouseIn, floorLane, sweep, ghostOut, close, crewH, restLane };
 }
+// what every plan ends with (The Understudy's, and a visiting show's)
+function loPlanFill(P, L, out, tEnd) {
+  // every body's time filled (waiting where the last seg left it), the plan's length
+  P.dur = Math.ceil(Math.max(tEnd, ...P.bodies.map(b => b.free), ...[...P.items.values()].map(T => T.te)) + 4);
+  for (const b of P.bodies) { b.segs.sort((a, c) => a.t0 - c.t0); const fill = []; let t = 0, at = b.home, face = Math.PI / 2, lev = 'deck';
+    for (const s of b.segs) { if (s.t0 > t + 1e-3) fill.push({ t0: t, t1: s.t0, k: 'stand', x: at[0], z: at[1], face, level: lev, what: 'idle', y: at[2] }); t = Math.max(t, s.t1);
+      const e = loBodyEnd(s); at = e.at; face = e.face; lev = e.level; }
+    if (t < P.dur) fill.push({ t0: t, t1: P.dur + 1e6, k: 'stand', x: at[0], z: at[1], face, level: lev, what: 'idle', y: at[2] });
+    b.segs = b.segs.concat(fill).sort((a, c) => a.t0 - c.t0); }
+  loIdleOff(P, L.C, out); loSpread(P); for (const b of P.bodies) loBridge(P, b);
+}
 // ---- THE PLAN, put together (cached a direction and a set)
 function loPlan(dir, look) {
   const key = dir === 'out' ? 'out-' + look : 'in';
@@ -45989,14 +46000,7 @@ function loPlan(dir, look) {
     step(tEnd + 2, 'The focus and the check: everything set for the top of the show');
     tEnd = M.close(tEnd + 30, 'Set for the top of the show: the crew back to their room, the dock door down');
   }
-  // every body's time filled (waiting where the last seg left it), the plan's length
-  P.dur = Math.ceil(Math.max(tEnd, ...P.bodies.map(b => b.free), ...[...P.items.values()].map(T => T.te)) + 4);
-  for (const b of P.bodies) { b.segs.sort((a, c) => a.t0 - c.t0); const fill = []; let t = 0, at = b.home, face = Math.PI / 2, lev = 'deck';
-    for (const s of b.segs) { if (s.t0 > t + 1e-3) fill.push({ t0: t, t1: s.t0, k: 'stand', x: at[0], z: at[1], face, level: lev, what: 'idle', y: at[2] }); t = Math.max(t, s.t1);
-      const e = loBodyEnd(s); at = e.at; face = e.face; lev = e.level; }
-    if (t < P.dur) fill.push({ t0: t, t1: P.dur + 1e6, k: 'stand', x: at[0], z: at[1], face, level: lev, what: 'idle', y: at[2] });
-    b.segs = b.segs.concat(fill).sort((a, c) => a.t0 - c.t0); }
-  loIdleOff(P, L.C, out); loSpread(P); for (const b of P.bodies) loBridge(P, b);
+  loPlanFill(P, L, out, tEnd);
   P.steps.sort((a, b) => a.t - b.t);
   // the pit door (between the pit's floor and the trap room): open from the props crew's first time below to their last
   { let a = Infinity, z = -Infinity; for (const b of P.bodies) if (/^lo-props/.test(b.name) || /^props/.test(b.name)) for (const s of b.segs) if (s.level === 'under' && s.t1 < 1e8) { a = Math.min(a, s.t0); z = Math.max(z, s.t1); } P.pitOpen = a < z ? [a - 8, z + 4] : null; }
@@ -46190,7 +46194,7 @@ function loBodyAt(P, b, t) {
     const T = P.items.get(s.item); loItemAt(T, t, LO_F);
     let head = s.head0, sp = 0; const g = T.segs.find(x => x.k === 'path' && t >= x.t0 && t <= x.t1);
     if (t >= s.tC) head = s.head1; else if (g) { const [d, v] = loProfile(g.L, g.v, g.a, t - g.t0); head = loHead(g, d); sp = v; q.dist = d; }
-    const gp = loGrips(T.it, LO_F, head, s.n, s.travel)[s.slot]; q.x = gp[0]; q.z = gp[1]; q.face = gp[2] + (s.travel !== 'push' && s.n === 2 && s.slot === 0 ? 0 : 0); q.y = fl(s.level, q.x, q.z); q.speed = sp;
+    const gp = loGrips(T.it, LO_F, head, s.n, s.travel)[s.slot]; q.x = gp[0]; q.z = gp[1]; q.face = gp[2] + (s.rev ? Math.PI : 0); q.y = fl(s.level, q.x, q.z); q.speed = sp;
     q.carry = s.travel !== 'push' && t >= s.tB - 0.5; q.push = s.travel === 'push'; q.pose = t < s.tB || t > s.tC ? 'hands' : 'move'; q.item = { F: LO_F, it: T.it }; return q;
   }
   if (s.k === 'xhold') { const [d0, v] = loProfile(s.L, s.v, s.a, t - s.t0), d = s.rev ? s.L - d0 : d0, a = loAlong(s.route, s.cum, Math.max(0, Math.min(s.L, d + s.off)), LO_PT); q.x = a[0]; q.z = a[1]; q.y = a[2]; q.face = a[3] + (s.rev ? Math.PI : 0); q.speed = v; q.dist = d0; q.carry = true; q.pose = 'move'; return q; }
@@ -46589,13 +46593,15 @@ async function loGuard(o = {}) {
   finally { LO.plans = plans; for (const f of back.reverse()) f(); man.items.forEach((it, i) => NOTES.forEach((k, j) => { if (notes[i][j][0]) it[k] = notes[i][j][1]; else delete it[k]; })); SG.noCollide = hard; colliderStale(); }
   if (o.full) full.given = given; now.given = Object.fromEntries(Object.entries(given).filter(([k]) => !LO_SWAYS.test(k.slice(3))).map(([k, t]) => [k, h(t)]));
   const was = file && file.plans; if (was) for (const k of new Set([...Object.keys(was), ...Object.keys(now)])) for (const n of new Set([...Object.keys(was[k] || {}), ...Object.keys(now[k] || {})])) if ((was[k] || {})[n] !== (now[k] || {})[n]) diff.push(`${k}: ${n}`);
-  const lines = Object.values(now).reduce((a, q) => a + Object.keys(q).length, 0), pass = !!was && !diff.length; return { pass, lines, diff, file: { plans: now, sway: sw }, plans: now, full: o.full ? full : undefined, summary: !was ? `load-out guard: ${lines} lines, nothing to compare them with` : `load-out guard: ${lines} lines of three plans and what they are made from, ${diff.length ? diff.length + ' DIFFER: ' + diff.slice(0, 6).join(', ') : 'every one as it was'}` };
+  const lines = Object.values(now).reduce((a, q) => a + Object.keys(q).length, 0), pass = !!was && !diff.length; return { pass, lines, diff, file: { plans: now, sway: sw }, plans: now, full: o.full ? full : undefined, summary: !was ? `load-out guard: ${lines} lines, nothing to compare them with` : `load-out guard: ${lines} lines of three plans and what they are made from, ${diff.length ? diff.length + ' DIFFER: ' + diff.slice(0, 6).join(', ') + (diff.some(d => /^given/.test(d)) ? '' : ' (what they are made from is the same: once in some fifteen pages the hall is not all in yet when this is asked; ask again on a fresh page)') : 'every one as it was'}` };
 }
 VAN_WEZEL_API.loadout = {
   out: speed => loOut(speed ?? LO.speed), in: speed => loIn(speed ?? LO.speed), speed: x => x === undefined ? LO.speed : loSpeedSet(x), pause: () => loPause(), cancel: () => loCancel(),
   seek: f => { if (!(LO.mode === 'out' || LO.mode === 'in') || !LO.plan) return loSay('nothing running to seek'); LO.tau = THREE.MathUtils.clamp(+f || 0, 0, 1) * LO.plan.dur; loPose(LO.plan, LO.tau); return LO.tau; },
   get state() { const P = LO.plan; return { mode: LO.mode, from: LO.from, tau: +LO.tau.toFixed(2), dur: P ? P.dur : null, f: P ? +(LO.tau / P.dur).toFixed(4) : null, rate: LO.rate, pending: LO.pend ? Object.assign({}, LO.pend) : null, info: LO.info, line: LO.ui ? LO.ui.line.textContent : null, words: LO.mode ? loWords() : null }; },
   manifest: () => loManifestRows(), plan: (dir = 'out', look = 'a1') => { const P = loPlan(dir, look); return P ? { key: P.key, dur: P.dur, jobs: P.jobs, steps: P.steps.map(s => [loHms(s.t), s.name]), warn: P.warn.slice(), stats: P.stats, ms: +P.ms.toFixed(0) } : null; },
+  // what a visiting show's planner works with (assets/visiting-show/loadplan.js)
+  kit: () => ({ THREE, LOUT, VWS, loLanes, loLanesMore, loPlanFill, loFloor, loCellOf, loCum, loFc, loBoxF, loHead, loBodyEnd, loLiftY, loItemAt, loBodyAt, loRestAt, loGhostAt, loKeysAt, loF0: () => ({ p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() }) }),
   check: loCheck, guard: loGuard, keeps: LO_KEEPS, spec: LOUT, get raw() { return LO; }, _fn: { loAstar, loDilate, loObstacles, loBoxF, loF0, loCellOf, loPlan, loPose, loItemAt, loBodyAt },
   stats: () => ({ manifest: LO.man ? { items: LO.man.items.length, ms: +LO.man.ms.toFixed(0), overflow: LO.man.overflow } : null, grids: LO.grids ? { ms: +LO.grids.ms.toFixed(0), deck: LO.grids.deck.free, under: LO.grids.under.free } : null, plans: Object.fromEntries(Object.entries(LO.plans).map(([k, P]) => [k, { dur: P.dur, ms: +P.ms.toFixed(0), jobs: P.jobs.length }])), sections: LO.chunks.size }),
 };
