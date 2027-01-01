@@ -199,6 +199,9 @@ Built, and in nothing yet: put their names in `IN` and write their moves. What h
 - **Cloth is nothing to walk into.** The page makes walls out of every mesh of the set that is shown, except those with certain words in their names (`wwSolid` in `midtown.html`; `decal` is one). Every leg, black, front cloth, silk and curtain of ours carries the word: `sets.drapes` is the list, `DRAPE` in `scenery.js` the rule. A new cloth has to be added to it by name. Towers, pieces and boxes are hard.
 - **A floor over every shut trap,** and in the platform of the frame: plates named `walk floor`, in no layer, so that they are never drawn. What is drawn there is instanced, or has a hair's breadth in it, and the walk went through.
 - The set's check walks from the stage to both wings and their stairs and round behind, in eight scenes.
+- **The traps:** the check names, scene by scene, every trap a number has open; everywhere else there must be a floor. In fa-10 the first hole has the small platform's plate in it and only the diamond is open, 33.4 to 94, with the cabinet over it. In the rest of the number it is shut and holds.
+- **Before the show** the great piece fills the dock's door: nobody gets into the dock past it with its wings out. From side to side there is a way between it and the black, at z 11.25.
+- The table in the last bay stage right (about x 14.7 to 15.6, z 11) is the hall's own prop table, not ours.
 
 ## The ushers and the card tables: what the engine must do
 
@@ -253,7 +256,7 @@ Old cues that are gone and are still read: `reveal`, `broom`, `out`, `pick` … 
 
 ## ACT TWO, NEW: what the engine must do (branch magic-act-two)
 
-**For the sets, seen from the seats in the whole-show pass (2027-01-01), and not mine to move:** the silver frame, parked at (10.6, 6.4), shows its downstage corner to S1, S3, S5, S7, S8 and S10 whenever the eye cloth is out, from number 2 to number 11: it is too deep for the bay, and wants a black flat or a black cover on that corner. The mat at (-9.9, 1.5) in the first act and at (10.9, 5.1) in the second shows an edge to five of the twelve.
+**Seen from the seats in the whole-show pass, and put right:** the silver frame, parked at (10.6, 6.4), has a black of its own now, the **wing black** (`WING` in `plan.js`, its line `wing.y`, `sets.cloths.wing`): at the frame's end (x 8.0, z 5.19 to 7.56) and round its near corner to x 9.6. It comes in behind the eye cloth at fa-02 0.2 to 7.4, in the interval 262 to 269, and after the show 324 to 331; it goes out at the splice 4.5 to 11.7 and in fa-11 174 to 181, before the frame is fetched. While it is in, nobody and nothing should cross x 8.0 between z 5.19 and 7.56, nor z 5.19 between x 8.0 and 9.6. In fa-01b the frame is parked from about 77 and the eye cloth is not in until 133: there it still shows. The mat was not seen on its edge (the plan has it lying flat; it stands); it is at z 4.98 in Act Two, clear of the black. The target waits at z 8.76, and the overhead camera's arm points off stage: both showed a little. The check asks every seat about everything that stands waiting, three times a scene.
 
 **Two more lines for the voices:** Sibyl, fa-04b 150.5 and fa-08 105.
 
