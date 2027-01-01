@@ -913,14 +913,14 @@
 },
 "lines":[
 [
-2,
-6.17,
+5.2,
+9.37,
 "silas",
 "I can tell you are in two minds about this."
 ],
 [
-6.5,
-8.87,
+9.6,
+11.97,
 "pip",
 "I am on my break."
 ],
@@ -940,7 +940,7 @@
 "clips":[],
 "fx":[
 [
-9,
+11.2,
 "laugh"
 ],
 [
@@ -1127,7 +1127,7 @@
 "id":"fa-11",
 "act":2,
 "title":"The Box That Has Been There All Night",
-"seconds":294,
+"seconds":313,
 "change":null,
 "cues":{
 "ask":4,
@@ -1139,15 +1139,16 @@
 "flash":86.4,
 "gone":87.2,
 "film":96,
-"filmEnd":192,
-"back":213.6,
-"lower":218,
-"landed":234,
-"open":249.6,
-"held":254.4,
-"give":259.2,
-"button":278.4,
-"end":282
+"filmEnd":211.2,
+"back":211.2,
+"table":237.6,
+"lower":247.2,
+"landed":261.6,
+"open":268.8,
+"held":273.6,
+"give":278.4,
+"button":297.6,
+"end":301
 },
 "lines":[
 [
@@ -1163,8 +1164,8 @@
 "You shall have them back. Nobody has said when."
 ],
 [
-243,
-248.83,
+262.6,
+268.43,
 "cass",
 "It has been up there all night. You have all been looking at it."
 ]
@@ -1192,23 +1193,23 @@
 "gasp"
 ],
 [
-214.2,
+211.8,
 "gasp"
 ],
 [
-215.9,
-"clap:12"
+213.5,
+"clap:16"
 ],
 [
-250.6,
+269.8,
 "gasp"
 ],
 [
-254.8,
+274,
 "clap:6"
 ],
 [
-278.6,
+297.8,
 "clap:8"
 ]
 ],
@@ -1219,7 +1220,7 @@
 "film"
 ],
 [
-192,
+211.2,
 "out"
 ]
 ]
