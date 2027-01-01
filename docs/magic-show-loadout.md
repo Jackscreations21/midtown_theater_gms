@@ -1,6 +1,6 @@
 # Now You See Me Live: the load-out and the load-in
 
-The plan, 2027-01-01. The guard is built, and the set's half; **there is nothing to see yet.** Jack: "after the show is in make a load in and out animation for it and store all the stuff in the set store".
+The plan, 2027-01-01. **The buttons work, and there is a first version to watch** (not yet in it: the crew taking down the house's decorations, the card tables and the seats over the pit, which still change behind the loading card). Jack: "after the show is in make a load in and out animation for it and store all the stuff in the set store".
 
 ## What you will see
 
@@ -116,7 +116,7 @@ Read off the page on 2027-01-01 (main `7d8e847`, this show on).
 - **Under the stage**: 21 of those 36 stand where this show's platform and its stair go: eight truss posts, three monitors, three flash pots, a guitar and a bass, the gong, a ladder, a hand truck, a road case and a cable coil. Two people can move them in a few trips.
 - **Still in the house**: 41 pieces of The Understudy's decoration that its load-out leaves on the walls. While this show is on they are only left out of the picture.
 - **Floor wanted**: about 89 square metres for this show's pieces with a footprint, the long ones on edge or folded (an estimate from `FOOT` in `plan.js`; trusses, cloths, lamps, platform and covers come on top). Bay 2 is 45, bay 3 is 53 and has the house's stock in it.
-- **Time at real speed**: not known. More under the stage and in the air than The Understudy, and fewer pieces.
+- **Time at real speed, with the hall's eighteen**: 4 hours 26 minutes, out or in (the first plan: 93 loads, 154 jobs; the house and the foyer not in it). At the slider's usual 30 that is about 9 minutes; at 200, about a minute and a half; at 1, the real time.
 
 ## 7. The order of building, a pull request each
 
@@ -131,3 +131,13 @@ Read off the page on 2027-01-01 (main `7d8e847`, this show on).
 same as play; no secret piece uncovered in any second of it; the lift, line 29 and the lane never used by two at once; and at the end of a load-in, the show's own 16 rows. Then a picture every minute of the plan, looked at.
 
 **What could go wrong:** the plans may find no way for the biggest pieces past the trusses' legs (then they wait for row 6); both shows' sets are in memory at once, and both are drawn when the camera is in the store; and how long it takes at real speed is not known until the first plan is made.
+
+## 8. What is built, and what is not (the first version)
+
+`LM` and the buttons are in `midtown.html` (banner A VISITING SHOW'S LOAD-OUT AND LOAD-IN), the planner in `assets/visiting-show/loadplan.js`, what waits for what in `assets/magic-show/loadorder.js`. On the console: `MIDTOWN.vanWezel.loadout.visit` (`out()`, `in()`, `seek(0…1)`, `state`).
+
+- **The ways.** A cart goes lengthwise, one behind another on the one way, round everything The Understudy has in the store. The door under the stage is 1.00 m wide; the widest load that goes through it is 0.96. The dock is emptied first, because everything else has to pass through it.
+- **Who goes where.** The store is packed like a lorry, without aisles. Loads of the same size change places so that the first go deepest (`SLOTS`, looked for once from `V.slots(plan)`). **Still to be settled: the big ones that come late pass through parked ones in the last metres to their place** (about a hundred crossings of more than 0.3 m, nearly all in the bays and the store under the stage).
+- **The swaps.** A cloth is held up round each, from the floor, and let down again; what rolls as it is has its own cover pulled over it. What is folded on the floor is drawn together into its hamper.
+- **The trusses** come apart from their feet up as they are let down; the lengths are not yet carried to their carts one by one.
+- **The seats over the pit, the house's decorations and the card tables** still change behind the card at the start and at the end.
