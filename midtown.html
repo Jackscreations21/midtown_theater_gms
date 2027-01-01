@@ -26464,7 +26464,7 @@ function undAudCast() {
   const A = vwAud, k = undDayPerfs().pi; if (!A || A.cast === k || typeof VWA === 'undefined') return;
   if (A.cast === undefined) { A.cast = 0; for (const p of A.people) p.cols0 = p.cols.slice(); if (!k) return; }
   A.cast = k; const rnd = vwAudRng(VWA.seed + 31 + k * 17), pick = a => a[Math.floor(rnd() * a.length)], col = new THREE.Color();
-  for (const p of A.people) { p.cols = k ? [pick(VWA.tops), pick(VWA.bottoms), pick(VWA.skins), pick(VWA.hairs)] : p.cols0.slice(); A.seat.forEach((m, j) => m.setColorAt(p.seat, col.setHex(p.cols[j]))); }
+  for (const p of A.people) { p.cols = k ? [pick(VWA.tops), pick(VWA.bottoms), pick(VWA.skins), pick(VWA.hairs)] : (p.cols0 || p.cols).slice(); A.seat.forEach((m, j) => m.setColorAt(p.seat, col.setHex(p.cols[j]))); }
   A.seat.forEach(m => { if (m.instanceColor) m.instanceColor.needsUpdate = true; }); A.dirty = A.seatedDirty = true; requestRender();
 }
 // her place between the shows → { where, pos, what }: the company their rooms (where they changed: the walk into it); the reset crew
@@ -46888,7 +46888,7 @@ function wwPitSeats(on) {
   for (const q of P.rows) {
     const ri = A.rows.length, seats = q.seats.map(s => ({ x: s.x, y: s.y, z: s.z, R: Math.hypot(s.x - cx, s.z - cz), th: Math.atan2(s.x - cx, cz - s.z), yaw: s.yaw, row: ri, pit: true })), R = seats[0].R, rw = R - VWA.route.row, th = Math.asin((X - cx) / rw), end = { th, x: X, z: cz - rw * Math.cos(th) };
     end.s = near.end[0].s; A.rows.push({ R, pit: true, seats, th0: seats[0].th, th1: seats[seats.length - 1].th, y: seats[0].y, walkR: rw, floor: P.floor, end: [end, end], lane: G => { const e0 = near.end[G.gi], t1 = Math.asin((X - cx) / near.walkR), n = Math.max(1, Math.ceil(Math.abs(t1 - e0.th) * near.walkR / 0.5)), o = []; for (let j = 1; j <= n; j++) { const t = e0.th + (t1 - e0.th) * j / n; o.push([cx + near.walkR * Math.sin(t), near.floor, cz - near.walkR * Math.cos(t)]); } o.push([X, P.floor, end.z]); return o; } });
-    for (const s of seats) { s.i = A.seats.length; A.seats.push(s); const p = { seat: s.i, side: 0, speed: VWA.walk[0] + rnd() * (VWA.walk[1] - VWA.walk[0]), sc: 0.92 + rnd() * 0.15, look: rnd() * 2 - 1, cols: [pick(VWA.tops), pick(VWA.bottoms), pick(VWA.skins), pick(VWA.hairs)], state: 'home', path: null, s: 0, lane: -1, spot: null, walked: 0, pos: { x: 0, y: 0, z: 0, yaw: 0 }, gate: null, scanT: 0, scanNeed: 0, archS: -1, mv: false, wav: [2 * Math.PI / (wl[0] + rnd() * (wl[1] - wl[0])), rnd() * 6.283, 2 * Math.PI / (ws[0] + rnd() * (ws[1] - ws[0])), rnd() * 6.283, rnd() * 2 - 1, rnd() * 6.283] }; people.push(p); A.seat.forEach((m, k) => { m.setMatrixAt(p.seat, z); m.setColorAt(p.seat, c.setHex(p.cols[k])); }); }
+    for (const s of seats) { s.i = A.seats.length; A.seats.push(s); const p = { seat: s.i, side: 0, speed: VWA.walk[0] + rnd() * (VWA.walk[1] - VWA.walk[0]), sc: 0.92 + rnd() * 0.15, look: rnd() * 2 - 1, cols: [pick(VWA.tops), pick(VWA.bottoms), pick(VWA.skins), pick(VWA.hairs)], state: 'home', path: null, s: 0, lane: -1, spot: null, walked: 0, pos: { x: 0, y: 0, z: 0, yaw: 0 }, gate: null, scanT: 0, scanNeed: 0, archS: -1, mv: false, wav: [2 * Math.PI / (wl[0] + rnd() * (wl[1] - wl[0])), rnd() * 6.283, 2 * Math.PI / (ws[0] + rnd() * (ws[1] - ws[0])), rnd() * 6.283, rnd() * 2 - 1, rnd() * 6.283] }; people.push(p); p.cols0 = p.cols.slice(); A.seat.forEach((m, k) => { m.setMatrixAt(p.seat, z); m.setColorAt(p.seat, c.setHex(p.cols[k])); }); }
   }
   for (let i = people.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [people[i], people[j]] = [people[j], people[i]]; } A.people.splice(A.next, 0, ...people); if (A.orig) A.orig.push(...people); for (const m of A.seat) if (m.instanceColor) m.instanceColor.needsUpdate = true;
   if (A.next > 300 && !A.goHome && A.people.slice(0, A.next).filter(p => p.state === 'seated').length > A.next * 0.9) { for (const p of people) vwAudSit(A, p); A.next += people.length; if (A.limit != null) A.limit += people.length; }   // (a house already sitting when the show comes on: these sit too)
@@ -47124,7 +47124,7 @@ async function wwCheckHeld(o = {}) {
   { const its = D.items.filter(i => !i.local), bad = []; for (const it of its) { const d = await new Promise(r => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => { r(a.duration); a.removeAttribute('src'); a.load(); }; a.onerror = () => r(NaN); a.src = it.file; }); if (!(Math.abs(d - it.len) < 0.35)) bad.push(`${it.id} ${d}`); } line(!bad.length, `the ${its.length} spoken recordings are as long as the file says${bad.length ? ' — NOT ' + bad.join(', ') : ''}`); }
   if (o.swap !== false && !(LO.mode && !wasOn)) {
     const st0 = USC.state, a0 = wasOn ? null : mats(), cam = [camera.position.clone(), orbit.target.clone()], work0 = LX.work.level, haze0 = LX.hazeBase;
-    if (!wasOn) { wwPut(true); WW.ever = true; await wait(() => WW.phase === 'on' || WW.err); }
+    if (!wasOn) { wwPut(true); WW.ever = true; await wait(() => (WW.phase === 'on' && !WWC.on) || WW.err); }
     line(WW.on && WW.phase === 'on', `put on the stage at once${WW.err ? ' — FAILED: ' + WW.err.message : ` (${WW.loadMs} ms; ${Object.entries(WW.note).map(([k, v]) => k + ' ' + v).join(', ')})`}`);
     if (WW.on && WW.show) {
       const S = WW.show, keep = [S.P, S.mode], A = WW.api, sc = new Set([...A.act1.scenes, ...A.act2.scenes]), no = D.items.filter(i => !sc.has(i.id)).map(i => i.id); line(!no.length, `every item has a scene on a set module${no.length ? ' — NOT ' + no.join(', ') : ''}`);
@@ -47155,7 +47155,7 @@ async function wwCheckHeld(o = {}) {
   return { pass: !fails.length, fails, lines: out, summary: s };
 }
 { const need = fn => (...a) => WW.show && WW.which === 'wrong-way' ? fn(...a) : wwSay('Wrong Way is not on the stage: press "Put Wrong Way on the stage" (or MIDTOWN.wrongWay.on())');
-  const API = { get state() { if (WW.which !== 'wrong-way') return { on: false, phase: null, want: null, info: `${wwName()} is the visiting show now` }; return Object.assign({ on: WW.on, phase: WW.phase, want: WW.want, info: WW.info, scene: WW.scene, lit: !!WW.lit, sources: WW.lit ? UAIR.n : 0, dropped: WW.lit ? UAIR.dropped : 0, lightMs: +WW.lightMs.toFixed(2), modules: WW.note || null }, WW.show ? WW.show.state() : {}); },
+  const API = { get state() { if (WW.which !== 'wrong-way') return { on: false, phase: null, want: null, info: `${wwName()} is the visiting show now` }; return Object.assign({ on: WW.on, phase: WWC.on && WW.phase === 'on' ? 'nearly' : WW.phase, want: WW.want, info: WW.info, scene: WW.scene, lit: !!WW.lit, sources: WW.lit ? UAIR.n : 0, dropped: WW.lit ? UAIR.dropped : 0, lightMs: +WW.lightMs.toFixed(2), modules: WW.note || null }, WW.show ? WW.show.state() : {}); },
     on: now => wwPut(now ?? WW.atOnce), off: now => wwOffStage(now ?? WW.atOnce), play: need(() => WW.show.play()), pause: need(() => WW.show.pause()), stop: need(() => WW.show.stop()), seek: need(P => WW.show.seek(P)), item: need((id, t) => WW.show.item(id, t)), skipInterval: need(() => WW.show.skipInterval()), panel: need(v => WW.show.panel(v)),
     light: P => WW.M ? WW.M.lightAt(WW.D, P ?? WW.show.P) : null, get show() { return WW.show; }, get api() { return WW.api; }, raw: WW, check: wwCheck };
   WW.API = API; }
@@ -47385,7 +47385,7 @@ async function wksCheckHeld(o, key) {
   line(C.pass, `the running order and the light: ${C.items} items, ${C.minutes} min with the intermission, at most ${C.flashes} flashes in a second and ${C.sources} sources at once${C.placeholder ? `; ${C.placeholder} things in the timing file are still stand-ins` : ''}${C.fails.length ? ' — ' + C.fails.slice(0, 6).join('; ') : ''}`);
   if (o.swap !== false && !(LO.mode && !wasOn)) {
     const a0 = wasOn ? null : mats(), cam = [camera.position.clone(), orbit.target.clone()], work0 = LX.work.level, haze0 = LX.hazeBase;
-    if (!wasOn) { wwPut(true, key); await wait(() => WW.phase === 'on' || WW.err); }
+    if (!wasOn) { wwPut(true, key); await wait(() => (WW.phase === 'on' && !WWC.on) || WW.err); }
     line(wwIs(key) && WW.phase === 'on', `put on the stage at once${WW.err ? ' — FAILED: ' + WW.err.message : ` (${WW.loadMs} ms; ${Object.entries(WW.note || {}).map(([k, v]) => k + ' ' + v).join(', ')})`}`);
     if (wwIs(key) && WW.show) {
       const S = WW.show, keep = [S.P, S.mode], A = WW.api; S.pause();
@@ -47423,7 +47423,7 @@ async function wksCheckHeld(o, key) {
    Of the house: four pairs of legs fly out for it (wwFliesOut); the camera over the table is a real second view of the stage (wwLiveDraw). */
 // each visiting show's own handle: MIDTOWN.worstKeptSecret, MIDTOWN.doubleDouble, MIDTOWN.fifthAce
 function wwHandle(key) { const V = PRODUCTIONS[key].visit, need = fn => (...a) => WW.show && wwIs(key) ? fn(...a) : `${wwName(key)} is not on the stage: put it on with the button at the top (or MIDTOWN.${V.api}.on())`, mine = () => WW.which === key;
-  return { get state() { return mine() ? Object.assign({ on: WW.on, phase: WW.phase, want: WW.want, info: WW.info, scene: WW.scene, lit: !!WW.lit, sources: WW.lit ? UAIR.n : 0, dropped: WW.lit ? UAIR.dropped : 0, lightMs: +WW.lightMs.toFixed(2), modules: WW.note || null }, WW.show ? WW.show.state() : {}) : { on: false, phase: null, want: null }; },
+  return { get state() { return mine() ? Object.assign({ on: WW.on, phase: WWC.on && WW.phase === 'on' ? 'nearly' : WW.phase, want: WW.want, info: WW.info, scene: WW.scene, lit: !!WW.lit, sources: WW.lit ? UAIR.n : 0, dropped: WW.lit ? UAIR.dropped : 0, lightMs: +WW.lightMs.toFixed(2), modules: WW.note || null }, WW.show ? WW.show.state() : {}) : { on: false, phase: null, want: null }; },
     on: (now = true) => wwPut(now, key), off: (now = true) => mine() ? wwOffStage(now) : 'it is not on', press: () => wksPress(key), play: need(() => WW.show.play()), pause: need(() => WW.show.pause()), stop: need(() => WW.show.stop()), seek: need(P => WW.show.seek(P)), item: need((id, t) => WW.show.item(id, t)), skipInterval: need(() => WW.show.skipInterval()), ways: need(() => wwWays()), work: need(v => (WW.show.setWork ? WW.show.setWork(v) : 'it has no work light')), panel: need(v => WW.show.panel(v)),
     light: P => mine() && WW.M ? WW.M.lightAt(WW.D, P ?? WW.show.P, wwLightOpt()) : null, get show() { return mine() ? WW.show : null; }, get api() { return mine() ? WW.api : {}; }, raw: WW, check: o => wksCheck(o, key),
     get music() { return { list: WKH.d ? WKH.d.videos.length : null, on: !!WKH.going, volume: WKH.sent, state: WKH.state, now: WKH.d && WKH.i >= 0 ? WKH.d.videos[WKH.order[WKH.i]].title : null, passedOver: [...WKH.bad], failed: WKH.failed, off: WKH.off }; }, musicOn: v => { WKH.off = v === false; }, musicNext: () => { if (WKH.ready) wkhNext(); } }; }
