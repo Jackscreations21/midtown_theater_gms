@@ -64,6 +64,34 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 - **The eye cloth is in** in the interval (4 to 309 s) and in fa-11 (from 21 s) as well as in the card numbers: light `eye cloth` there too, low, or it hangs as a dark truss over the screen.
 - The pusher of the chair in fa-03 is c8; the mat, card table and chest stand are pushed from another end than before.
 
+## ACT ONE, NEW (branch magic-act-one; the introductions and the link are staged, the rest is not yet)
+
+**For the engine**, fa-01b "The Four", 150 s, and fa-splice "The Late Spring", 90 s. **120 beats a minute, a bar 2.0 s, from second 0 of each.** `CUES['fa-01b']` and `CUES['fa-splice']` read cues that no longer exist: they must be written again with these.
+- fa-01b, hits on bar lines: `through` 12, `back` 16, `lift` 28, `stays` 36, `bowing` 42, `snap` 46, `drop` 52, `blade1` to `blade8` 62 to 68.5, `leap` 72, `appear` 100, `hit` 122. The three biggest: 52, 72 and 100.
+- Light: from `silk` 9 the frame lit from the front; from `shadow` 26 to `snap` 46 from behind, so that a shadow is thrown on the silk (the opening's own look); at `snap` front again. From `roll` 84 to `appear` 100 nothing at all upstage of z 7, no haze low there; at `appear` everything, the roundabout's own bulbs, `F1` `F2` `F5` `F6` and the header for 3 s. Sparks again at `hit`.
+- Speech: "This is Now You See Me Live." at 118 is said by all four together; the table gives it to `cass` because it holds one voice a line.
+- fa-splice: `grow` 20 to `grown` 44, `turn` 52, `pluck` 60.
+- Voices: Cass a British man, Sibyl (`silas`) a woman, Ren a man.
+- `company.strokes()` now gives an empty list.
+
+## The new pieces for Act One (apparatus.js, apparatus-plan.js)
+
+Built, and in nothing yet. To bring one in: put its name in `IN` and write its moves in `TRACKS`, both in `apparatus-plan.js`; `plan.js` takes them in with its own, so `pieceAt`, `FOOT`, `VMAX`, `VOLUMES` and the checks know it from then on. Every track but the place is 0 to 1. To try one by hand: `sets.trial('boothA', { x, z, yaw, parts: { seat: 1, open: .5 } })`, null to let it go.
+
+| id | tracks | size (x, z, y) | stands |
+|---|---|---|---|
+| `carousel` | `.top` (0.8 s), `.cover` (0.6 s; 1 = gone), `.turn`; its bulbs burn from the moment the cover goes (`parts.lamps` to hold them) | 3.8 × 1.6; 2.24 high under its cover, 3.90 with its top up; floor 0.45, seats 0.91 at x ±0.95 | home (-11.6, 10.65) |
+| `houseL`, `houseR` | `.seat`, `.fall` (0.7 s, `fall`) | 1.35 × 1.6, 2.1 each | shut at (-0.675, 6.4) and (0.675, 6.4); home (8.42, 8.62) and (9.88, 8.62) |
+| `boothA`, `boothB` | `.seat`, `.open` (0.4 s), `.lamps` | 1.05 × 1.05 on a step 1.66 × 1.66 × 0.12, 2.2 over all | (-4.5, 6.4) and (4.75, 8.85); home (11.50, 8.62) and (13.25, 8.62) |
+
+- **`seat`** lets a piece down off its castors: 1 before anything opens under it. 0.3 s is plenty. Until then there is a gap of about a centimetre at the deck.
+- **The house, fallen,** lies from x -3.45 to 3.45 and z 3.5 to 9.3, 9 cm high, its card backs up: nobody and nothing may stand there.
+- **The step of a booth** is there because the trap at (4.75, 8.85) is 1.5 m square and the cabinet 1.05: the step covers the trap. Whoever comes up stands on the platform at the deck's level, inside, and steps up 12 cm to come out.
+- **The cover against the back black.** Cloth on cloth it cannot be told. What tells is what it hides: with it out on the stage keep the booms, the floor battens and the eye's lowest lamps dark, and the light on the deck upstage of z 7 as low as in the look `curtain`.
+- **The mid stage Black is for fa-07 only**: that is a change to `BD.y` in `plan.js`, not made here.
+- **`frame.small`** (0 to 1): a plate in the floor of the frame that drops and slides in under the rest. Its hole is 0.7 square set cornerwise, as the small platform is, and lies over (0, 6.4) when the frame stands at x 1.85. Not together with `frame.panel`: they stow in the same place.
+- **The blades** are cards drawn long, ace to ten, 0.09 wide as before, for the slots are 0.10. A card of true proportions as long would be 0.68 wide and want slots to match.
+
 ## The ushers and the card tables: what the engine must do
 
 Three ushers (`h1`, `h2`, `h3`) fill the six tables before the doors, go round again when one runs low, and look round in the interval. They run on a clock of their own, because the stage's goes round and round until Play.
@@ -84,11 +112,12 @@ Nothing to build: the hall keeps a wagon of 85 of its own stalls seats, four row
 - **Where the seats are:** `PIT_SEATS` in `pit.js`, world metres, `{ row, j, x, y, z, th, yaw }`, y the top of a cushion; by rows in `PIT.rows`. The aisle is house right's, clear from x 66.99 to 70.75 (contract -10.0 to -6.25); nothing stands within 0.87 m of the stage.
 
 ## The end of the evening (fa-bows, 116 s): what the engine must do
+## The end of the evening (fa-bows, 118 s): what the engine must do
 
-The cues: `off` 66, `front` 71, `bow` 76, `say` 82, `night` 86, `sparks` 88, `black` 92.4, `up` 101.8, `house` 103.3. The JSON already has the two lines, the music's last chord, the sparks' sound and the applause.
+The cues: `off` 66, `front` 71, `bow` 76, `say` 82, `night` 86, `sparks` 88, `black` 92.4, `up` 102.9, `house` 104.4. The JSON already has the two lines, the music's last chord, the sparks' sound and the applause.
 - **`CUES['fa-bows']`** in light.js still sends the house up at `c.off`: that has to go, or the lights rise before the good night. Instead: `bows` at 0; the four alone at `front`, 3 s; `dark` at `black`, .05 s; the stage (what stands at the middle of the front lit a little brighter: x 0, z .92) at `up`, 3 s; the house (`after`) at `house`, 6 s.
 - **Sparks:** in `sparksAt`, for fa-bows: towers and header (`L1` to `L7`, `R1` to `R7`, `header`) from `sparks` for 4.2 s. A spark burns on for about a second: nothing may be left burning at `black`.
-- **The blackout is whole and 9.4 s long:** stage, house, screen, ribbon, emblem, lanterns, the sets' `blackout`, no work light, no follow spot. Not shorter: what is done in it is over 0.2 s before `up`.
+- **The blackout is whole and 10.5 s long:** stage, house, screen, ribbon, emblem, lanterns, the sets' `blackout`, no work light, no follow spot. Not shorter: what is done in it is over 0.2 s before `up`.
 - **Speech:** Cass, "This is Now You See Me Live."; Augustin (who is `bell2` by then), "Good night." His own words for this one line: they are not to be changed, and are nowhere else in the show.
 - **Then fa-after as it is.** Its chase and its loop start there. The car is driven off from its 14 s, and whoever is still in the wing goes at 48 s.
 

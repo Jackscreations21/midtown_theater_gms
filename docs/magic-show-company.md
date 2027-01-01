@@ -24,11 +24,10 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 - **The forestage** is level with the stage all evening. The hall has no fixed steps beside it, so the show brings its own (`treads.js`): everybody from the house goes along their row, down the house-right aisle, up five risers and over the forestage (`seatWay()`).
 - **The card tables** (`foh.js`): three ushers on a clock of their own (`co.setFoh(s)`). Who has which tables, how low each has run and in what order they are done is the night's. It is a simulation in steps of 1/20 s: they walk round whoever is there, wait for a guest who is at the table, and step aside for each other. Their floor is the hall's, measured once (`foyer-map.js`, by `tools/magic-show/foyer-map.mjs`; run it again if the foyer changes). A third usher keeps the first table, not Nell: the show can be started at any moment, and she could not be in the wing seven seconds later.
 - `act1.js`, `act2.js`, `seven.js` (fa-07): the blocking, against the engine's cues and the sets' marks. `evening.js` joins them, reads the crew's pushing jobs off the sets' own movements, seats the volunteers, and writes it all in about 0.7 s when built, so new timings move everything.
-- `intro.js`, `intro-props.js`: fa-01b, the introductions: the blocking, and what they use (all of it carried on and carried off; no set piece is needed, and none of the four depends on the light). Everything is downstage of z 3.6, so a cloth can hang behind it. `co.strokes()` gives the scene's seconds at which the broom touches the deck: they change with the night, and the sound has to follow them.
+- `intro.js`, `intro-props.js`: fa-01b, the four introductions to a beat, and fa-splice, the tree before number 6. The card he walks through, Ren's board and the tree are built here; the frame, its lift and the roundabout are the sets'.
 - `lives.js`: every object's one life: hand, pocket, a place on a piece, a place on the floor; carried between them. `deck.js`: 51 cards and the one that is chosen; the rope. In fa-07 the blocking itself takes things up and puts them down (`X.take`, `X.put`, … in `evening.js`), so a thing is where its carrier is. P1 alone is not enough: it passed while 39 objects crossed the stage at a walking pace with nobody near them. Garments that come off are one mesh that runs between the body and wherever it is gathered.
 - One of each: given `sets`, the pad, the big door card, the paper roll and the blue silk are the sets' own, taken up here; the sets' doubles of the rest are taken out once, at build.
 - `augustin` and `bell2` are two people, each with a whole evening. After fa-10 T0 the one in the house is `bell2`: the engine's lines for Augustin go to him from fa-12.
-- `v13` comes up in fa-01b and stays for its last trick: second row, audience right (`SEAT` in evening.js); keep that seat free.
 - `v7` is the plant. `v12` is the first volunteer of fa-08.
 
 ## The rows
@@ -52,10 +51,10 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | P1 | every object, 30 times a second at every handing over, under 6 m/s |
 | P7 | no hand or head goes faster than 9 m/s, seen from the body, at any moment a gesture or a reach begins or ends |
 | I1 | the tree is one mesh with the same parts all through, and nothing of it below the rim is ever outside the pot |
-| I2 | while the rope changes hands, both pairs of wrists are behind the cloth from every seat; the rope goes no faster than 6 m/s |
-| I3 | Silas's way is worked out from the strokes alone: right for all ten hands, and nowhere if the broom is silent |
-| I4 | the second card is behind the rail from every seat until the cards hit, and moves only while they are on the glass |
-| I5 | each thrown card is held, thrown, falls, lies and is swept, and never moves otherwise |
+| I2 | the leaves of the card stand open at least as far as he is wide, at every height, while he is in it, and are shut when he is half a metre off |
+| I3 | no steel card comes within 5 cm of Ren, on the posed body |
+| I4 | the roundabout is in place, covered, its two riders on it and the rig out of its way before it is seen |
+| Q1 | never more than 6 s of the show in which nobody in view walks, begins something or moves something, and no piece moves; the interval and the two blackouts apart |
 | P5 | whatever moves has a hand within 0.75 m of its nearest part, or hangs on its threads, or stands on a piece |
 | P6 | whatever lies waiting in a wing is hidden from all twelve seats |
 | P3 | nothing in the company changes visibility, scale, material or parent after it is built |

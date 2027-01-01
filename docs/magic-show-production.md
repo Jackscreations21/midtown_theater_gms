@@ -13,11 +13,11 @@ Code: `midtown.html`, banner **THE EIGHTH SHOW** (on the sixth's machinery), and
 
 ## The evening
 
-About 86 minutes: Act One 38, the interval 15, Act Two 32. Ids: `fa-preshow`, `fa-01`, `fa-01b` (the four introductions), `fa-02` to `fa-05`, `fa-splice`, `fa-06`, `fa-intermission`, `fa-07` to `fa-12`, `fa-bows`, `fa-after`.
+About 81 minutes: Act One 34, the interval 15, Act Two 32. Ids: `fa-preshow`, `fa-01`, `fa-01b` (the four introductions, two and a half minutes to `rush-intro`), `fa-02` to `fa-05`, `fa-splice`, `fa-06`, `fa-intermission`, `fa-07` to `fa-12`, `fa-bows`, `fa-after`.
 
 - **Before the show and in the interval**: the long quiet loop of "It's a Seal". Play waits up to a bar, and it goes over into the original on a bar line; Act One's opening is set to that recording.
 - **Act Two**: the loop stops on a bar line, five seconds of sparks up both sides of the arch and across it, everything goes out, and one second later "Circus" starts.
-- **The end**: after the bows the four come to the front, say good night (in the owner's own words), sparks from the arch, everything out for nine seconds, and then the stage and the house lights come up.
+- **The end**: after the bows the four come to the front, say good night (in the owner's own words), sparks from the arch, everything out for ten seconds, and then the stage and the house lights come up.
 - Everything else: our own music under it (THE MUSIC UNDER THE SHOW, below), and sounds made in the page. When there are recordings for the other numbers they go into `music` and a scene's `clips` in the tool.
 
 ## The seconds: `assets/magic-show-show.json`
@@ -38,7 +38,7 @@ Over the table there is a real camera: the page draws the stage a second time fr
 
 The rig is the set: every lamp on it belongs to the light plot. `SRC` soft sources for the page's air pass, `LOOKS` with a level, colour and beam for each group of lamps, `CUES` written against each number's own cue names, `applyLamps`
 which writes them to the set. His photographs set the look. The hall's own lamps are not used. A look's `out: 0` takes the house all the way down; what the hall paints with its own light goes with it (`wwUnlit`), the step lights to a tenth.
-At most three flashes a second (the check counts them; it is one), and nothing flat white.
+A number whose music was made for it has its beat in `TEMPO`, and the lamps that run and pulse go by it. At most three flashes a second (the check counts them; it is one), and nothing flat white.
 
 ## The audience's card (`card.js`)
 
