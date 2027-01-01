@@ -45,6 +45,23 @@ At most three flashes a second (the check counts them; it is one), and nothing f
 Before the show, and until Cass asks for the first moves, *Take a card* stands in the corner of the picture. The player puts a finger on any picture and makes his own moves (click, or the arrow keys); the card only knows what a
 legal move is, and never helps. It can be turned over, or put in the pocket. The check plays 28,800 different ways through it.
 
+## The music under the show (`underscore.js`)
+
+*"it was never just silent in the show there was alway some kind of mysterios music playing"*. Our own pieces (`docs/magic-show-music.md`) play under everything that has no recording of its own. They go down under whoever speaks, and out for his
+recordings, for his loop before the show and in the intermission, for the start of Act Two up to its recording, and in the last blackout. The Show panel has **Music under the show: on / off** and **How loud** (both remembered).
+Which piece a scene has is `SCORE` in `underscore.js`, one line a scene; a scene left out still gets one. A piece is laid so that its biggest hit falls on the scene's biggest applause, where its ending plays. A piece made for one scene (`cues` in
+`underscore.json`) plays from that scene's start, and only if the scene is as long as it. The show's own check fails if anything is silent for five seconds in a number (`checkUnderscore`).
+
+## The voices
+
+Cass is British: Windows' own British man if he is installed, else Chrome's *Google UK English Male* (the line goes to Google to be spoken; nothing but the line), else an American man of this computer's. To add Windows' own: Settings, Time and language,
+Speech, Add voices, English (United Kingdom).
+
+## The card tables in the foyer
+
+Three ushers fill the six tables before every show and again when one runs low (`foh.js`; in the page THE CARD TABLES IN THE FOYER, `wwFoyer`). They go by the hall's show times; put on at any other hour, they begin ten seconds or so after the show comes on.
+The audience takes a card as it goes by and walks round them, nobody waits in front of a table, and the walk does not go through one.
+
 ## The work light
 
 **Work light** in the Show panel puts out every light of the show, its beams, sparks, screen, ribbon and the dressed house, and leaves a plain white one on the stage; its clock runs on, and off brings back whatever the show is at. Nobody and nothing

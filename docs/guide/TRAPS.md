@@ -3919,3 +3919,9 @@ include the place a failure would show — the corridor behind the house, not on
   (`WW.fore`), and the other leaves it. When a page is slow, take a processor profile before blaming what was added to the picture. And time nothing in the first minute: the page is still posing the Trapdoor's people.
 - **Clear glass and thin smoke count as solid in the light pass** once they are drawn there in their own shape: the man behind them went dark. Where the shader's own alpha is under a half, discard.
 - **A `//` comment put in the middle of a long line eats the rest of it**, and nothing complains: the after-show state was gone for a whole pull request. Put it on a line of its own.
+
+## Round 2026-12-31: a visiting show's people out in the foyer
+
+- **The hall is "dark" while a visiting show is on** (`opDark('vw')` is `'struck'`), and its day (`UDAY`) stands still: what has to follow the day there reads the timetable and the clock (`undPerfList`, `hsNowMs`), not `undDayNowMin`.
+- **A cloned material must not chain the old `onBeforeCompile`**: the page wraps every material's for its own light, and a wrapped one wrapped again declares its varyings twice ("redefinition").
+- **The audience's `p.pos` is worked out only while it is drawn.** Anything that asks where somebody is off the picture calls `vwAudWhere(A, p, p.pos)` first.
