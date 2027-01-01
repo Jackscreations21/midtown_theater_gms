@@ -46,12 +46,11 @@ scene('fa-02', 1, 'The House of Cards', 140,
       {'cloth': 8, 'open': round(H, 2), 'shut': round(2 * H, 2), 'burst': round(3 * H, 2), 'rise': round(4 * H, 2), 'burst2': round(5 * H, 2), 'sweep': round(6 * H, 2), 'button': 120, 'end': 125},
       [(2, 'cass', 'Where I come from, people will tell you never to build on cards.')],
       [], [[17.2, 'clap:2'], [51.4, 'boom'], [51.9, 'gasp'], [53, 'clap:7'], [85.7, 'boom'], [86.3, 'gasp'], [89, 'laugh'], [120.2, 'clap:7']], [], [])
-scene('fa-03', 1, 'What You Nearly Said', 310,
-      {'stand': 12, 'one': 48, 'oneGiver': 78, 'two': 112, 'twoFix': 126, 'twoGiver': 150, 'three': 184, 'draw': 192, 'describe': 236, 'turn': 252, 'end': 280},
-      [(10, 'silas', "Some of you thought about this tonight. You haven't told me. Please don't start now."), (24, 'silas', 'Stand up, if you like. Think of the one thing you would save.'),
-       (48, 'silas', 'Row {row1}. You. Look at me. It is {saved1}.'), (78, 'silas', "{giver1} gave it to you. They'd be glad you said it."), (112, 'silas', "Row {row2}. It's small. It is not {wrong2}."), (124, 'silas', 'No. Forgive me. It is {saved2}.'), (150, 'silas', 'From {giver2}.'),
-       (184, 'silas', "Row {row3}. Don't describe it yet. I'll draw. Then you tell them."), (236, 'silas', 'Now. Tell everybody what you were thinking of.'), (246, 'v4', '{drawing}.')],
-      [], [[60, 'gasp'], [86, 'clap:5'], [132, 'gasp'], [158, 'clap:5'], [253, 'gasp'], [256, 'clap:8']], [(4, 294, 'low')], [])
+# THE TWO BOOTHS, to `trance` from second 0 (100 a minute, a bar 2.4 s): a phrase is 19.2 s. Shut for eight bars, then six, then three and six; the cloth goes at the first phrase
+scene('fa-03', 1, 'A Change of Mind', 116,
+      {'cloth': 19.2, 'shut1': 38.4, 'open1': 57.6, 'shut2': 62.4, 'open2': 76.8, 'shut3': 81.6, 'gone': 88.8, 'both': 96, 'button': 100.8, 'end': 103},
+      [(2.4, 'silas', 'Pip is thinking one thing. I am thinking another. Shall we swap?')],
+      [], [[14.6, 'laugh'], [57.8, 'gasp'], [58.6, 'clap:3'], [77, 'gasp'], [77.8, 'clap:3'], [89, 'gasp'], [96.2, 'gasp'], [97, 'clap:8']], [], [])
 scene('fa-04', 1, 'The Lightest Sleeper', 330,
       {'ask': 0, 'cross': 55, 'lie': 60, 'rise1': 100, 'roll1': 116, 'hoop': 140, 'down1': 190, 'silk': 206, 'rise2': 230, 'tableOff': 235, 'gone': 245, 'pull': 280, 'entrance': 286, 'set': 300},
       [(4, 'augustin', 'I require somebody of no importance.'), (12, 'pip', "I'm on my break."), (66, 'augustin', 'Lighter. Lighter. Think of nothing.'), (74, 'pip', 'Easy.'), (142, 'augustin', 'Observe the hoop. It has no opinions.'), (287, 'pip', 'Has anyone seen my sandwich?')],
