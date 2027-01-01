@@ -18,7 +18,7 @@ About 86 minutes: Act One 38, the interval 15, Act Two 32. Ids: `fa-preshow`, `f
 - **Before the show and in the interval**: the long quiet loop of "It's a Seal". Play waits up to a bar, and it goes over into the original on a bar line; Act One's opening is set to that recording.
 - **Act Two**: the loop stops on a bar line, five seconds of sparks up both sides of the arch and across it, everything goes out, and one second later "Circus" starts.
 - **The end**: after the bows the four come to the front, say good night (in the owner's own words), sparks from the arch, everything out for nine seconds, and then the stage and the house lights come up.
-- Everything else for now: silence, or sounds made in the page. When there are recordings for the other numbers they go into `music` and a scene's `clips` in the tool.
+- Everything else: our own music under it (THE MUSIC UNDER THE SHOW, below), and sounds made in the page. When there are recordings for the other numbers they go into `music` and a scene's `clips` in the tool.
 
 ## The seconds: `assets/magic-show-show.json`
 
@@ -26,7 +26,7 @@ Made by `tools/magic-show-show.py`: one table of numbers, cues, lines, clips, so
 
 ## The voices (`speech.js`) and the captions
 
-The browser's own speech: one voice, pitch and rate a person, picked the same way every time. If the computer has an English voice of its own only those are used, so no words leave it. A line starts when the clock crosses it; a pause, a seek
+The browser's own speech: one voice, pitch and rate a person, picked the same way every time. If the computer has English voices of its own only those are used, except for Cass (THE VOICES, below). A line starts when the clock crosses it; a pause, a seek
 or a stop cuts it. The words are also on the ribbon over the stage, in pieces, so the show works with no speech at all. To replace a voice with a recording later: give the line a clip and take it out of `D.says`.
 
 ## The screen (`screens.js`, `pictures.js`)
@@ -44,6 +44,23 @@ At most three flashes a second (the check counts them; it is one), and nothing f
 
 Before the show, and until Cass asks for the first moves, *Take a card* stands in the corner of the picture. The player puts a finger on any picture and makes his own moves (click, or the arrow keys); the card only knows what a
 legal move is, and never helps. It can be turned over, or put in the pocket. The check plays 28,800 different ways through it.
+
+## The music under the show (`underscore.js`)
+
+*"it was never just silent in the show there was alway some kind of mysterios music playing"*. Our own pieces (`docs/magic-show-music.md`) play under everything that has no recording of its own. They go down under whoever speaks, and out for his
+recordings, for his loop before the show and in the intermission, for the start of Act Two up to its recording, and in the last blackout. The Show panel has **Music under the show: on / off** and **How loud** (both remembered).
+Which piece a scene has is `SCORE` in `underscore.js`, one line a scene; a scene left out still gets one. A piece is laid so that its biggest hit falls on the scene's biggest applause, where its ending plays. A piece made for one scene (`cues` in
+`underscore.json`) plays from that scene's start, and only if the scene is as long as it. The show's own check fails if anything is silent for five seconds in a number (`checkUnderscore`).
+
+## The voices
+
+Cass is British: Windows' own British man if he is installed, else Chrome's *Google UK English Male* (the line goes to Google to be spoken; nothing but the line), else an American man of this computer's. To add Windows' own: Settings, Time and language,
+Speech, Add voices, English (United Kingdom).
+
+## The card tables in the foyer
+
+Three ushers fill the six tables before every show and again when one runs low (`foh.js`; in the page THE CARD TABLES IN THE FOYER, `wwFoyer`). They go by the hall's show times; put on at any other hour, they begin ten seconds or so after the show comes on.
+The audience takes a card as it goes by and walks round them, nobody waits in front of a table, and the walk does not go through one.
 
 ## The work light
 
