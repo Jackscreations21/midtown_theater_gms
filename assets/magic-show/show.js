@@ -55,7 +55,7 @@ export const keptOf = E => [...Object.values(E.seats).map(s => [s.x, s.z]), [LAT
 export function pictureAt(D, P) {
   const { seg, t, top } = at(D, P); if (top) return { name: 'preshow', u: 0, level: 1 }; if (seg.k === 'open') return { name: 'preshow', u: t, level: 1 - .35 * ramp(t, 3, 7) }; if (seg.k === 'close') return { name: null, u: 0, level: 0 };
   if (seg.k === 'interval') return { name: 'interval', u: t, level: ramp(t, 14, 17) }; if (seg.k === 'after') return { name: 'after', u: t, level: ramp(t, 12.2, 14) };
-  let c = null, n = null; for (const q of seg.scene.screen) { if (q[0] <= t) c = q; else { n = q; break; } } if (!c || c[1] === 'out') return { name: null, u: 0, level: 0 }; return { name: c[1], u: t - c[0] + (c[1] === 'interval' ? D.interval.dur : 0), level: ramp(t, c[0] + (c[0] ? .2 : -1), c[0] + (c[0] ? 1 : 0)) * (n && n[1] === 'out' ? 1 - ramp(t, n[0] - .5, n[0] - .05) : 1) };
+  let c = null, n = null; for (const q of seg.scene.screen) { if (q[0] <= t) c = q; else { n = q; break; } } if (!c || c[1] === 'out') return { name: null, u: 0, level: 0 }; return { name: c[1], u: t - c[0] + (c[1] === 'interval' ? D.interval.dur : 0), level: ramp(t, c[0] + (c[0] ? .2 : -1), c[0] + (c[0] ? 1 : 0)) * (n && n[1] === 'out' && c[1] !== 'film' ? 1 - ramp(t, n[0] - .5, n[0] - .05) : 1) };
 }
 export const lightAt = (D, P, opt) => light(D, P, opt, { at, pictureAt });
 
