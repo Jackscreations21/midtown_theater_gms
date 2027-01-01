@@ -46610,7 +46610,7 @@ async function loGuard(o = {}) {
   finally { LO.plans = plans; for (const f of back.reverse()) f(); man.items.forEach((it, i) => NOTES.forEach((k, j) => { if (notes[i][j][0]) it[k] = notes[i][j][1]; else delete it[k]; })); SG.noCollide = hard; colliderStale(); }
   if (o.full) full.given = given; now.given = Object.fromEntries(Object.entries(given).filter(([k]) => !LO_SWAYS.test(k.slice(3))).map(([k, t]) => [k, h(t)]));
   const was = file && file.plans; if (was) for (const k of new Set([...Object.keys(was), ...Object.keys(now)])) for (const n of new Set([...Object.keys(was[k] || {}), ...Object.keys(now[k] || {})])) if ((was[k] || {})[n] !== (now[k] || {})[n]) diff.push(`${k}: ${n}`);
-  const lines = Object.values(now).reduce((a, q) => a + Object.keys(q).length, 0), pass = !!was && !diff.length; return { pass, lines, diff, file: { plans: now, sway: sw }, plans: now, full: o.full ? full : undefined, summary: !was ? `load-out guard: ${lines} lines, nothing to compare them with` : `load-out guard: ${lines} lines of three plans and what they are made from, ${diff.length ? diff.length + ' DIFFER: ' + diff.slice(0, 6).join(', ') + (diff.some(d => /^given/.test(d)) ? '' : ' (what they are made from is the same: once in some fifteen pages the hall is not all in yet when this is asked; ask again on a fresh page)') : 'every one as it was'}` };
+  const lines = Object.values(now).reduce((a, q) => a + Object.keys(q).length, 0), pass = !!was && !diff.length; return { pass, lines, diff, file: { plans: now, sway: sw }, plans: now, full: o.full ? full : undefined, summary: !was ? `load-out guard: ${lines} lines, nothing to compare them with` : `load-out guard: ${lines} lines of three plans and what they are made from, ${diff.length ? diff.length + ' DIFFER: ' + diff.slice(0, 6).join(', ') + (diff.some(d => /^given/.test(d)) ? '' : ' (what they are made from is the same: once in some fifteen pages the hall is not all in yet when this is asked; ask again on a fresh page)') + '. If they are meant to differ, the map of its ways in assets/magic-show/loadfill.js has to be taken again too: the visiting show is stored round them' : 'every one as it was'}` };
 }
 const loF0p = () => ({ p: new THREE.Vector3(), q: new THREE.Quaternion(), s: new THREE.Vector3() });
 VAN_WEZEL_API.loadout = {
@@ -47229,7 +47229,6 @@ function lmCheck() {
   line(Math.abs(loLiftY(P, D) - vwLift.liftY('SEATING')) < 0.02 && Math.abs(loLiftY(Q, D) - vwLift.liftY('SEATING')) < 0.02, 'the orchestra lift is home at the end of both');
   return { pass: !fails.length, fails, rows: out, minutes: D / 60, ms: Math.round(performance.now() - t0), summary: `${lmName()}'s load-out and load-in: ${fails.length ? 'FAIL' : 'PASS'}, ${out.length - fails.length} of ${out.length}, ${(D / 60).toFixed(0)} min at real speed · ` + out.join(' · ') };
 }
-CHECK_ALL.push(['vanWezel.loadout.visit', 'vw', async () => { await lmGet(); return lmCheck(); }]);
 VAN_WEZEL_API.loadout.visit = { check: async () => { await lmGet(); return lmCheck(); }, out: s => lmOut(s), in: () => lmIn(), seek: f => { if (!LM.mode) return null; LM.tau = THREE.MathUtils.clamp(+f || 0, 0, 1) * LM.plan.dur; LM.posed = -1; lmPose(LM.plan, LM.tau); return LM.tau; }, get state() { return { mode: LM.mode, tau: +LM.tau.toFixed(1), dur: LM.plan ? LM.plan.dur : null, rate: LM.rate, line: LM.mode ? lmLine() : null }; }, get raw() { return LM; }, get: lmGet };
 const lmIs = () => !!(WW.on && WW.which === LM_KEY && WW.want !== 'off');
 function lmPause() { if (LM.rate) { LM.rate = 0; return loSay('paused'); } LM.rate = LO.speed; return loSay(`running at ${LO.speed}×`); }
@@ -47633,6 +47632,7 @@ function wwHandle(key) { const V = PRODUCTIONS[key].visit, need = fn => (...a) =
     get music() { return { list: WKH.d ? WKH.d.videos.length : null, on: !!WKH.going, volume: WKH.sent, state: WKH.state, now: WKH.d && WKH.i >= 0 ? WKH.d.videos[WKH.order[WKH.i]].title : null, passedOver: [...WKH.bad], failed: WKH.failed, off: WKH.off }; }, musicOn: v => { WKH.off = v === false; }, musicNext: () => { if (WKH.ready) wkhNext(); } }; }
 WW.API2 = wwHandle(WKS); WW.API3 = wwHandle(DDS); WW.API4 = wwHandle(FAS);
 CHECK_ALL.push(['worstKeptSecret', 'vw', () => wksCheck()], ['doubleDouble', 'vw', () => wksCheck({}, DDS)], ['fifthAce', 'vw', () => wksCheck({}, FAS)]);
+CHECK_ALL.push(['vanWezel.loadout.visit', 'vw', async () => { await lmGet(); return lmCheck(); }]);   // (after the show's own: it reads the show's lists, which are not to be fetched before)
 
 /* ---------------------------------------------------------------- WORKING THE STAGE (2026-12-22; Jack: "i want you to make it so i can actually operate the flys and move around props", every house)
    THE FLY RAIL: in the two houses with a fly system — the Van Wezel's 54 linesets (the locking rail on the stage-left wall, at

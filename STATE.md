@@ -15,7 +15,7 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   - **His files on the live site** (`docs/show-files.md`): one press on a card. Tried only with a made-up folder; Chrome's real folder window and its question want his click.
   - **Cass's British voice** is Chrome's online one, and the lines of the show go to it to be spoken, unless Windows' own British voice is installed. Computer voices are for now, at his word.
   - **Between the numbers** somebody is on before the last has gone; the longest time with nobody there is about 8 s, after number 7, which is not to be changed. The dark before the bows is 3 s.
-  - **Load-in and load-out**: the first version is in (the Van Wezel's Set row: Load out, Load in, which asks which show; `docs/magic-show-loadout.md`). 4 hours 52 minutes at real speed, about 10 minutes at the slider's 30. Not yet: the house's decorations, the card tables and the seats over the pit done by the crew; and its stored carts stand in the way of The Understudy's own load-out.
+  - **Load-in and load-out**: the first version is in (the Van Wezel's Set row: Load out, Load in, which asks which show; `docs/magic-show-loadout.md`). 4 hours 51 minutes at real speed, about 10 minutes at the slider's 30. Not yet: the house's decorations, the card tables and the seats over the pit done by the crew.
   - **Walking backstage**: both wings are open again, but the last bay stage right is still blocked for whoever walks there.
   - **One long frame**, about 0.17 s, turned up once and is not explained.
   - **The set is close to its limit**: 129,590 of 130,000 triangles at its fullest, in the introductions. Anything added there has to replace something.
