@@ -112,7 +112,7 @@ scene('fa-08', 2, 'The Two Ends of Pip', 143,
 scene('fa-08b', 2, 'Gone', 166,
       {'cloth': 17.78, 'ask': 22, 'climb': 36, 'engine': 53.33, 'silk': 88.89, 'gone': 106.67, 'button': 124.44, 'end': 127},
       [(2.5, 'augustin', 'Anybody can make one of these appear.'), (23, 'augustin', 'Pip. How do you feel about heights?'), (26.5, 'pip', 'Is this my break?'), (137.5, 'augustin', 'Pip?')],
-      [], [[8, 'laugh'], [28.5, 'laugh'], [54, 'clap:3'], [106.8, 'cloth'], [107.6, 'gasp'], [110, 'clap:8'], [124.7, 'clap:8'], [139, 'laugh']], [], [])
+      [], [[8, 'laugh'], [28.5, 'laugh'], [54, 'clap:3'], [106.8, 'cloth'], [107.6, 'gasp'], [110, 'clap:8'], [124.7, 'clap:8'], [139, 'laugh']], [(50.33, 56.34, 'radial')], [])
 # THE SHORT WAY, to `brink` from second 0 (a bar 1.905 s, a phrase 15.238): the cloth at the first phrase, in at the third, lit at the fifth, and the bang at the sixth
 scene('fa-09', 2, 'The Short Way Across', 124,
       {'cloth': round(8 * B6, 2), 'show': round(12 * B6, 2), 'climb': round(24 * B6, 2), 'inside': round(28 * B6, 2), 'wave': round(30 * B6, 2), 'tilt': round(33 * B6, 2), 'tilted': round(36 * B6, 2), 'fuse': round(40 * B6, 2), 'bang': round(48 * B6, 2), 'ta': round(50 * B6, 2), 'button': round(56 * B6, 2), 'end': 110},
@@ -127,7 +127,7 @@ scene('fa-10', 2, 'Now, and Over There', 171,
 scene('fa-10b', 2, 'Court Cards', 139,
       {'cloth': 14.55, 'turn': 21.82, 'knave': 43.64, 'queen': 58.18, 'king': 72.73, 'screen': 87.27, 'ace': 101.82, 'button': 116.36, 'end': 119},
       [(2, 'pip', 'Nobody else is here, so I am doing this one.')],
-      [], [[5.5, 'laugh'], [44, 'gasp'], [45, 'clap:3'], [58.5, 'clap:3'], [73, 'clap:4'], [102.3, 'gasp'], [103.3, 'clap:7'], [116.7, 'clap:9']], [], [])
+      [], [[5.5, 'laugh'], [44, 'gasp'], [45, 'clap:3'], [58.5, 'clap:3'], [73, 'clap:4'], [101.82, 'spark:3'], [102.3, 'gasp'], [103.3, 'clap:7'], [116.7, 'clap:9']], [], [])
 # THE BOX THAT HAS BEEN THERE ALL NIGHT, to `trance` from second 0 (a bar 2.4 s, a phrase 19.2): the cloth at the third phrase, gone at four and a half, the film from the fifth to the eleventh (six phrases), in at the back as it ends; then the table, then the chest, open at the fourteenth
 scene('fa-11', 2, 'The Box That Has Been There All Night', 313,
       {'ask': 4, 'show': 38.4, 'cloth': 57.6, 'lamps': 69.6, 'in': 79.2, 'shut': 81.6, 'flash': 86.4, 'gone': 87.2, 'film': 96, 'filmEnd': 211.2, 'back': 211.2, 'table': 237.6, 'lower': 247.2, 'landed': 261.6, 'open': 268.8, 'held': 273.6, 'give': 278.4, 'button': 297.6, 'end': 301},
