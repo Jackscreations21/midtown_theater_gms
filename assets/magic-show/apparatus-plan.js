@@ -3,7 +3,7 @@
    its own ([first value, [scene, from, to, value, ease, corners between]…]; scenes without their `fa-`). home: where it waits. Every other track is 0 to 1, for you to time. */
 export const IN = new Set(['carousel', 'houseL', 'houseR', 'boothA', 'boothB']);
 /* THE SCENE DOCK, behind the back wall: through the roller door (x -3.5 to 3.5, z 13.85 to 15.62), whose floor is 4 cm over the deck. Where each thing stands there, clear of what the hall keeps in it */
-export const DOCK = { door: { x: [-3.5, 3.5], z: [13.85, 15.62] }, lip: .043, carousel: [2.60, 20.50], houseL: [-.35, 20.50], houseR: [3.78, 18.55], boothB: [3.62, 16.58], boothA: [-3.60, 16.75], timeL: [1.0, 23.40], timeR: [-1.0, 23.40], halfA: [-2.95, 22.95], halfB: [-4.35, 22.95], cannon: [-7.35, 23.40], target: [-10.60, 23.40] };
+export const DOCK = { door: { x: [-3.5, 3.5], z: [13.85, 15.62] }, lip: .043, /* what the other production keeps there, as measured */ kept: [-4.45, -2.35, 18.05, 21.05], carousel: [2.60, 20.50], houseL: [2.20, 18.55], houseR: [3.78, 18.55], boothB: [3.62, 16.58], boothA: [-3.60, 16.75], timeL: [2.60, 23.40], timeR: [4.30, 23.40], cannon: [-.85, 21.40, -90], target: [-3.00, 23.40], halfA: [-4.90, 23.40], halfB: [-6.30, 23.40] };
 const ramp = z => { const u = Math.min(1, Math.max(0, (z - 13.95) / .6)); return DOCK.lip * u * u * (3 - 2 * u); };
 export const NEW = {
   /* the front of a roundabout, two seats on it at x -0.95 and 0.95, its floor 0.45 up. top: the canopy, 2.22 high at 0, 3.90 at 1 (0.8 s). cover: the black over it, on at 0, gone to the loft at 1 (0.6 s).
@@ -19,7 +19,7 @@ export const NEW = {
   timeL: { home: DOCK.timeL, meet: [-.75, 6.4], foot: [1.58, 1.80, 2.72, 2], vmax: 1.3, tall: 2.72, share: 'time', parts: ['shut', 'ring', 'lamps', 'seat'] }, timeR: { home: DOCK.timeR, meet: [.75, 6.4], foot: [1.58, 1.80, 2.72, 2], vmax: 1.3, tall: 2.72, share: 'time', parts: ['shut', 'ring', 'lamps', 'seat'] },
   /* the cannon. Its own middle is under the breech, over the small lift; mid: the middle of its footprint from there. tilt: 0 level to 1, 35 degrees; run: the barrel springs back 0.16; its muzzle is to +x at yaw 0
      (muzzleOf, below). The barrel's under side and the carriage are one open way down to the deck */
-  cannon: { home: DOCK.cannon, meet: [0, 6.4], mid: [.77, 0], foot: [3.00, 1.50, 1.58, 3], vmax: 1.3, tall: 1.60, parts: ['tilt', 'run', 'lamps', 'seat'] },
+  cannon: { home: DOCK.cannon, meet: [0, 6.4], mid: [.77, 0], foot: [3.00, 1.50, 1.75, 3], vmax: 1.3, tall: 1.75, parts: ['tilt', 'run', 'lamps', 'seat'] },
   /* the target: a drum with a paper face to the house, over the third trap. burst: the paper torn from its middle (0.3 s) */
   target: { home: DOCK.target, meet: [4.75, 8.85], foot: [2.14, 1.66, 2.38, 2], vmax: 1.3, tall: 2.38, parts: ['burst', 'lamps', 'seat'] },
   /* the two half-tables, end to end: halfA stage right's, openings for a head and two hands at its outer end; halfB stage left's, for two feet. lid: both leaves open; stock: the upper board of the end lifted 0.17; bare: 1 takes the
@@ -27,7 +27,7 @@ export const NEW = {
   halfA: { home: DOCK.halfA, meet: [.575, 5.0], foot: [1.17, .74, 1.46, 1], vmax: 1.4, tall: 1.46, parts: ['lid', 'stock', 'bare'] }, halfB: { home: DOCK.halfB, meet: [-.575, 5.0], foot: [1.17, .74, 1.46, 1], vmax: 1.4, tall: 1.46, parts: ['lid', 'stock', 'bare'] },
 };
 /* where the cannon's muzzle is, and which way it points: q as pieceAt gives it */
-export const muzzleOf = q => { const a = (q.yaw || 0) * Math.PI / 180, T = (q.parts.tilt || 0) * 35 * Math.PI / 180, u = 2.15 - .16 * (q.parts.run || 0), d = [Math.cos(a) * Math.cos(T), Math.sin(T), -Math.sin(a) * Math.cos(T)]; return { at: [q.x + d[0] * u, 1.10 + d[1] * u, q.z + d[2] * u], dir: d }; };
+export const muzzleOf = q => { const a = (q.yaw || 0) * Math.PI / 180, T = (q.parts.tilt || 0) * 35 * Math.PI / 180, u = 2.15 - .16 * (q.parts.run || 0), d = [Math.cos(a) * Math.cos(T), Math.sin(T), -Math.sin(a) * Math.cos(T)]; return { at: [q.x + d[0] * u, 1.25 + d[1] * u, q.z + d[2] * u], dir: d }; };
 /* (frame.small: the plate in the end of the frame's floor, 1 = open. It lies over the small platform when the frame stands at x 1.85) */
 /* chest.floor: the two leaves in its floor, 1 = stood up inside it. chestStand.shelf: the first fifth opens the top under the chest, the rest lifts what lies on the shelf 0.30 (pieces.chestStand.shelfAt(u)
    is its height over the deck): the floor must be 1 before the shelf passes .3 */
@@ -37,7 +37,7 @@ export const NEW_PIECE = Object.fromEntries(Object.entries(NEW).filter(([id]) =>
 const pick = k => Object.fromEntries(Object.entries(NEW).filter(([id]) => IN.has(id)).map(([id, p]) => [id, p[k]]));
 export const NEW_VMAX = pick('vmax'), NEW_FOOT = pick('foot'), NEW_TALL = pick('tall');
 /* where somebody can be inside one: boxes in its own frame, as VOLUMES */
-export const NEW_VOLUMES = { 'seat, stage left': { piece: 'carousel', box: [-1.20, .90, -.05, -.70, 1.72, .24] }, 'seat, stage right': { piece: 'carousel', box: [.70, .90, -.05, 1.20, 1.72, .24] }, 'house, left half': { piece: 'houseL', box: [-.62, 0, -.74, .66, 2.05, .74] }, 'house, right half': { piece: 'houseR', box: [-.66, 0, -.74, .62, 2.05, .74] }, 'the machine, left half': { piece: 'timeL', box: [-.52, 0, -.66, .74, 2.02, .66] }, 'the machine, right half': { piece: 'timeR', box: [-.74, 0, -.66, .52, 2.02, .66] }, 'in the barrel': { piece: 'cannon', box: [.56, .86, -.24, 2.10, 1.34, .24] }, 'under the breech': { piece: 'cannon', box: [-.32, 0, -.32, .32, .60, .32] }, 'inside the target': { piece: 'target', box: [-.58, 0, -.45, .58, 1.95, .46] }, 'booth A inside': { piece: 'boothA', box: [-.47, 0, -.44, .47, 1.98, .47] }, 'booth B inside': { piece: 'boothB', box: [-.47, 0, -.44, .47, 1.98, .47] } };
+export const NEW_VOLUMES = { 'seat, stage left': { piece: 'carousel', box: [-1.20, .90, -.05, -.70, 1.72, .24] }, 'seat, stage right': { piece: 'carousel', box: [.70, .90, -.05, 1.20, 1.72, .24] }, 'house, left half': { piece: 'houseL', box: [-.62, 0, -.74, .66, 2.05, .74] }, 'house, right half': { piece: 'houseR', box: [-.66, 0, -.74, .62, 2.05, .74] }, 'the machine, left half': { piece: 'timeL', box: [-.52, 0, -.66, .74, 2.02, .66] }, 'the machine, right half': { piece: 'timeR', box: [-.74, 0, -.66, .52, 2.02, .66] }, 'in the barrel': { piece: 'cannon', box: [.56, 1.01, -.24, 2.10, 1.49, .24] }, 'under the breech': { piece: 'cannon', box: [-.33, 0, -.33, .33, .76, .33] }, 'inside the target': { piece: 'target', box: [-.58, 0, -.45, .58, 1.95, .46] }, 'booth A inside': { piece: 'boothA', box: [-.47, 0, -.44, .47, 1.98, .47] }, 'booth B inside': { piece: 'boothB', box: [-.47, 0, -.44, .47, 1.98, .47] } };
 
 /* THE WAYS TO THE DOCK AND BACK, as segments for TRACKS. All of them behind a front cloth, for the dock's door and what comes through it are behind nothing else.
    `back.slit` parts the full black at x 7.3 (from 6.3 to 8.3, 2 s): through it a thing 1.7 m wide goes between the stage and the dock without crossing to the other side. `back.end` draws in the cloth's stage left
@@ -45,16 +45,22 @@ export const NEW_VOLUMES = { 'seat, stage left': { piece: 'carousel', box: [-1.2
 const SLIT = [[6.5, 8.62], [6.5, 10.65], [7.3, 10.65], [7.3, 12.85], [0, 12.85]], BACK = l => [...l].reverse();
 export const STRIKE = {
   carousel: { hands: 4, seg: ['intermission', 16, 44, DOCK.carousel, 'roll', [[-11.75, 10.65], [-11.75, 12.85], [0, 12.85], [0, 18.2]]] },
-  houseL: { hands: 2, seg: ['intermission', 58, 82, DOCK.houseL, 'roll', [...SLIT, [-.35, 16]]] }, houseR: { hands: 2, seg: ['intermission', 63, 89, DOCK.houseR, 'roll', [...SLIT, [0, 18.55]]] },
+  /* (the house halves and the cabinets go in the evening's own tracks, plan.js) */
   'back.end': { hands: 1, seg: ['intermission', 14, 17, 1, 'move'], back: ['intermission', 46, 49, 0, 'move'] }, 'back.slit': { hands: 1, seg: ['intermission', 55, 57, 1, 'move'], back: ['intermission', 92, 94, 0, 'move'] },
 };
 /* the cabinets wait in the dock: [seconds it takes, the corners], to their places and the same way back */
 export const BRING = { boothA: { hands: 2, seconds: 30, from: DOCK.boothA, to: [-4.5, 6.4], via: [[-1.2, 15.6], [0, 12.85], ...BACK(SLIT).slice(1), [6.5, 7.2], [3.2, 6.4]] }, boothB: { hands: 2, seconds: 24, from: DOCK.boothB, to: [4.75, 8.85], via: [[1.5, 16.2], [0, 14.6], [0, 12.85], ...BACK(SLIT).slice(1)] },
   /* the time machine: out of the dock to the third bay stage right, once the house halves have gone from there (`rig.load` at 1 both times it goes under the trusses: here, and from the bay to its place) */
-  timeL: { hands: 2, seconds: 42, from: DOCK.timeL, to: [12.45, 8.62], via: [[.95, 21.3], [0, 19.6], [0, 12.85], ...BACK(SLIT).slice(1)], on: { seconds: 16, to: [-.75, 6.4], via: [[6.5, 8.62], [6.5, 6.4]] } }, timeR: { hands: 2, seconds: 41, from: DOCK.timeR, to: [10.75, 8.62], via: [[-.95, 21.3], [0, 19.6], [0, 12.85], ...BACK(SLIT).slice(1)], on: { seconds: 13, to: [.75, 6.4], via: [[6.5, 8.62], [6.5, 6.4]] } },
-  /* the two half-tables, then the cannon, then the target: they stand one behind another in the lane, so in that order, each after the last has gone. The cannon goes the roundabout's way (`back.end` at 1); the
-     target is the widest thing that goes through the slit: `back.slit` at 1.15 for it, and it is as high as the time machine is (`rig.load`) */
-  halfA: { hands: 1, seconds: 30, from: DOCK.halfA, to: [.575, 5.0], via: [[-2.4, 21.9], [-2.4, 18.6], [0, 18.2], [0, 12.85], ...BACK(SLIT).slice(1), [6.5, 6.4], [3.2, 5.0]] }, halfB: { hands: 1, seconds: 33, from: DOCK.halfB, to: [-.575, 5.0], via: [[-4.1, 21.9], [-2.4, 20.9], [-2.4, 18.6], [0, 18.2], [0, 12.85], ...BACK(SLIT).slice(1), [6.5, 6.4], [3.2, 5.0]] },
-  cannon: { hands: 3, seconds: 45, from: DOCK.cannon, to: [0, 6.4], via: [[-4.07, 23.4], [-4.07, 18.6], [-.77, 18.6], [-.77, 12.85], [-12.67, 12.85], [-12.67, 10.65], [-6.2, 10.65], [-5.1, 8.62]] },
-  target: { hands: 2, seconds: 33, slit: 1.15, load: 1, from: DOCK.target, to: [4.75, 8.85], via: [[-3.6, 23.4], [-3.6, 18.5], [0, 18.5], [0, 12.85], [7.3, 12.85], [7.3, 10.68], [6.2, 10.68]] } };
+  timeL: { hands: 2, seconds: 42, from: DOCK.timeL, to: [12.45, 8.62], via: [[-.6, 23.4], [-.6, 18.0], [0, 17.0], [0, 12.85], ...BACK(SLIT).slice(1)], on: { seconds: 16, to: [-.75, 6.4], via: [[6.5, 8.62], [6.5, 6.4]] } }, timeR: { hands: 2, seconds: 41, from: DOCK.timeR, to: [10.75, 8.62], via: [[-.6, 23.4], [-.6, 18.0], [0, 17.0], [0, 12.85], ...BACK(SLIT).slice(1)], on: { seconds: 13, to: [.75, 6.4], via: [[6.5, 8.62], [6.5, 6.4]] } },
+  /* THE THREE FOR THE SECOND ACT, in the interval once the strike is over, one behind another as they stand in the lane, so in this order. at: the second of the interval each starts. to: where it waits; on: from there to
+     its place, before the house or behind a cloth. The cannon and the tables go the roundabout's way, with `back.end` at 1 from 205 to 286; the target, 2.14 wide, goes through the slit with `back.slit` at 1.15 and
+     `rig.load` at 1, both from 230 to 260, for it is as high as the time machine is. (The cannon cannot go through the slit: end on, it would stand across the line of the legs. It stands in the dock with its mouth
+     upstage, yaw -90, and is turned to yaw 0 inside the door.) */
+  cannon: { hands: 3, at: 200, seconds: 42, from: DOCK.cannon, to: [-11.85, 8.62], via: [[-.9, 18.0, -90], [-.9, 15.2, 0], [-.9, 12.85], [-12.67, 12.85], [-12.67, 10.65], [-6.5, 10.65], [-6.5, 8.62]], on: { seconds: 13, to: [0, 6.4], via: [[-6.5, 8.62], [-3.2, 7.2]] } },
+  target: { hands: 2, at: 220, seconds: 38, slit: 1.15, load: 1, from: DOCK.target, to: [12.55, 8.62], via: [[-.85, 23.4], [-.85, 18.4], [0, 17.2], [0, 12.85], [7.3, 12.85], [7.3, 10.68], [6.2, 10.68], [6.2, 8.62]], on: { seconds: 9, to: [4.75, 8.85], via: [[6.2, 8.62]] } },
+  halfA: { hands: 1, at: 246, seconds: 30, from: DOCK.halfA, to: [-10.60, 10.65], via: [[-.85, 23.4], [-.85, 18.4], [0, 17.2], [0, 12.85], [-10.6, 12.85]], on: { seconds: 15, to: [.575, 5.0], via: [[-6.4, 10.65], [-6.4, 8.0]] } },
+  halfB: { hands: 1, at: 249, seconds: 33, from: DOCK.halfB, to: [-12.00, 10.65], via: [[-.85, 23.4], [-.85, 18.4], [0, 17.2], [0, 12.85], [-12.0, 12.85]], on: { seconds: 15, to: [-.575, 5.0], via: [[-6.4, 10.65], [-6.4, 8.0]] } },
+  /* the time machine straight from the dock to its place, while the eye cloth is in: stage left's half first, the other 8 s behind it; `back.slit` and `rig.load` at 1. Back the same way. For these two alone the dock's
+     door is open during a number */
+  straight: { timeL: { hands: 2, after: 0, seconds: 46, from: DOCK.timeL, to: [-.75, 6.4], via: [[-.6, 23.4], [-.6, 18.0], [0, 17.0], [0, 12.85], ...BACK(SLIT).slice(1), [6.5, 6.4]] }, timeR: { hands: 2, after: 8, seconds: 45, from: DOCK.timeR, to: [.75, 6.4], via: [[-.6, 23.4], [-.6, 18.0], [0, 17.0], [0, 12.85], ...BACK(SLIT).slice(1), [6.5, 6.4]] } } };
 for (const k of ['back.end', 'back.slit', 'rig.load']) TRACKS[k] = [0];
