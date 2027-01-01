@@ -16,7 +16,7 @@ export function fullHouse(X) {
   ren.to(t('cloth', 4.8), 0, 4.95, { f: PI, v: 1.5, at: 1 }); ren.do(ren.T, 'fa-small', 'cass'); cass.to(t('cloth', 2.4), -3.0, 4.1, { f: toward(-3.0, 4.1, 0, 6.3), v: 1.5 });
   caseOf(X, S);
   // ---- he brings each one in: from one side to the other, and a snap of the fingers on every bar that one goes home
-  for (let i = 1; i <= 10; i++) { const T = t('blade' + i), sd = i % 2 ? -1 : 1; cass.do(T - 1.3, 'fa-raise', [0, 1.0, 6.3], { k: 0.8 }).do(T - 0.2, 'fa-snap', [0, 1.0, 6.3], { k: 0.22 }); if (i === 4 || i === 7) cass.along(T + 0.9, [[0, 0, 3.3], [-sd * 3.0, 0, 4.1]], { f: toward(-sd * 3.0, 4.1, 0, 6.3), v: 2.6 }); }
+  for (let i = 1; i <= 10; i++) { const T = t('blade' + i), sd = i % 2 ? -1 : 1; cass.do(T - 1.3, 'fa-raise', [0, 1.0, 6.3], { k: 0.8 }).do(T - 0.2, 'fa-snap', [0, 1.0, 6.3], { k: 0.22 }); if (i === 4 || i === 7) cass.along(T + 0.9, [[0, 0, 3.3], [-sd * 3.0, 0, 4.1]], { f: toward(-sd * 3.0, 4.1, 0, 6.3), v: 2.0 }); }
   cass.do(t('open', -1), 'fa-ask-both', null, { k: 0.5 }).do(t('open', 3), 'shrug'); for (let i = 1; i <= 10; i += 3) cass.do(t('out' + i, -0.4), 'fa-point-high', null, { k: 0.4 }); cass.along(t('out10', 1), [[-1.9, 0, 3.0]], { f: PI, v: 1.3 }); cass.do(t('lid', -2.4), 'fa-raise', null, { k: 1.2 }).do(t('lid', -0.2), 'fa-snap', null, { k: 0.22 }).do(t('lid', 2), 'clap', 'ren').do(t('lid', 9), 'fa-bow-big').do(t('end', -0.5), 'idle'); cass.to(t('end', 0.3), -8.6, 2.0, { v: 1.7, front: 4.1 });
   nell.to(t('end', 3), -8.6, 5.2, { v: 1.6, skip: ['table'] }); otis.to(t('end', 3), 8.8, 5.9, { v: 1.6, skip: ['table'] });
 }

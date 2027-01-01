@@ -51,10 +51,12 @@ scene('fa-03', 1, 'A Change of Mind', 116,
       {'cloth': 19.2, 'shut1': 38.4, 'open1': 57.6, 'shut2': 62.4, 'open2': 76.8, 'shut3': 81.6, 'gone': 88.8, 'both': 96, 'button': 100.8, 'end': 103},
       [(2.4, 'silas', 'Pip is thinking one thing. I am thinking another. Shall we swap?')],
       [], [[14.6, 'laugh'], [57.8, 'gasp'], [58.6, 'clap:3'], [77, 'gasp'], [77.8, 'clap:3'], [89, 'gasp'], [96.2, 'gasp'], [97, 'clap:8']], [], [])
-scene('fa-04', 1, 'The Lightest Sleeper', 330,
-      {'ask': 0, 'cross': 55, 'lie': 60, 'rise1': 100, 'roll1': 116, 'hoop': 140, 'down1': 190, 'silk': 206, 'rise2': 230, 'tableOff': 235, 'gone': 245, 'pull': 280, 'entrance': 286, 'set': 300},
-      [(4, 'augustin', 'I require somebody of no importance.'), (12, 'pip', "I'm on my break."), (66, 'augustin', 'Lighter. Lighter. Think of nothing.'), (74, 'pip', 'Easy.'), (142, 'augustin', 'Observe the hoop. It has no opinions.'), (287, 'pip', 'Has anyone seen my sandwich?')],
-      [], [[14, 'laugh'], [76, 'laugh'], [104, 'gasp'], [170, 'clap:4'], [236, 'gasp'], [280.3, 'cloth'], [281, 'gasp'], [291, 'clap:9']], [(24, 50, 'wind'), (80, 199.5, 'box')], [])
+# THE LIGHTEST SLEEPER, to `soar` from second 0 (88 a minute, a bar 2.727 s, a phrase 21.818): the silk goes up at the ninth phrase and is pulled at the eleventh
+B4 = 30 / 11
+scene('fa-04', 1, 'The Lightest Sleeper', 276,
+      {'ask': 0, **{k: round(n * B4, 2) for k, n in {'cross': 18, 'lie': 20, 'rise1': 28, 'hoop': 38, 'down1': 54, 'silk': 60, 'rise2': 72, 'pull': 88, 'entrance': 90, 'set': 94}.items()}, 'roll1': round(28 * B4 + 16, 2), 'tableOff': round(72 * B4 + 5, 2), 'gone': round(72 * B4 + 15, 2)},
+      [(3, 'augustin', 'I require somebody of no importance.'), (9, 'pip', "I'm on my break."), (58, 'augustin', 'Lighter. Lighter. Think of nothing.'), (65, 'pip', 'Easy.'), (246.5, 'pip', 'Has anyone seen my sandwich?')],
+      [], [[11, 'laugh'], [67, 'laugh'], [80, 'gasp'], [134, 'clap:4'], [202, 'gasp'], [240.3, 'cloth'], [241, 'gasp'], [250, 'clap:9']], [(24, 24, 'wind'), (57, 101, 'box')], [])
 # TEN CARDS, to `swagger` from second 0 (a bar 2.143 s, a phrase 17.143): the cloth at the first phrase, a card every two bars, the front open on a bar, the lid at the eighth phrase
 B5 = 15 / 7
 scene('fa-05', 1, 'A Full House', 160,

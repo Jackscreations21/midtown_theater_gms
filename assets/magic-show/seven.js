@@ -7,7 +7,7 @@ export function seven(X) {
   const { P, e, c, take, put } = X, { cass, augustin, ren, silas, pip, nell, otis, c1, c2, c3, c4 } = P, I = 'fa-intermission', s = 'fa-07', R = r => c(s, 'music', r), Z = 7.05, bar = n => R(8.82 + BEAT * n), v = 1.65;
   const go = (p, T, pts, o = {}) => p.along(Math.max(p.T, T), pts.map(q => [q[0], 0, q[1]]), { f: PI, face: PI, v, ...o }), WR = [[7.75, 7.55], [9.15, 8.78]], WL = [[-7.75, 7.55], [-9.15, 8.78]], IN = W => [W[0]], out = (p, T, W) => go(p, T, W, { face: null, f: W === WR ? F(90) : F(-90) });
   // ---- the interval: the four tall cards are stood behind the black; then each to their wing
-  const STASH = [-0.95, 0.95, 1.15, -1.15], G4 = ['c1', 'c2', 'c3', 'c4']; X.jobs(0, e(I, 690));
+  const STASH = [-0.95, 0.95, 1.15, -1.15], G4 = ['c1', 'c2', 'c3', 'c4']; X.jobs(0, e(I, 15)); X.strike(X); X.jobs(e(I, 15), e(I, 690));
   G4.forEach((w, i) => { const p = P[w], sd = i % 2 ? 1 : -1, T0 = e(I, 700 + 9 * i); p.to(Math.max(p.T, T0), sd * 9.2, 10.55, { at: 1, behind: 8.2 }); take('tall card ' + (i + 1), w, p.T + 0.6, [0, 1.02, -0.72], PI, 0.01); p.along(p.T + 1.2, [[sd * 6.4, 0, 10.2], [STASH[i], 0, 9.15 + 0.42 * (i >> 1)]], { f: PI, v: 1.2 }); put('tall card ' + (i + 1), w, p.T + 0.2); });
   [['nell', WL], ['otis', WR], ['c1', WR], ['c2', WL], ['c3', WL], ['c4', WL]].forEach(([w, W], i) => { const p = P[w], q = W[1]; p.to(Math.max(p.T, e(I, 760 + 5 * i)), q[0] + Math.sign(q[0]) * 0.55 * (i % 3), q[1] + 0.12 * (i % 2), { at: 1, behind: 8.2, f: PI }); });
   // ---- a hoop rolls across the dark in Nell's hands; eight cards are taken from Cass's fingers, one a bar, and hung on the line
