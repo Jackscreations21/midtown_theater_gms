@@ -1,7 +1,7 @@
 /* THE FIFTH ACE: THE BLOCKING, ACT ONE  (assets/magic-show/act1.js). BUILDERS ONLY. Who goes where, when, by which way, and what their hands do: written as code against the sets' marks and
    the engine's cues, so new timings move it. X: { EV, P (the lines), e(scene, t), c(scene, cue, d), prop(name, …) } from evening.js. */
 import { F, toward, downTo, upFrom, seatWay, DESK, PACE } from './track.js';
-import * as PLAN from './plan.js'; import { intro, link } from './intro.js'; import { cardHouse } from './house.js'; import { booths } from './booths.js'; import { fullHouse } from './case.js'; import { liftHome, strike } from './lifthome.js';
+import * as PLAN from './plan.js'; import { intro, link } from './intro.js'; import { cardHouse } from './house.js'; import { booths } from './booths.js'; import { fullHouse } from './case.js'; import { darkGlass } from './darkglass.js'; import { liftHome, strike } from './lifthome.js';
 const D2 = PLAN.DIM.deck2.y, U = -5.34, PI = Math.PI;
 export const BELOW = x => [[x, U, 15.0], [11.8, U, 15.0], [11.8, U, 7.4], [11.46, U, 7.4], [6.6, D2, 7.4], [6.1, D2, 7.4]];
 export const ON_T1 = { silas: 0.95, cass: 0.32, augustin: -0.32, ren: -0.95 };
@@ -39,6 +39,8 @@ export function act1(X) {
   // (their hands on the table are jobs of evening.js; here: the cloth laid, the hoop taken)
   nell.to(e(s4, 1), -8.5, 5.2, { behind: 4.75 }); X.nellReady = nell.T; otis.to(e(s4, 3.5), -8.8, 4.85, { at: 1, behind: 4.75 }); nell.to(c(s4, 'cross', -11), 2.9, 5.5, { f: F(40) }); otis.to(c(s4, 'cross', -12), -2.9, 5.5, { f: F(-40) }); for (const [t, a] of [[c(s4, 'rise1', 16), 0], [c(s4, 'down1', -9), 0], [c(s4, 'tableOff'), 1]]) { X.own('table', s4, t - e(s4), ['nell', 'otis']); if (!a) { nell.to(nell.T + 0.4, 2.9, 5.5, { f: F(40), skip: ['table'] }); if (t > c(s4, 'hoop')) { nell.to(c(s4, 'silk', -5), 1.3, 5.45, { f: 0, skip: ['table'] }); nell.do(c(s4, 'silk', -1), 'fa-rod', [0, 0.8, 6.3], { k: 0.8 }).do(c(s4, 'silk', 3), 'idle'); nell.to(c(s4, 'silk', 5), 2.9, 5.5, { f: F(40), skip: ['table'] }); } otis.to(otis.T + 0.4, -2.9 - 0.9, 5.5, { f: F(40), skip: ['table'] }); } }
   nell.to(nell.T + 0.3, -8.6, 5.2, {}); otis.to(otis.T + 0.3, -8.8, 5.9, {});
+  // ---- 4b
+  darkGlass(X);
   // ---- 5
   fullHouse(X);
   // ---- the link

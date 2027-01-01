@@ -28,6 +28,7 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 - `film.js`: the film of fa-11, 115.2 s on a clock of its own, with four figures and three things (`things.js`) of its own in `co.filmGroup`.
 - Nobody walks through the full black at the back: the route-finder goes round its ends, or through the slit when it is open, and R3 looks for it.
 - `intro.js`, `intro-props.js`: fa-01b, the four introductions to a beat, and fa-splice, the tree before number 6. The card he walks through, Ren's board and the tree are built here; the frame, its lift and the aeroplane are the sets'.
+- `darkglass.js`: fa-04b, number 4b, Sibyl and what looks back at her, and the light it depends on. A move written `name~` is that move as a glass shows it (company.js); `Line.follow` walks somebody by a rule instead of along corners (track.js).
 - `lives.js`: every object's one life: hand, pocket, a place on a piece, a place on the floor; carried between them. `deck.js`: 51 cards and the one that is chosen; the rope. In fa-07 the blocking itself takes things up and puts them down (`X.take`, `X.put`, … in `evening.js`), so a thing is where its carrier is. P1 alone is not enough: it passed while 39 objects crossed the stage at a walking pace with nobody near them. Garments that come off are one mesh that runs between the body and wherever it is gathered.
 - One of each: given `sets`, the pad, the big door card, the paper roll and the blue silk are the sets' own, taken up here; the sets' doubles of the rest are taken out once, at build.
 - `augustin` and `bell2` are two people, each with a whole evening. After fa-10 T0 the one in the house is `bell2`: the engine's lines for Augustin go to him from fa-12.
@@ -41,6 +42,7 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | G4, P2 | whoever waits in or on a piece is inside the volume the sets declare (by position; by the posed mesh) |
 | 1.1, 6.1, 12.1, 4.1 | straight lines from S1 to S12 to the feet, chest and head of whoever must not be seen then |
 | 4.2 | the hoop's rim never comes within 3.5 cm of the arm: it passes once from each end, and stops at the bend |
+| B.1 | number 4b: never more than one of its two lights before she has gone; in it one person, the right one, where a glass would show her and in step with her to 2 cm, and seen through the frame from every one of the twelve seats |
 | 9.2 | Ren IS seen in the mouth of the cannon, his waving hand clear of it, from every one of the twelve seats, for four seconds at least |
 | 11.1 | the slip is printed after the last choice, and goes through each hand in order |
 | W | whoever stands in a wing is hidden from all twelve seats |

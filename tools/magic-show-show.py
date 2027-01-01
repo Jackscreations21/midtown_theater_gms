@@ -57,6 +57,11 @@ scene('fa-04', 1, 'The Lightest Sleeper', 276,
       {'ask': 0, **{k: round(n * B4, 2) for k, n in {'cross': 18, 'lie': 20, 'rise1': 28, 'hoop': 38, 'down1': 54, 'silk': 60, 'rise2': 72, 'pull': 88, 'entrance': 90, 'set': 94}.items()}, 'roll1': round(28 * B4 + 16, 2), 'tableOff': round(72 * B4 + 5, 2), 'gone': round(72 * B4 + 15, 2)},
       [(3, 'augustin', 'I require somebody of no importance.'), (9, 'pip', "I'm on my break."), (58, 'augustin', 'Lighter. Lighter. Think of nothing.'), (65, 'pip', 'Easy.'), (246.5, 'pip', 'Has anyone seen my sandwich?')],
       [], [[11, 'laugh'], [67, 'laugh'], [80, 'gasp'], [134, 'clap:4'], [202, 'gasp'], [240.3, 'cloth'], [241, 'gasp'], [250, 'clap:9']], [(24, 24, 'wind'), (57, 101, 'box')], [])
+# THE DARK GLASS, to `mirror` from second 0 (72 a minute, three in a bar, a bar 2.5 s): the cloth at 20, somebody else in the glass at 60, 80, 100 and 120, out of it at 140
+scene('fa-04b', 1, 'The Dark Glass', 173,
+      {'cloth': 20, 'on': 30, 'swap1': 60, 'swap2': 80, 'swap3': 100, 'swap4': 120, 'leave': 125, 'step': 140, 'button': 160, 'end': 163},
+      [(4, 'silas', 'Look into a glass for long enough, and it looks back.')],
+      [], [[60.4, 'gasp'], [80.4, 'gasp'], [81.5, 'clap:3'], [100.4, 'gasp'], [120.4, 'gasp'], [127.5, 'gasp'], [140.5, 'gasp'], [141.5, 'clap:6'], [160.3, 'clap:9']], [], [])
 # TEN CARDS, to `swagger` from second 0 (a bar 2.143 s, a phrase 17.143): the cloth at the first phrase, a card every two bars, the front open on a bar, the lid at the eighth phrase
 B5 = 15 / 7
 scene('fa-05', 1, 'A Full House', 160,

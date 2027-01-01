@@ -64,7 +64,7 @@ export const STALLS = -1.067, STAIR = { x: -7.75, lip: -0.15, foot: -1.95, half:
 export const pitY = (x, z) => Math.abs(x - STAIR.x) < STAIR.half && z > STAIR.foot ? STALLS * Math.min(1, (STAIR.lip - z) / (STAIR.lip - STAIR.foot)) : STALLS;
 /* a chair on the wagon, as the rest of the seats are written: row 1 is the furthest from the stage, place 0 the one on the aisle */
 export const wagonSeat = (row, n) => { const q = PIT.rows[row - 1].seats[n]; return { x: q.x - 77, y: q.y - 2.557, z: q.z, row, wagon: q.R ?? PIT.rows[row - 1].R }; };
-export const DESK = { cass: 14.0, augustin: 10.6, bell2: 3.9, ren: 5.0, silas: 2.9, pip: -8.7, nell: -4.7, otis: -5.7, c1: -9.6, c2: -7.6, c3: -0.5, c4: 0.6, c5: 1.4, c6: -12.2, c7: -11.1, c8: -13.3, u1: -16.3, u2: -17.4, u3: -15.2, sm: 9.2 };
+export const DESK = { cass: 14.0, augustin: 10.6, bell2: 3.9, sib2: 7.1, ren: 5.0, silas: 2.9, pip: -8.7, nell: -4.7, otis: -5.7, c1: -9.6, c2: -7.6, c3: -0.5, c4: 0.6, c5: 1.4, c6: -12.2, c7: -11.1, c8: -13.3, u1: -16.3, u2: -17.4, u3: -15.2, sm: 9.2 };
 /* from a seat { x, y (its cushion), z, row } along the row to the house-right aisle, down it, over the lift and up the stair to the deck */
 export function seatWay(s) {   // along the row, down the house-right aisle, over the lift and up the stair to the deck
   const UP = [[STAIR.x, STALLS, -2.35], [STAIR.x, STALLS, STAIR.foot], [STAIR.x, 0, STAIR.lip], [STAIR.x, 0, 0.9]], fl = s.y - 0.44, P = [], n = 5;
