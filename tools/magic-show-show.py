@@ -87,10 +87,12 @@ scene('fa-07', 2, "Nobody's There", 264,
        'build2': m(90.21), 'tubes': m(98.56), 'chorus2': m(115.26), 'break2': m(131.95), 'bridge': m(136.13), 'last1': m(152.82), 'last2': m(169.52), 'gone1': m(169.52), 'gone2': m(173.69), 'gone3': m(177.87), 'gone4': m(182.04), 'hit': m(186.21), 'say': m(189.6), 'cup': m(211.2), 'end': 252},
       [(m(192.2), 'cass', "And that is how it's done.")],
       [(M, 'circus', 0, 193.2, 1)], [[0, 'spark:5'], [5.2, 'lamp'], [m(52.9), 'gasp'], [m(115.5), 'gasp'], [m(186.6), 'gasp'], [m(188.2), 'clap:4'], [m(196), 'clap:12'], [m(226), 'laugh'], [m(232), 'clap:6']], [], [(0, 'interval'), (5.2, 'out')])
-scene('fa-08', 2, 'The Heavy Little Box', 310,
-      {'lift1': 22, 'forget': 52, 'stateA': 56, 'try': 60, 'claim': 92, 'fail': 108, 'stateB': 138, 'second': 142, 'air': 172, 'down': 200, 'stateC': 204, 'stuck': 208, 'stateD': 262, 'end': 270},
-      [(22, 'silas', 'Lift it. Good. Remember how that felt.'), (50, 'silas', 'Now forget.'), (74, 'silas', "It isn't heavy. You've just stopped believing in your arm."), (92, 'v7', 'Let me try!'), (128, 'silas', 'And you. With one finger, please.'), (178, 'silas', 'Hold it in the air. You may put it down whenever you like.'), (222, 'silas', 'Pick it up again.')],
-      [], [[64, 'gasp'], [112, 'laugh'], [146, 'gasp'], [150, 'clap:6'], [212, 'laugh'], [266, 'clap:8']], [(0, 280, 'low')], [])
+# THE TWO ENDS OF PIP, to `sly` from second 0 (104 a minute, a bar 2.308 s, a phrase 18.46): the cloth at the first phrase, apart at the third, round at the fourth, together at the forty-second bar, and out
+B8 = 30 / 13
+scene('fa-08', 2, 'The Two Ends of Pip', 142,
+      {'cloth': round(8 * B8, 2), 'lid': round(12 * B8, 2), 'getin': round(15 * B8, 2), 'shut': round(19 * B8, 2), 'feet': round(20 * B8, 2), 'part': round(24 * B8, 2), 'round': round(32 * B8, 2), 'join': 97, 'open': round(44 * B8, 2), 'button': round(48 * B8, 2), 'end': 115},
+      [(2, 'silas', 'I can tell you are in two minds about this.'), (6.5, 'pip', 'I am on my break.'), (50, 'pip', 'Are those mine?'), (82, 'pip', 'Where are they going?')],
+      [], [[9, 'laugh'], [43.6, 'lock'], [46.3, 'gasp'], [52, 'laugh'], [56.5, 'gasp'], [60, 'clap:5'], [84, 'laugh'], [101.6, 'lock'], [103.5, 'clap:4'], [111, 'clap:8']], [], [])
 # THE SHORT WAY, to `brink` from second 0 (a bar 1.905 s, a phrase 15.238): the cloth at the first phrase, in at the third, lit at the fifth, and the bang at the sixth
 scene('fa-09', 2, 'The Short Way Across', 124,
       {'cloth': round(8 * B6, 2), 'show': round(12 * B6, 2), 'climb': round(24 * B6, 2), 'inside': round(28 * B6, 2), 'wave': round(30 * B6, 2), 'tilt': round(32 * B6, 2), 'tilted': round(35 * B6, 2), 'fuse': round(40 * B6, 2), 'bang': round(48 * B6, 2), 'ta': round(50 * B6, 2), 'button': round(56 * B6, 2), 'end': 110},
