@@ -356,4 +356,16 @@ The clock by the front door, the small door in the skirting (it would stand over
 
 **Not one object each:** the first truss, the overhead and what stands on the stage's floor are one mesh (`rig`), the legs and blacks another (`black`), all lamps five meshes. `strike` takes them down by themselves; who wants them in lengths cuts by `sections`. In the set's own steps a piece goes and its cart is there: put a cloak over the two of them for that moment.
 
+**FROM THE COMPANY, for its half of the load-out** (company-loads.js; docs/magic-show-company.md, `The load-out`; `company.loadAsks()` gives these):
+
+| load | size | where it is filled (contract) | to | what |
+|---|---|---|---|---|
+| `card cart` | 1.50 × 1.20 × 2.62 | -8.6, 6.0 | store | eight tall flat things up to 1.31 by 2.29, and four folding stands: too tall for `small stands` and for the door under the stage |
+| `board` | 1.42 × 1.00 × 2.30 | -12.9, 5.93 | store | one thing on its own wheels, under a cover |
+| `rail 1`, `rail 2`, `rail 3` | 1.50 × 0.60 × 1.90 | -11.0, -9.2, -7.4; y -5.335, z 14.42 (the corridor below) | under | all the clothes: three rails are enough |
+
+`half ladder` goes in `card cart`, not in `small stands`. `chairs` is full with four chairs, four hats, three hoops and two tubes: the set's own `chair` wants another place. `small stands`: the back half (0.25 deep) is free for `littleStand`; the camera has to go elsewhere.
+In the step `props` the set's own small things, `littleStand`, `cardTable`, `camera` and `chair` still go out of sight where they stand, without a hand on them; and the silk of number 4 is taken out of sight by it, which `company.pack` puts right if it is called after `sets.strike`.
+The threads of number 7 stay on their pipe and go with it in the step `silks`.
+
 **Where it all goes:** bay 2 and bay 3, whose stock stands stacked against its back wall for it (`assets/van-wezel/storage.js`), nothing in the lane, the spine or the apron; what fits through the door under the stage, and the platform and lifts from there, in the prop store, between The Understudy's own things; the great piece where it always hangs, 2.15 higher.
