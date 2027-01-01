@@ -10,7 +10,7 @@ export function booths(X) {
   c1.to(c1.T + 0.3, 9.4, 8.2, { at: 1, v: 1.7 }); c3.to(c3.T + 0.9, 9.9, 8.9, { at: 1, v: 1.7 }); c7.to(c7.T + 0.3, -9.9, 5.0, { at: 1 }); c8.to(c8.T + 0.9, -8.9, 4.8, { at: 1 }); [[c2, -9.6, 8.2], [c4, -10.3, 8.9], [c5, -8.95, 8.35], [c6, -9.5, 8.85]].forEach(([p, x, z], i) => p.to(p.T + 0.1 * i, x, z, { at: 1, v: 2.5 }));
 
   // ---- before the cloth, eight bars: Pip does this and that, and she does it with Pip, to the beat, behind Pip's back
-  pip.to(e(S, 0.4), 0.9, 2.1, { f: PI, front: 4.1, v: 1.9 }); silas.to(e(S, -4.2), -0.9, 2.7, { f: F(35), front: 4.1, v: 1.7 }); silas.do(silas.T, 'fa-small', 'pip'); silas.turn(e(S, 7.0), PI, 0.5);
+  pip.to(e(S, 0.4), 0.9, 2.1, { f: PI, front: 4.1, v: 1.9 }); silas.to(e(S, -9), -0.9, 2.7, { f: F(35), front: 4.1, v: 1.7 }); silas.do(silas.T, 'fa-listen-far').do(e(S, -2.6), 'fa-point-high', null, { k: 0.5 }).do(e(S, 0.6), 'fa-small', 'pip'); silas.turn(e(S, 7.0), PI, 0.5);
   [[7.2, 'collar'], [9.6, 'shrug'], [12.0, 'wave'], [14.4, 'fa-ta'], [16.8, 'hips']].forEach(([d, a]) => { for (const p of [pip, silas]) p.do(e(S, d), a, null, { k: 0.35 }); });
   // ---- the cloth goes: two booths, open, with nothing in them
   silas.do(t('cloth', 0.3), 'fa-ask-both'); silas.to(t('cloth', 2.4), -4.5, 5.2, { f: PI, v: 1.5 }); silas.do(silas.T, 'fa-ask', 'pip').do(t('shut1', -7.4), 'fa-small', 'pip'); pip.turn(t('cloth', 0.6), 0, 0.6); pip.do(t('cloth', 0.6), 'idle'); pip.to(t('cloth', 3.2), 4.75, 7.55, { f: PI, v: 1.4 }); pip.do(pip.T, 'shrug', 'silas').do(t('shut1', -6.6), 'idle', 'silas');

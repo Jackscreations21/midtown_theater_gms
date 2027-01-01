@@ -46,6 +46,7 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | 4.2 | the hoop's rim never comes within 3.5 cm of the arm: it passes once from each end, and stops at the bend |
 | A.1 | number 2b: the spikes never come within 34 cm of him while they are out; from the moment the plate is down until he comes out of its top he is inside it, and it is shut before it leaves the anvil |
 | A.2 | nobody else is under the plate while he lies there |
+| A.3 | number 2b: coming out of the top of the plate he is behind the canvas on its rail, from every one of the twelve seats, until it drops on the hit |
 | C.1 | while a cloth is between in and out, no seat sees anybody upstage of it, crew, doubles or company, who was not already in the picture before it came in or is not in it once it is out |
 | E.1 | number 8b: it does not stir before the silk is right down; before the silk falls it, its pilot and everybody who moved it are behind the full black, and that is down |
 | D.1 | number 10b: each of the three is inside a card from before the cloth, the card shut, until it opens |
@@ -77,6 +78,7 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | P5 | whatever moves has a hand within 0.75 m of its nearest part, or hangs on its threads, or stands on a piece |
 | P6 | whatever lies waiting in a wing is hidden from all twelve seats |
 | P3 | nothing in the company changes visibility, scale, material or parent after it is built |
+| P8 | none of the sets' own small things comes, goes or moves with the change of a scene: what there is lies where it lies from the doors to the end |
 | P4 | a seek gives the same poses as playing |
 
 ## The end (fa-bows from 66 s)

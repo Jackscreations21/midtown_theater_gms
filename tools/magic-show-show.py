@@ -70,7 +70,7 @@ scene('fa-04', 1, 'The Lightest Sleeper', 276,
 # THE DARK GLASS, to `mirror` from second 0 (72 a minute, three in a bar, a bar 2.5 s): the cloth at 20, somebody else in the glass at 60, 80, 100 and 120, out of it at 140
 scene('fa-04b', 1, 'The Dark Glass', 175,
       {'cloth': 20, 'on': 30, 'swap1': 60, 'swap2': 80, 'swap3': 100, 'swap4': 120, 'leave': 125, 'step': 140, 'button': 160, 'end': 163},
-      [(4, 'silas', 'Look into a glass for long enough, and it looks back.')],
+      [(4, 'silas', 'Look into a glass for long enough, and it looks back.'), (150.5, 'silas', 'We take it in turns. I forget whose night it is.')],
       [], [[60.4, 'gasp'], [80.4, 'gasp'], [81.5, 'clap:3'], [100.4, 'gasp'], [120.4, 'gasp'], [127.5, 'gasp'], [140.5, 'gasp'], [141.5, 'clap:6'], [160.3, 'clap:9']], [], [])
 # TEN CARDS, to `swagger` from second 0 (a bar 2.143 s, a phrase 17.143): the cloth at the first phrase, a card every two bars, the front open on a bar, the lid at the eighth phrase
 B5 = 15 / 7
@@ -106,7 +106,7 @@ scene('fa-07', 2, "Nobody's There", 264,
 B8 = 30 / 13
 scene('fa-08', 2, 'The Two Ends of Pip', 143,
       {'cloth': round(8 * B8, 2), 'lid': round(12 * B8, 2), 'getin': round(15 * B8, 2), 'shut': round(19 * B8, 2), 'feet': round(20 * B8, 2), 'part': round(24 * B8, 2), 'round': round(32 * B8, 2), 'join': 97, 'open': round(44 * B8, 2), 'button': round(48 * B8, 2), 'end': 115},
-      [(5.2, 'silas', 'I can tell you are in two minds about this.'), (9.6, 'pip', 'I am on my break.'), (50, 'pip', 'Are those mine?'), (82, 'pip', 'Where are they going?')],
+      [(5.2, 'silas', 'I can tell you are in two minds about this.'), (9.6, 'pip', 'I am on my break.'), (50, 'pip', 'Are those mine?'), (82, 'pip', 'Where are they going?'), (105, 'silas', 'There. Now you agree with yourself.')],
       [], [[11.2, 'laugh'], [43.6, 'lock'], [46.3, 'gasp'], [52, 'laugh'], [56.5, 'gasp'], [60, 'clap:5'], [84, 'laugh'], [101.6, 'lock'], [103.5, 'clap:4'], [111, 'clap:8']], [], [])
 # GONE, to `sky` from second 0 (108 a minute, a bar 2.222 s): the cloth at 17.78, the engine at 53.33, the silk down by 88.89, and nothing at all at 106.67
 scene('fa-08b', 2, 'Gone', 166,

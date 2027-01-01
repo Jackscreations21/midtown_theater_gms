@@ -230,7 +230,7 @@ Old cues that are gone and are still read: `reveal`, `broom`, `out`, `pick` … 
 - **fa-04:** NOTHING on the deck upstage of z 7, no floor battens, booms or upstage washes, from 30 until `tableOff`: what stands at (0, 8.6) is black on black and only the lit deck behind it gives it away. In the test page's look it can be made out. The sets are measuring it.
 - **fa-02b, Ten Tons.** Anvil, posts and plate at (0, 6.4). Before the cloth: on Ren at (0, 2.2). `cloth` 20: the anvil, hard and white from above. 24 to 34 the posts go up, 30 to 40 the plate comes down out of the dark to 2.0 m; a hit at `plate`. 50, 52.5 and 55 three knocks on iron. 60 to 68 it goes up to 4.9. `lie` 80: in on him, (0, 1.0, 6.1), red from the sides, all else going down to 100.
   - **`fall` 100:** it lets go, and lands at 100.9. The music is cut dead from 100 to 101.25: the only sound is iron on iron, as big as there is, AT 100.9, with a shake of the light and dust (no smoke between the house and the plate: the house has to see that nobody leaves). Then light on the plate only. 105 and 106.5 two knocks, and no answer.
-  - `rise` 109 to 116.5: under it on the anvil a flat red jacket, (0, 0.9, 6.1): a tight spot from 110. Nothing at all on the top of the plate before 119.7: people in the balcony look down on it. `top` 120: everything up on him, standing at (0, 6.3, 5.8); a hit, sparks. `down` 126 to 134.
+  - `rise` 109 to 116.5: under it on the anvil a flat red jacket, (0, 0.9, 6.1): a tight spot from 110. The plate has a red canvas along its front rail (`press.front`), which drops on the hit at 120: he is behind it from 117.9, so nothing behind or over it may be lit before 119.9 to throw his shadow on it. `top` 120: everything up on him, standing at (0, 6.3, 5.8); a hit, sparks. `down` 126 to 134.
   - From `end` + 5 to fa-03 19 people and iron cross behind the eye cloth: no light upstage of it. `rig.load` is 1 from 0 to fa-03 9.
 - **fa-03b, The Big Ace.** The card is 4.6 wide and 6.5 high at z 4.83, straight behind the eye cloth's line: flat light from the front, no hard side light on it, no movers through it. The two booths of fa-03 stand where they were, at (-4.5, 6.4) and (4.75, 6.2), for the whole number: dark, their bulbs out. 15.8 to 24 it comes down; `touch` 48; `tear` 64 to 68.4 it comes down in strips (paper tearing, eight times); `torn` 72, light into the box. 79 to 85 a spot on the corner as it is taken out at (1.9, 1.0, 4.4) and given to the guest at (3.1, 2.7), and on that guest until `fit`. `whole` 96 (95.4 to 97) it is drawn up at a stroke: a hit, all up. `fit` 112 the spot on (1.9, 0.7, 5.7), and a hit.
   - Nothing may light the inside of the box from above or behind between 15 and 72 or from 84 to 95. Behind the eye cloth from 0 to 15 and from `end` + 9: no light behind the black, `back.low` is up.
@@ -246,6 +246,10 @@ Old cues that are gone and are still read: `reveal`, `broom`, `out`, `pick` … 
 **The interval:** the dock's door (`vwStore.api.setDoor`, and the house's own black out) from 13 s to 265 s, behind the eye cloth, for what is struck and what is brought in. The eye cloth is in from 13 s to 300 s.
 
 ## ACT TWO, NEW: what the engine must do (branch magic-act-two)
+
+**For the sets, seen from the seats in the whole-show pass (2027-01-01), and not mine to move:** the silver frame, parked at (10.6, 6.4), shows its downstage corner to S1, S3, S5, S7, S8 and S10 whenever the eye cloth is out, from number 2 to number 11: it is too deep for the bay, and wants a black flat or a black cover on that corner. The mat at (-9.9, 1.5) in the first act and at (10.9, 5.1) in the second shows an edge to five of the twelve.
+
+**Two more lines for the voices:** Sibyl, fa-04b 150.5 and fa-08 105.
 
 fa-07 is as it was. Every other number's music starts at its second 0. `QUIET`: nothing. **The mid stage black is for fa-07 alone:** it goes out in the first 7.5 s of fa-08, behind the eye cloth, and is not seen again.
 
