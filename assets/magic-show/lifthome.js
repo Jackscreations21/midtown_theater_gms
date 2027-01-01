@@ -6,7 +6,7 @@ const PI = Math.PI, D2 = PLAN.DIM.deck2.y;
 export function liftHome(X) {
   const { EV, P, e, c, seat, back } = X, S = 'fa-06', t = (k, d = 0) => c(S, k, d), T0 = t('T0'), { ren, augustin, nell, otis, v6 } = P;
   ren.to(e(S, 0.5), -2.6, 3.6, { f: PI, front: 4.1, v: 1.9 }); ren.do(ren.T, 'talk-excited').do(t('volunteer'), 'fa-wrists', 'v6').do(t('volunteer', 9), 'fa-cuff-high', 'v6').do(t('volunteer', 12), 'talk-excited');
-  seat('v6', e(S, -17), -1.5, 3.1, F(70)); v6.do(t('volunteer', 2), 'fa-wrists', 'ren').do(t('volunteer', 9), 'idle', 'ren');
+  seat('v6', e(S, -15.5), -1.5, 3.1, F(70), { by: e(S, 12.5) });   /* (from the furthest seat they came too late for what they are handed: they hurry) */ v6.do(t('volunteer', 2), 'fa-wrists', 'ren').do(t('volunteer', 9), 'idle', 'ren');
   ren.along(t('in', -6), [[-4.5, 0, 5.2], [-4.5, 0.04, 5.9], [-4.5, 0.04, 6.45]], { f: PI, v: 1.2 }); ren.do(ren.T, 'fa-wrists', 'v6').do(t('locks', 5), 'talk-excited', [0, 1.4, -8]);
   v6.along(t('in', 1), [[-4.1, 0, 5.15]], { f: 0 }); v6.do(t('locks', -0.3), 'fa-rod', [-4.5, 1.2, 5.8]).do(t('locks', 12.5), 'idle', 'ren'); v6.to(t('curtain', -6), -1.2, 3.2, { f: F(-30) }); v6.do(v6.T, 'idle', [-4.5, 2.5, 6.4]).do(t('frantic'), 'nervous', [-4.5, 4.6, 6.4]).do(t('bang', 0.3), 'fa-ask', [-4.5, 1, 6.4]).do(t('reveal', 1), 'clap', 'ren'); back('v6', t('button', -5));
   // ---- the curtain round him: the floor of the cage, the trap, the ladder; along; up into the clear end of the box; over the bonnet
