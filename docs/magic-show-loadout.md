@@ -50,7 +50,7 @@ The Understudy's state is `LO.mode` (null, `out`, `struck`, `in`). A visiting sh
 `loManifest`, `loHomes`, `loPlanCtx`, `loLanes`, `loLanesMore`, `loPlan`, `loPose` and `loCheck` read `USC.api`, `LO.man`, `LO.plans` and `LOUT.shows.understudy` by name. They get a **source** instead: `{ key, api, pieces(), looks, bays, rest, order }`. The Understudy's is the default. The ways (A*), the reservation in space and time, the crew,
 the sections, the battens and the cyc are used as they are.
 
-**The guard, before anything else is written:** The Understudy's three plans (`out-a1`, `out-a2`, `in`) are pure, so they are written out number for number from main and compared after every change. One different number fails it. Its `loadout.check()` and its set standing until Jack clicks are checked with it.
+**The guard, before anything else is written:** `MIDTOWN.vanWezel.loadout.guard()` makes The Understudy's three plans (`out-a1`, `out-a2`, `in`) and compares every number of them, and of what they are made from, with `assets/van-wezel/loadout-guard.json`. The plans are not the same from one page to the next (the lamps on the trusses sway while they are measured, and a centimetre moves a walk by a second), so the swaying pieces are planned from their measures as written down. One different line fails it, by name. It wants the magic show off the stage (its seats hold the lift 15 cm lower).
 
 ## 3. The strike, in order
 
