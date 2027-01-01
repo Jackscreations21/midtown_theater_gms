@@ -155,6 +155,42 @@ It is now one mast 0.12 wide on two low runners. At rest (45, 170 and 205 s) it 
 | 124 to 133 | the eye cloth comes in | everything upstage of it out by 131, and no light there until fa-02 1: five people are at work behind it |
 | fa-02 0 to 32 | behind the full black | nothing upstage of z 11.7. The door may shut at 32 |
 
+## The pieces of the five great numbers (greats.js; batch 3)
+
+Built, and in nothing yet: put their names in `IN` and write their moves. What hangs has its height as a track of its own, `<id>.y`, metres (12.5 is out of sight); `sets.trial(id, { x, z, y, parts })` to try one.
+
+| id | tracks | what | place |
+|---|---|---|---|
+| `press` | `.y` (the plate's rim), `.belly` (1 shut, 0.4 s; it starts at 1), `.hatch` | 2.60 by 1.50 by 0.60, a rail round its back | (0, 6.4), set 22 |
+| `pressL`, `pressR` | `press.posts`, one track for both: 0 = 2.60 high, 1 = 5.70 | two posts on a truck each side | (-1.42, 6.4), (1.42, 6.4) |
+| `anvil` | none | 2.44 by 1.24, 0.90 high | (0, 6.4) |
+| `glass` | none | 4.40 by 2.80, post 0.50 wide, 0.34 through | (0, 5.6) or where you like |
+| `cardBox` | `.tip` (1 stood on its long edge, as it starts; 0 let down; 1.5 s) | a giant card box, open at the top, 5.0 by 1.5, 0.55 high; on its edge 0.62 deep, 1.52 high | (0, 5.20) |
+| `ace` | `.y`, `.torn` | 4.60 by 6.40; eight strips, one after another, from the top down into the box | z 4.83, set 16, `.y` 0.12 |
+| `whole` | `.whole` (0 to 1: drawn up), `.y` | the second card, on a roller in the back of the box; its batten draws it up out of it. The lower corner at the picture's left gone, 1.25 by 1.25, torn slantwise (`ACE.corner`) | z 5.73, set 20; it rides on the box until its `.y` goes over 0.5 |
+| `court1` to `court3` | `.open` (0.3 s) | 1.25 wide, 2.36 high with its stand | (-2.2, 0 and 2.2; 6.4) |
+| `wideSilk` | `.y` (its foot), `.fall` (0.7 s, `fall`) | 9.50 by 3.40; lamps `wide silk front`, `wide silk back` | z 5.98, set 21 |
+
+- **The man in the press fits.** 1.66 m tall he lies 1.72 long, 0.51 wide and 0.27 thick with his hands on his belly (0.34 with his arms by his sides). The shelf is 2.36 by 0.56, 0.40 clear, along the back, its top 0.15 over the rim. In front of it, with the belly open, 2.3 by 0.8 is clear right up to the top, and the hatch over that is 0.62 square. Shut, no seat sees the shelf at any height.
+- **The fall:** rim from 4.90 to 0.90, which is 4 m in 0.9 s under gravity (`fall`). On the anvil the rim sits flush and the points are 2 cm clear of it.
+- **Behind a court:** 1.17 wide, 0.47 deep, 2.03 high, its floor 0.19 up. All four of them fit as they stand: the deepest is Cass, 0.41, and 1.81 high.
+- **The two cards and their box.** From the first tear to the last nothing of the ace is outside the box below its rim, nor through the wall in it; down, the strips lie under the rim; no seat sees the roll. The card's lower edge stays in the box all the way up. Its top is at 6.62 then, the ace's at 6.52: for the same height take `whole.y` to 0.12 in the last half second. After the number fly `whole` out first (`.y` to 12.5), then take the box.
+- **Where they wait, and their ways** (`BRING.greats`; the set's check walks all of it):
+
+  | piece | waits | hands | seconds | way |
+  |---|---|---|---|---|
+  | `anvil` | (-10.95, 10.65) | 3 | 13 | along the back, down between the leg and the second truss |
+  | `pressL` | (-12.55, 10.75) | 2 | 13, starting 1.5 behind | the same, turned end on (yaw 90) until it is clear of the black and the legs |
+  | `pressR` | (-13.05, 10.75) | 2 | 15, starting 3.5 behind | the same, and round upstage of the anvil |
+  | `cardBox` | (11.12, 12.25), behind the black | 4 | 15.2 with the letting down; 8.5 from `ready` (0, 12.25) | through the middle, `back.low` 1 |
+  | `glass` | (11.05, 13.30), behind the black | 2 | 19.5 | through the middle, `back.low` 1 |
+  | `court1` to `3` | the dock's lane | 1 each | 27, 28.5, 30 | through the middle, after number 10 |
+
+  The same ways back, in the same times. For the press `rig.load` 1: the towers are then 2.87 and 2.90 up and the posts 2.60. Without it they do not pass.
+- **The press away to the dock in the interval** (`away`): anvil 50 to 76.5 s, `pressL` 60 to 83, `pressR` 64 to 87, round the stage left end of the black with `back.end` at 1 from 50 to 64. They end at (-3.58, 21.85), (3.66, 22.15) and (3.66, 21.65), out of everybody's way and clear of the floor under the great piece. The box and the frame need not leave: nothing else wants their places all night.
+- **Whoever goes from stage right to behind the black** cannot pass at x 8.6 to 13.6 any more: the box and the frame fill it. Round by stage left, or through the slit.
+- **The house's own black** hangs at z 12.77, between the box and the frame: it has to be out when the frame is fetched. The two low lamps of the house at (2, 12.6) and (-2, 12.6), 0.30 high, stand in the way of everything that goes along behind the black.
+
 ## The ushers and the card tables: what the engine must do
 
 Three ushers (`h1`, `h2`, `h3`) fill the six tables before the doors, go round again when one runs low, and look round in the interval. They run on a clock of their own, because the stage's goes round and round until Play.
