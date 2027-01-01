@@ -109,7 +109,7 @@
 "id":"fa-01b",
 "act":1,
 "title":"The Four",
-"seconds":150,
+"seconds":153.5,
 "change":null,
 "cues":{
 "card":6,
@@ -343,7 +343,7 @@
 "id":"fa-02b",
 "act":1,
 "title":"Ten Tons",
-"seconds":169,
+"seconds":173.5,
 "change":null,
 "cues":{
 "cloth":20,
@@ -433,7 +433,7 @@
 "id":"fa-03",
 "act":1,
 "title":"A Change of Mind",
-"seconds":116,
+"seconds":119,
 "change":null,
 "cues":{
 "cloth":19.2,
@@ -674,7 +674,7 @@
 "id":"fa-04b",
 "act":1,
 "title":"The Dark Glass",
-"seconds":173,
+"seconds":175,
 "change":null,
 "cues":{
 "cloth":20,
@@ -694,6 +694,12 @@
 8.53,
 "silas",
 "Look into a glass for long enough, and it looks back."
+],
+[
+150.5,
+155.25,
+"silas",
+"We take it in turns. I forget whose night it is."
 ]
 ],
 "clips":[],
@@ -742,7 +748,7 @@
 "id":"fa-05",
 "act":1,
 "title":"A Full House",
-"seconds":160,
+"seconds":163.5,
 "change":null,
 "cues":{
 "cloth":17.14,
@@ -1171,6 +1177,12 @@
 84.01,
 "pip",
 "Where are they going?"
+],
+[
+105,
+107.95,
+"silas",
+"There. Now you agree with yourself."
 ]
 ],
 "clips":[],

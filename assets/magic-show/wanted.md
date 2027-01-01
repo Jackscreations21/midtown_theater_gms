@@ -66,6 +66,8 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 
 ## ACT ONE, NEW (branch magic-act-one; the introductions and the link are staged, the rest is not yet)
 
+**The eye cloth now comes in in 6.6 s, steadily, instead of 9** (`FC.y`; number 7's end is as it was). It goes out as before. Everybody who works behind it waits for it to be in and then runs, so the work starts later: fa-01b is 153.5 s long (the aeroplane is folded from 135.4 to 145.4 and rolled in from 145.8 to 153), and the ends of fa-02b, fa-03, fa-04b and fa-05 are a second or more longer. Each number's music still starts at its second 0 and every cue is where it was.
+
 **For the engine**, fa-01b "The Four", 150 s, and fa-splice "The Late Spring", 90 s. **120 beats a minute, a bar 2.0 s, from second 0 of each.** `CUES['fa-01b']` and `CUES['fa-splice']` read cues that no longer exist: they must be written again with these.
 - fa-01b, hits on bar lines: `through` 12, `back` 16, `lift` 28, `stays` 36, `bowing` 42, `snap` 46, `drop` 52, `blade1` to `blade8` 62 to 68.5, `leap` 72, `appear` 100, `hit` 122. The three biggest: 52, 72 and 100.
 - Light: from `silk` 9 the frame lit from the front; from `shadow` 26 to `snap` 46 from behind, so that a shadow is thrown on the silk (the opening's own look); at `snap` front again. For `appear` 100 see "The engine and the great piece" below. Sparks again at `hit`.
@@ -133,8 +135,8 @@ It is now one mast 0.12 wide on two low runners. At rest (45, 170 and 205 s) it 
 - **Tracks:** `.prop` turns (the blades blur by themselves from about 3 turns a second and are gone at 5); `.lamps`; `.fold` 1 = 4.0 wide, for which it needs 10 s and nobody within 4 m of a wing tip; `.smoke` 0 to 1 once through, 3 s; `.up` 1 = hung 3.05 m over the dock's floor.
 - **The cockpit** is 2.05 to 2.72 behind the propeller, 0.8 wide, its floor about 0.6 over the deck: whoever stands in it has his head at about 2.4. A step for the foot is on the picture's right side of the body.
 - **`back.low`**: the lower middle of the full black, x -4.9 to 4.9, 3.4 high. Cut out of the same cloth, pleat by pleat, so there is no joint to find. 0 to 1 in 0.6 s (`line`, its own ease is in it).
-- **`dock.mask`** (1 from the start of the evening, up fa-01b 136 to 140): a black tunnel in the dock, x -1.67 to 1.67, z 13.9 to 19.3, and black across the rest of the door. Down whenever `back.low` is up and the eye cloth is not in; up before the folded piece goes through the door and before anything else does. Blacks on the back wall either side stay.
-- **As staged** (`PLANE` in apparatus-plan.js): `back.low` up at `appear` in 0.6 s, out 100.7 to 105.7, its propeller slowing from 108 and still at 112. Folded where it stands, at z 6.5 behind the eye cloth, 132 to 142: anywhere with its nose upstage of z 8.8 a wing tip goes through the back wall on its way round. In one roll to its hoists 142.2 to 149.4; `back.low` down fa-02 0 to 0.6; up fa-02 3 to 14.5. Everything else goes its ways under it.
+- **`dock.mask`** (1 from the start of the evening, up fa-01b 139 to 143): a black tunnel in the dock, x -1.67 to 1.67, z 13.9 to 19.3, and black across the rest of the door. Down whenever `back.low` is up and the eye cloth is not in; up before the folded piece goes through the door and before anything else does. Blacks on the back wall either side stay.
+- **As staged** (`PLANE` in apparatus-plan.js): `back.low` up at `appear` in 0.6 s, out 100.7 to 105.7, its propeller slowing from 108 and still at 112. Folded where it stands, at z 6.5 behind the eye cloth, 135.4 to 145.4: anywhere with its nose upstage of z 8.8 a wing tip goes through the back wall on its way round. In one roll to its hoists 145.8 to 153; `back.low` down fa-02 0 to 0.6; up fa-02 3 to 14.5. Everything else goes its ways under it.
 - **Between numbers 8 and 9:** down in 11.5 s, out folded to z 6.5 in 7.2, spread there in 10: 30 s in all with four hands, the eye cloth in and `dock.mask` 0 until the tail is through the door, then 1. The middle of the dock, x -2.1 to 2.1 and z 15.9 to 22.6, must be empty while it comes down.
 - **The dock plan:** the roundabout is out of it. `houseL` (3.60, 20.50); the lane is at z 23.60: cannon (-1.37, yaw 0, no turning any more), target (-3.30), halves (-5.05, -6.35), time machine (2.60, 4.30).
 - **The roundabout** has no tracks and nobody on it any more, and is out of `IN`. What is left of it in `GONE`, `NEW` and `STRIKE` can go when the sets like.
@@ -152,7 +154,7 @@ It is now one mast 0.12 wide on two low runners. At rest (45, 170 and 205 s) it 
 | 103.4 | somebody stands up in the cockpit, (0, 2.0, 8.8), and waves | a spot there to 109 |
 | 108 to 112 | the propeller slows and stops | the engine's sound runs down with it and is OUT by 112: their line is at 118 |
 | 112 | the pilot gets down and goes off stage right | nothing |
-| 124 to 133 | the eye cloth comes in | everything upstage of it out by 131, and no light there until fa-02 1: five people are at work behind it |
+| 124 to 130.6 | the eye cloth comes in | everything upstage of it out by 130, and no light there until fa-02 1: five people are at work behind it |
 | fa-02 0 to 32 | behind the full black | nothing upstage of z 11.7. The door may shut at 32 |
 
 ## The pieces of the five great numbers (greats.js; batch 3)
@@ -217,12 +219,12 @@ Seconds of each scene; every number's music starts at its second 0 and its hits 
 | scene | s | music | cues |
 |---|---|---|---|
 | fa-02 | 140 | swagger | `cloth` 8, `open` 17.14, `shut` 34.29, `burst` 51.43, `rise` 68.57, `burst2` 85.71, `sweep` 102.86, `button` 120, `end` 125 |
-| fa-02b | 169 | iron (from 0) | `cloth` 20, `posts` 24, `plate` 40, `rap` 50, `up` 60, `lie` 80, `fall` 100, `rise` 109, `top` 120, `down` 126, `button` 140, `end` 143 |
-| fa-03 | 116 | trance (from 0, no glass) | `cloth` 19.2, `shut1` 38.4, `open1` 57.6, `shut2` 62.4, `open2` 76.8, `shut3` 81.6, `gone` 88.8, `both` 96, `button` 100.8, `end` 103 |
+| fa-02b | 173.5 | iron (from 0) | `cloth` 20, `posts` 24, `plate` 40, `rap` 50, `up` 60, `lie` 80, `fall` 100, `rise` 109, `top` 120, `down` 126, `button` 140, `end` 143 |
+| fa-03 | 119 | trance (from 0, no glass) | `cloth` 19.2, `shut1` 38.4, `open1` 57.6, `shut2` 62.4, `open2` 76.8, `shut3` 81.6, `gone` 88.8, `both` 96, `button` 100.8, `end` 103 |
 | fa-03b | 154 | brass (from 0) | `cloth` 16, `round` 32, `touch` 48, `ready` 56, `tear` 64, `torn` 72, `piece` 78, `give` 84, `whole` 96, `fit` 112, `button` 124, `end` 127 |
 | fa-04 | 276 | soar | `ask` 0, `cross` 49.09, `lie` 54.55, `rise1` 76.36, `hoop` 103.64, `down1` 147.27, `silk` 163.64, `rise2` 196.36, `pull` 240, `entrance` 245.45, `set` 256.36, `roll1` 92.36, `tableOff` 201.36, `gone` 211.36 |
-| fa-04b | 173 | mirror (from 0) | `cloth` 20, `on` 30, `swap1` 60, `swap2` 80, `swap3` 100, `swap4` 120, `leave` 125, `step` 140, `button` 160, `end` 163 |
-| fa-05 | 160 | swagger (from 0, no stroll) | `cloth` 17.14, `in` 27.86, `wave` 36.43, `shut` 42.86, `open` 94.29, `shut2` 102.86, `lid` 137.14, `end` 150, `blade1` 51.43, `blade10` 90, `out1` 107.14, `out10` 126.43 |
+| fa-04b | 175 | mirror (from 0) | `cloth` 20, `on` 30, `swap1` 60, `swap2` 80, `swap3` 100, `swap4` 120, `leave` 125, `step` 140, `button` 160, `end` 163 |
+| fa-05 | 163.5 | swagger (from 0, no stroll) | `cloth` 17.14, `in` 27.86, `wave` 36.43, `shut` 42.86, `open` 94.29, `shut2` 102.86, `lid` 137.14, `end` 150, `blade1` 51.43, `blade2` 55.71, `blade3` 60, `blade4` 64.29, `blade5` 68.57, `blade6` 72.86, `blade7` 77.14, `blade8` 81.43, `blade9` 85.71, `blade10` 90, `out1` 107.14, `out2` 109.29, `out3` 111.43, `out4` 113.57, `out5` 115.71, `out6` 117.86, `out7` 120, `out8` 122.14, `out9` 124.29, `out10` 126.43 |
 | fa-splice | 90 | link | `tree` 12, `place` 16, `grow` 20, `grown` 44, `turn` 52, `turned` 55.5, `pluck` 60, `aEnd` 70, `end` 80 |
 | fa-06 | 142 | brink | `volunteer` 11.43, `in` 26.67, `locks` 34.29, `curtain` 53.33, `T0` 60.95, `lift` 68.57, `hang` 80.95, `frantic` 91.43, `still` 104.76, `bang` 106.67, `horn` 110.48, `reveal` 114.29, `button` 129.52 |
 
@@ -234,7 +236,7 @@ Old cues that are gone and are still read: `reveal`, `broom`, `out`, `pick` … 
 - **fa-04:** NOTHING on the deck upstage of z 7, no floor battens, booms or upstage washes, from 30 until `tableOff`: what stands at (0, 8.6) is black on black and only the lit deck behind it gives it away. In the test page's look it can be made out. The sets are measuring it.
 - **fa-02b, Ten Tons.** Anvil, posts and plate at (0, 6.4). Before the cloth: on Ren at (0, 2.2). `cloth` 20: the anvil, hard and white from above. 24 to 34 the posts go up, 30 to 40 the plate comes down out of the dark to 2.0 m; a hit at `plate`. 50, 52.5 and 55 three knocks on iron. 60 to 68 it goes up to 4.9. `lie` 80: in on him, (0, 1.0, 6.1), red from the sides, all else going down to 100.
   - **`fall` 100:** it lets go, and lands at 100.9. The music is cut dead from 100 to 101.25: the only sound is iron on iron, as big as there is, AT 100.9, with a shake of the light and dust (no smoke between the house and the plate: the house has to see that nobody leaves). Then light on the plate only. 105 and 106.5 two knocks, and no answer.
-  - `rise` 109 to 116.5: under it on the anvil a flat red jacket, (0, 0.9, 6.1): a tight spot from 110. Nothing at all on the top of the plate before 119.7: people in the balcony look down on it. `top` 120: everything up on him, standing at (0, 6.3, 5.8); a hit, sparks. `down` 126 to 134.
+  - `rise` 109 to 116.5: under it on the anvil a flat red jacket, (0, 0.9, 6.1): a tight spot from 110. The plate has a red canvas along its front rail (`press.front`), which drops on the hit at 120: he is behind it from 117.9, so nothing behind or over it may be lit before 119.9 to throw his shadow on it. `top` 120: everything up on him, standing at (0, 6.3, 5.8); a hit, sparks. `down` 126 to 134.
   - From `end` + 5 to fa-03 19 people and iron cross behind the eye cloth: no light upstage of it. `rig.load` is 1 from 0 to fa-03 9.
 - **fa-03b, The Big Ace.** The card is 4.6 wide and 6.5 high at z 4.83, straight behind the eye cloth's line: flat light from the front, no hard side light on it, no movers through it. The two booths of fa-03 stand where they were, at (-4.5, 6.4) and (4.75, 6.2), for the whole number: dark, their bulbs out. 15.8 to 24 it comes down; `touch` 48; `tear` 64 to 68.4 it comes down in strips (paper tearing, eight times); `torn` 72, light into the box. 79 to 85 a spot on the corner as it is taken out at (1.9, 1.0, 4.4) and given to the guest at (3.1, 2.7), and on that guest until `fit`. `whole` 96 (95.4 to 97) it is drawn up at a stroke: a hit, all up. `fit` 112 the spot on (1.9, 0.7, 5.7), and a hit.
   - Nothing may light the inside of the box from above or behind between 15 and 72 or from 84 to 95. Behind the eye cloth from 0 to 15 and from `end` + 9: no light behind the black, `back.low` is up.
@@ -250,6 +252,10 @@ Old cues that are gone and are still read: `reveal`, `broom`, `out`, `pick` … 
 **The interval:** the dock's door (`vwStore.api.setDoor`, and the house's own black out) from 13 s to 265 s, behind the eye cloth, for what is struck and what is brought in. The eye cloth is in from 13 s to 300 s.
 
 ## ACT TWO, NEW: what the engine must do (branch magic-act-two)
+
+**For the sets, seen from the seats in the whole-show pass (2027-01-01), and not mine to move:** the silver frame, parked at (10.6, 6.4), shows its downstage corner to S1, S3, S5, S7, S8 and S10 whenever the eye cloth is out, from number 2 to number 11: it is too deep for the bay, and wants a black flat or a black cover on that corner. The mat at (-9.9, 1.5) in the first act and at (10.9, 5.1) in the second shows an edge to five of the twelve.
+
+**Two more lines for the voices:** Sibyl, fa-04b 150.5 and fa-08 105.
 
 fa-07 is as it was. Every other number's music starts at its second 0. `QUIET`: nothing. **The mid stage black is for fa-07 alone:** it goes out in the first 7.5 s of fa-08, behind the eye cloth, and is not seen again.
 

@@ -21,7 +21,7 @@ export const NEW = {
   timeL: { home: DOCK.timeL, meet: [-.75, 6.4], foot: [1.58, 1.80, 2.72, 2], vmax: 1.3, tall: 2.72, share: 'time', parts: ['shut', 'ring', 'lamps', 'seat'] }, timeR: { home: DOCK.timeR, meet: [.75, 6.4], foot: [1.58, 1.80, 2.72, 2], vmax: 1.3, tall: 2.72, share: 'time', parts: ['shut', 'ring', 'lamps', 'seat'] },
   /* the cannon. Its own middle is under the breech, over the small lift; mid: the middle of its footprint from there. tilt: 0 level to 1, 35 degrees; run: the barrel springs back 0.16; its muzzle is to +x at yaw 0
      (muzzleOf, below). The barrel's under side and the carriage are one open way down to the deck */
-  cannon: { home: DOCK.cannon, meet: [0, 6.4], mid: [.77, 0], foot: [3.00, 1.50, 1.75, 3], vmax: 1.3, tall: 1.75, parts: ['tilt', 'run', 'lamps', 'seat'] },
+  cannon: { home: DOCK.cannon, meet: [0, 6.4], mid: [.77, 0], foot: [3.00, 1.50, 1.75, 3], vmax: 1.5, tall: 1.75, parts: ['tilt', 'run', 'lamps', 'seat'] },
   /* the target: a drum with a paper face to the house, over the third trap. burst: the paper torn from its middle (0.3 s) */
   target: { home: DOCK.target, meet: [4.75, 8.85], foot: [2.14, 1.66, 2.38, 2], vmax: 1.3, tall: 2.38, parts: ['burst', 'lamps', 'seat'] },
   /* the two half-tables, end to end: halfA stage right's, openings for a head and two hands at its outer end; halfB stage left's, for two feet. lid: both leaves open; stock: the upper board of the end lifted 0.17; bare: 1 takes the
@@ -32,10 +32,10 @@ export const NEW = {
   plane: { home: [0, 12.0], meet: [0, 6.5], mid: [0, 3.3], foot: [8.96, 6.62, 2.75, 3], foldFoot: [4.05, 6.62], vmax: 1.6, tall: 2.75, parts: ['prop', 'lamps', 'fold', 'smoke', 'up'] },
   /* THE FIVE GREAT NUMBERS (greats.js). line: the thing hangs, from that set of the house's, and its own height is a track, `<id>.y`, metres; out: where it is when it is not wanted.
      press: y is the plate's rim; belly 1, its spiked floor shut (0.4 s); hatch, the lid in its top. pressL, pressR: its posts, two on a truck each side, up to 5.70 at 1 (2.60 at 0), the same track for both. anvil: 0.90 high */
-  press: { home: [0, 6.4], line: 22, out: 12.5, foot: [3.05, 1.96, 1.6, 1], vmax: 9, tall: 1.95, parts: ['belly', 'hatch'] }, pressL: { home: [-12.55, 10.75], meet: [-1.42, 6.4], foot: [.40, 2.12, 2.6, 2], vmax: 1.5, tall: 2.60, share: 'press', parts: ['posts'] }, pressR: { home: [-13.05, 10.75], meet: [1.42, 6.4], foot: [.40, 2.12, 2.6, 2], vmax: 1.5, tall: 2.60, share: 'press', parts: ['posts'] },
+  press: { home: [0, 6.4], line: 22, out: 12.5, foot: [3.05, 1.96, 1.6, 1], vmax: 9, tall: 1.95, parts: ['belly', 'hatch', 'front'] }, pressL: { home: [-12.55, 10.75], meet: [-1.42, 6.4], foot: [.40, 2.12, 2.6, 2], vmax: 1.5, tall: 2.60, share: 'press', parts: ['posts'] }, pressR: { home: [-13.05, 10.75], meet: [1.42, 6.4], foot: [.40, 2.12, 2.6, 2], vmax: 1.5, tall: 2.60, share: 'press', parts: ['posts'] },
   anvil: { home: [-10.95, 10.65], meet: [0, 6.4], foot: [2.44, 1.24, .90, 3], vmax: 1.2, tall: .90, parts: [] },
   /* the empty frame: 4.40 wide, 2.80 high, its post 0.50 wide and 0.34 through. It waits behind the full black, stage right */
-  glass: { home: [11.05, 13.30], meet: [0, 5.6], foot: [4.42, .80, 2.8, 2], vmax: 1.2, tall: 2.80, parts: [] },
+  glass: { home: [11.05, 13.30], meet: [0, 5.6], foot: [4.42, .80, 2.8, 2], vmax: 1.5, tall: 2.80, parts: [] },
   /* the great card, 4.60 by 6.40; torn: eight strips, from the top down into the box. whole: the second, drawn up off its roller (0 to 1), a corner of it gone. Both at y 0.12 when they stand, tops at 6.52 */
   ace: { home: [0, 4.83], line: 16, out: 12.5, foot: [4.84, .5, 6.4, 1], vmax: 2.6, tall: 6.5, parts: ['torn'] }, whole: { home: [0, 5.73], line: 20, out: .215, rides: 'cardBox', by: .53, foot: [4.84, .2, 6.4, 1], vmax: 2.6, tall: 6.5, parts: ['whole'] },
   /* the box of a giant pack that the two cards belong to, 5.0 by 1.5 and 0.55 high. tip: 1, stood on its long edge to be moved and kept (1.5 s). The ace hangs into the front of it and goes down into it in strips; the second
@@ -95,9 +95,9 @@ export const BRING = { boothA: { hands: 2, seconds: 30, from: DOCK.boothA, to: [
 for (const k of ['back.end', 'back.slit', 'rig.load', 'back.low']) TRACKS[k] = [0];
 /* back.low: the lower part of the full black, x -4.9 to 4.9 and 3.4 high, a cloth of its own: 1, whipped up behind the rest (0.6 s). dock.mask: the black tunnel inside the dock's door and the black across the door,
    1 down. It has to be down whenever back.low is not at 0, and up before anything else goes through the door */
-TRACKS['dock.mask'] = [1, ['01b', 136, 140, 0, 'move']];
-/* THE GREAT PIECE: seconds of fa-01b (and of fa-02, which follows it with no gap). `back.low` up from 100.0 to 100.6; out from 100.7 to 105.7. It is folded where it stands, behind the eye cloth, from 132 to 142: with its
+TRACKS['dock.mask'] = [1, ['01b', 139, 143, 0, 'move']];
+/* THE GREAT PIECE: seconds of fa-01b (and of fa-02, which follows it with no gap). `back.low` up from 100.0 to 100.6; out from 100.7 to 105.7. It is folded where it stands, behind the eye cloth, from 135.4 to 145.4: with its
    nose any further upstage than 8.8 a wing tip on its way round would go through the back wall, for the dock's door is 7 m wide and the tips 8.9 apart. Then in one go back under the black, through the door and on to its
    hoists; `back.low` down in the first 0.6 s of fa-02, and up it goes, over the middle of the dock, under which everything else goes its ways.
    down: the same backwards, when it is wanted between numbers 8 and 9 (the eye cloth in, `back.low` 1, `dock.mask` 0, spread at z 6.5, then 1 once the tail is through) */
-export const PLANE = { hang: [0, 15.95], out: { from: [0, 12.0], to: [0, 6.5], seconds: 5, hands: 3 }, home: { from: [0, 6.5], to: [0, 15.95], seconds: 7.2, hands: 3 }, stow: { hands: 5, fold: ['01b', 132, 142], roll: ['01b', 142.2, 149.4], hoist: ['02', 3, 14.5], door: 32 }, down: { hands: 4, hoist: 11.5, roll: 7.2, spread: 10, seconds: 30 } };
+export const PLANE = { hang: [0, 15.95], out: { from: [0, 12.0], to: [0, 6.5], seconds: 5, hands: 3 }, home: { from: [0, 6.5], to: [0, 15.95], seconds: 7.2, hands: 3 }, stow: { hands: 5, fold: ['01b', 135.4, 145.4], roll: ['01b', 145.8, 153], hoist: ['02', 3, 14.5], door: 32 }, down: { hands: 4, hoist: 11.5, roll: 7.2, spread: 10, seconds: 30 } };
