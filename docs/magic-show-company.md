@@ -96,14 +96,14 @@ The nights to check are 3, 82, 298 and 25141. On 82 and 298 the two who are wait
 - `hands`: where each of the hall's people stands, `p`, faces, `f`, walks, `v`, what they have, `ids`, and where their two hands are, `L` and `R` (either may be null), `k` how far they have reached. `company.packJobs()`: `[t0, t1, hand, path, ids]` of every walk.
 - `company.loadList()`: 93 things. `company.loadAsks()`: the five loads that the sets do not have.
 
-What is where at the end of the evening and is not in the evening itself: what was in a pocket or a hand has been handed back on to the props table; the clothes worn on the stage hang in closed bags on two rails in the corridor below; what is worn over them hangs on four folding stands in the wings (the evening's hooks are only places in the air); the late comer's coat is over their seat; three small things and the silk lie on the crash mat and not in it. The watch, the keys and the glasses went home with their owners.
+What is where at the end of the evening and is not in the evening itself: five things are in black bags and the board is under its cover, as the crew leave them (so they are not there to be seen going on, and the change from the show to this state and back is made where nobody looks); what was in a pocket or a hand has been handed back on to the props table; the clothes worn on the stage hang in closed bags on two rails in the corridor below; what is worn over them hangs on four folding stands in the wings (the evening's hooks are only places in the air); the late comer's coat is over their seat; three small things and the silk lie on the crash mat and not in it. The watch, the keys and the glasses went home with their owners.
 
 | row | what it means |
 |---|---|
 | L1 | everything is on the list and ends in its own place, inside a shut load, through nothing else |
 | L2 | nothing goes faster than 3 m/s or turns faster than 7 rad/s |
 | L3 | whatever moves has the hand of the one whose it is on it, and nobody reaches further than 1.02 m (the white cards come in on their threads, from the rail) |
-| L4 | what gives something away is in its bag before it is lifted, or does not leave its wing |
+| L4 | what gives something away is in its bag or under its cover from the first second of the state to the last: from 24 places (the deck, the wings, the seats, the fly rail, the galleries, the grid) every line to it meets that bag or cover first, whatever else may stand between |
 | L5 | the four have a way for every walk, never nearer than 0.45 m to one another, never in a piece, done in time |
 | L6 | the same second is the same from anywhere |
 | L7 | the card tables bare, the boxes in their case, each in somebody's hands |
