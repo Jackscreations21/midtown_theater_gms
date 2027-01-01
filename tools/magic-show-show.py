@@ -133,7 +133,7 @@ scene('fa-11', 2, 'The Box That Has Been There All Night', 313,
       {'ask': 4, 'show': 38.4, 'cloth': 57.6, 'lamps': 69.6, 'in': 79.2, 'shut': 81.6, 'flash': 86.4, 'gone': 87.2, 'film': 96, 'filmEnd': 211.2, 'back': 211.2, 'table': 237.6, 'lower': 247.2, 'landed': 261.6, 'open': 268.8, 'held': 273.6, 'give': 278.4, 'button': 297.6, 'end': 301},
       [(1.5, 'silas', 'Three things, please. Small ones. Things you would miss.'), (32.5, 'augustin', 'You shall have them back. Nobody has said when.'), (262.6, 'cass', 'It has been up there all night. You have all been looking at it.')],
       [], [[36, 'laugh'], [81.6, 'lock'], [86.4, 'spark:3'], [86.5, 'boom'], [88, 'gasp'], [211.8, 'gasp'], [213.5, 'clap:16'], [269.8, 'gasp'], [274, 'clap:6'], [297.8, 'clap:8']], [], [(96, 'film'), (211.2, 'out')])
-scene('fa-12', 2, 'The Last Card', 320,
+scene('fa-12', 2, 'The Last Card', 308.8,
       {'gather': 0, 'step': 28, 'silkUp': 44, 'shadows': 51, 'sink1': 94, 'sink2': 98, 'sink3': 102, 'sink4': 105.5, 'swapBack': 108, 'alone': 110, 'tug': 124, 'again': 127.5, 'collar': 137, 'snap': 139, 'cards': 156, 'gap': 176, 'reprise': 190, 'repriseHit': 277.65, 'bonnet': 284, 'black': 306},
       [(8, 'cass', "We came in like this. It's only polite."), (143, 'cass', 'Get your cards out.'), (149, 'cass', 'Look at the plain side.'), (179, 'pip', 'I am on my break.')],
       [(51, 'open', 18.57, 9.14, .8), (60.14, 'open', 18.57, 9.14, .8), (139, 'open', 27.71, 21.67, 1), (190, 'circus', 98.56, 94.64, 1)], [[124.8, 'cloth'], [126, 'gasp'], [134, 'laugh'], [139, 'spark:3'], [140, 'gasp'], [142, 'clap:5'], [158, 'gasp'], [164, 'clap:6'], [182, 'laugh'], [277.65, 'spark:2.4'], [279, 'clap:12'], [298, 'laugh']], [], [])

@@ -9,14 +9,14 @@ const A = PLAN.GLASS_YAW * PI / 180 * -1, N = [Math.sin(A), Math.cos(A)]; export
 export function darkGlass(X) {
   const { EV, P, e, c, notes } = X, t = (k, d = 0) => c(S, k, d), { silas, sib2, ren, cass, augustin, u2, c5 } = P;
   // ---- the frame: two of them have its ends, all the way; and back
-  u2.to(e(S, -40), 6.4, 12.9, { at: 1, v: 1.6 });
+  u2.to(e(S, -40), 6.4, 12.9, { at: 1, v: 1.6 }); c5.to(e(S, -40), 13.47, 13.3, { at: 1, v: 1.5 });   /* (in good time, both of them, behind the black) */
   for (const [p, s, x, z] of [[u2, -1, -10.4, 5.35], [c5, 1, 11.4, 4.75]]) { X.wheel(p, 'glass', S, 0.4, 16, [s * 2.42, 0], s < 0 ? F(90) : F(-90)); p.along(p.T + 0.2, [[s * 3.4, 0, 6.6], [s * 5.6, 0, 7.9]], { v: 2.5 }); p.to(p.T, s * 9.9, 8.9, { at: 1, v: 2.5 });
     X.wheel(p, 'glass', 'fa-05', 0.3, 19.5, [s * 2.42, 0], s < 0 ? F(90) : F(-90)); if (s < 0) p.along(p.T + 0.5, [[8.0, 0, 12.5], [-10.6, 0, 12.5], [-10.7, 0, 11.4]], { v: 1.6 }); p.to(p.T + 0.4, x, z, { at: 1, v: 1.6 }); }
   // ---- the double comes up while number 4 is on, and the other three go round behind
   { const T = e('fa-04', 150); X.rise(sib2, T); sib2.along(T + 1, X.comeUp('sib2', 1), {}); sib2.to(sib2.T, 13.9, 11.0, { at: 1 }); }
   const X0 = 0.98, X1 = 0.68, SH = 0.37;   /* (where she stands on each side of the post; how far the turned frame carries what is in it across) */
   // ---- Sibyl. Before the cloth, and then before the glass: everything in the bars, and every crossing so that she is at the light's edge on the hit
-  silas.to(e(S, -3), 0.4, 2.1, { f: PI, front: 4.1, v: 1.8 }); silas.do(silas.T, 'talk').do(e(S, 9), 'fa-listen-far').do(e(S, 12.5), 'fa-ask-both').do(e(S, 16), 'idle'); silas.to(e(S, 16.5), 2.7, 2.6, { f: PI, front: 4.1, v: 1.2 }); silas.do(t('cloth', -0.3), 'fa-ask', null, { k: 0.5 }); silas.along(t('cloth', 6.2), [[X0, 0, NEAR]], { f: 0, v: 0.9 }); silas.do(silas.T, 'still');
+  silas.to(e(S, -18), 0.4, 2.1, { f: PI, front: 4.1, v: 1.6 }); silas.do(silas.T, 'fa-listen-far').do(e(S, -9.5), 'collar').do(e(S, -6.4), 'fa-small').do(e(S, -3.2), 'fa-show-r', null, { k: 0.6 }).do(e(S, -0.4), 'idle').do(e(S, 3.6), 'talk').do(e(S, 9), 'fa-listen-far').do(e(S, 12.5), 'fa-ask-both').do(e(S, 16), 'idle'); silas.to(e(S, 16.5), 2.7, 2.6, { f: PI, front: 4.1, v: 1.2 }); silas.do(t('cloth', -0.3), 'fa-ask', null, { k: 0.5 }); silas.along(t('cloth', 6.2), [[X0, 0, NEAR]], { f: 0, v: 0.9 }); silas.do(silas.T, 'still');
   const go = (k, to) => { const V = 0.62, T = t(k) - (to < 0 ? X0 + DARK - SH : X1 + DARK + SH) / V - 0.2; silas.along(T, [[to, 0, NEAR]], { f: 0, v: V, by: T + (X0 + X1) / V + 0.4 }); }; go('swap1', -X1); go('swap2', X0); go('swap3', -X1); go('swap4', X0);
   const G = [['on', 2.5, ['fa-raise', 'fa-show-r', 'hips', 'fa-show-l', 'fa-ta']], ['swap1', 5, ['fa-show-r', 'fa-raise', 'hips']], ['swap2', 5, ['fa-show-l', 'fa-ask-both', 'fa-point-high']], ['swap3', 5, ['hips', 'fa-ta', 'fa-show-r']]]; for (const [k, d, L] of G) { L.forEach((m, i) => silas.do(t(k, d + 3.75 * i), m, null, { k: 0.6 })); silas.do(t(k, d + 3.75 * L.length - 0.6), 'still', null, { k: 0.7 }); }
   // ---- in the glass: her way and her moves, the other way round, as long as each is wanted

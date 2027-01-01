@@ -47,6 +47,7 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | A.1 | number 2b: the spikes never come within 34 cm of him while they are out; from the moment the plate is down until he comes out of its top he is inside it, and it is shut before it leaves the anvil |
 | A.2 | nobody else is under the plate while he lies there |
 | A.3 | number 2b: coming out of the top of the plate he is behind the canvas on its rail, from every one of the twelve seats, until it drops on the hit |
+| N.1 | the middle of the house never looks at a stage with nobody on it for more than three seconds, but for the interval, the two ends of number 7, the film in number 11 and the two blackouts |
 | C.1 | while a cloth is between in and out, no seat sees anybody upstage of it, crew, doubles or company, who was not already in the picture before it came in or is not in it once it is out |
 | E.1 | number 8b: it does not stir before the silk is right down; before the silk falls it, its pilot and everybody who moved it are behind the full black, and that is down |
 | D.1 | number 10b: each of the three is inside a card from before the cloth, the card shut, until it opens |

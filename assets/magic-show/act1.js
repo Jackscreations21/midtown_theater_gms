@@ -19,7 +19,7 @@ export function act1(X) {
   augustin.do(c(s, 'sig2'), 'fa-draw-air', null, { k: 0.3, rate: 1.4 }).do(c(s, 'sig2', 2.0), 'fa-silhouette-cane', null, { k: 0.4 }).do(c(s, 'sig2', 2.9), 'fa-show-r', null, { k: 0.4 }).do(c(s, 'sig3', 0.3), 'fa-small', 'ren');
   ren.do(c(s, 'sig3', -0.8), 'fa-wrists', null, { k: 0.5 }).do(c(s, 'sig3', 3.9), 'fa-cuff-high', null, { k: 0.45 }).spin(c(s, 'sig3', 2.0), 1.6, 2 * PI).do(c(s, 'sig4', 0.6), 'fa-small', 'silas'); silas.do(c(s, 'sig4', -0.2), 'fa-listen-far', null, { k: 0.5 }).do(c(s, 'sig4', 1.2), 'fa-point-high', null, { k: 0.5 });
   for (const w of STARS) P[w].do(c(s, 'all', -0.2), 'fa-ta', null, { k: 0.42 }).do(c(s, 'button', 0.1), 'idle', null, { k: 0.6 });
-  nell.to(e(s, 1.6), -1.5, 4.5, { f: 0, v: PACE.brisk }); nell.along(c(s, 'walk'), [[-1.5, 0, 5.15], [-1.5, 0.15, 5.4], [-1.5, 0.15, 7.4], [-1.5, 0, 7.65], [-1.5, 0, 8.6]], { f: 0, by: c(s, 'walkEnd') }); nell.to(nell.T + 0.4, -8.6, 10.5, {});
+  nell.to(e(s, 0.5), -1.5, 4.5, { f: 0, v: PACE.brisk }); nell.along(c(s, 'walk'), [[-1.5, 0, 5.15], [-1.5, 0.15, 5.4], [-1.5, 0.15, 7.4], [-1.5, 0, 7.65], [-1.5, 0, 8.6]], { f: 0, by: c(s, 'walkEnd') }); nell.to(nell.T + 0.4, -8.6, 10.5, {});
   otis.to(e(s, 20), -3.4, 5.6, { f: F(-60) }); otis.along(c(s, 'sig2', 1.4), [[-2.62, 0, 5.75], [-2.2, 0.15, 5.9], [-1.62, 0.15, 6.12]], { f: toward(-1.62, 6.12, -0.95, 6.4), by: c(s, 'sig3', -0.3) }); otis.do(c(s, 'sig3', -0.3), 'fa-wrists', 'ren', { k: 0.4 }).do(c(s, 'sig3', 1.5), 'idle'); otis.along(c(s, 'sig3', 1.7), [[-2.2, 0.15, 5.9], [-2.62, 0, 5.75], [-3.4, 0, 5.6]], { f: F(-40) }); otis.do(c(s, 'all'), 'clap'); otis.to(c(s, 'button', 0.6), -8.6, 2.2, {});
   // ---- 1b: intro.js
   intro(X, X.night, X.opt);
