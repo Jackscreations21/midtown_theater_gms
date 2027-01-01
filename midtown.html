@@ -46644,6 +46644,12 @@ function wwCard(what, frac) {
 }
 // the crossing is over and a show is waiting to be put on: one card for both. Given up after ten seconds if nothing comes of it (wwTick)
 function wwCardSoon() { let k = null; try { k = !WW.restored && sessionStorage.getItem(WW.key); } catch (e) { /* none */ } if (!VW_NATIVE || !(k || WW.auto || WW.phase === 'loading' || (WW.want === 'on' && WW.now))) return false; if (!WWC.on) { if (k && PRODUCTIONS[k]) WW.which = k; wwCard('The stage\u2026', 0.05); } return true; }
+/* ONCE THROUGH, behind the card: a frame of every number, so that whatever is made or sent the first time something is drawn is done by then (the reflections in the glass took over three seconds of one
+   frame, in the middle of it). From his seat, wherever he is (not if he is walking: then only what is before him); the show is put back at its top, and has not been heard */
+async function wwOnceThrough() {
+  const S = WW.show, D = WW.D, L = wwVisit().full || []; if (!S || S.mode !== 'hold' || !L.length) return; const t0 = performance.now(), V = VIEWS[WW_SEAT], eye = [camera.position.clone(), camera.quaternion.clone(), orbit.target.clone()], sit = () => { if (walking || !V) return; tween = null; camera.position.set(...V[0]); orbit.target.set(...V[1]); camera.lookAt(orbit.target); camera.updateMatrixWorld(); }, was = tween; WW.once = true;
+  try { sit(); for (let i = 0; i < 90 && vwBack && !vwBack.shown && !walking; i++) { sit(); requestRender(); await wwPainted(); } for (const [id, t] of L) { sit(); const it = D.byId.get(id); if (!it || t >= it.len || S.mode === 'play') continue; S.mode = 'pause'; S.P = it.P + t; WW.scene = null; WW.dirty = true; requestRender(); await wwPainted(); } } finally { WW.once = false; if (!walking) { camera.position.copy(eye[0]); camera.quaternion.copy(eye[1]); orbit.target.copy(eye[2]); tween = was; camera.updateMatrixWorld(); } if (S.mode === 'pause') { S.mode = 'hold'; S.P = -1; } WW.scene = null; WW.dirty = true; requestRender(); } WW.onceMs = Math.round(performance.now() - t0);
+}
 // two frames: the card is on the screen before the long work
 const wwPainted = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 async function wwBuild() {
@@ -46689,7 +46695,8 @@ async function wwBuild() {
     if (two && V.pit) WW.pitMod = await get(V.pit); if (two && V.foh) WWF.mod = await get(V.foh); wwFoyer(true); WW.phase = 'on'; WW.dirty = true; WW.loadMs = Math.round(performance.now() - t0); g.visible = true; colliderStale();
     wwSay(`${wwName()} is on the stage, set for Act One${two ? ', its screen in' : ', the curtain in'} (${Object.entries(note).map(([k, v]) => `${k}: ${v}`).join(', ')}; ${WW.loadMs} ms)`);
     if (WW.panel) WW.show.panel(true);
-    if (WW.now) { await card('Nearly there\u2026', 0.9); PERF_WARM.settled = false; PERF.scan = 0; for (let i = 0; i < 900 && !perfWarmReady(); i++) { if (!PERF_WARM.busy && PERF.scan > 0.2) PERF.scan = 0.2; await new Promise(q => requestAnimationFrame(q)); } }   // (what the last pass found is ready: the next ones wait for the show, perfTick)
+    if (WW.now && two && V.quiet) { await card('Once through\u2026', 0.8); await wwOnceThrough(); }
+    if (WW.now) { await card('Nearly there\u2026', 0.93); PERF_WARM.settled = false; PERF.scan = 0; for (let i = 0; i < 900 && !perfWarmReady(); i++) { if (!PERF_WARM.busy && PERF.scan > 0.2) PERF.scan = 0.2; await new Promise(q => requestAnimationFrame(q)); } }   // (what the last pass found is ready: the next ones wait for the show, perfTick)
   } catch (e) { WW.err = e; console.error(wwName() + ': it did not load —', e); WW.now = true; WW.phase = 'on'; wwStrike(); wwSay(wwName() + ' did not load: ' + (e && e.message || e) + ' — The Understudy is back'); }
   finally { wwCard(null); }
   wwUI(); wwBtnText(); requestRender();
