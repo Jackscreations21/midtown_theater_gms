@@ -41,6 +41,7 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | G4, P2 | whoever waits in or on a piece is inside the volume the sets declare (by position; by the posed mesh) |
 | 1.1, 6.1, 12.1, 4.1 | straight lines from S1 to S12 to the feet, chest and head of whoever must not be seen then |
 | 4.2 | the hoop's rim never comes within 3.5 cm of the arm: it passes once from each end, and stops at the bend |
+| 9.2 | Ren IS seen in the mouth of the cannon, his waving hand clear of it, from every one of the twelve seats, for four seconds at least |
 | 11.1 | the slip is printed after the last choice, and goes through each hand in order |
 | W | whoever stands in a wing is hidden from all twelve seats |
 | R1 | ten times a second: nobody within 12 cm of a tower, a lamp on the deck or the eye while it hangs under their head's height; the step at the back is stepped on to. The crew bent behind the car go under the booms' lamps |
