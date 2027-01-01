@@ -1,5 +1,5 @@
 /* THE FIFTH ACE: THE BLOCKING, ACT TWO  (assets/magic-show/act2.js). BUILDERS ONLY. As act1.js. Number 7 is written from its six handlers outward: what they hold follows their hands. */
-import { caseOf } from './case.js'; import { F, toward, downTo, upFrom, DESK, PACE } from './track.js';
+import { shortWay } from './cannon.js'; import { F, toward, downTo, upFrom, DESK, PACE } from './track.js';
 import { BELOW, ON_T1 } from './act1.js';
 import * as PLAN from './plan.js';
 const D2 = PLAN.DIM.deck2.y, U = -5.34, PI = Math.PI, STARS = ['silas', 'cass', 'augustin', 'ren'];
@@ -21,11 +21,10 @@ export function act2(X) {
   // ---- Augustin's brother: out by the stage door when nobody is about, round to the foyer, and in late to the end of row 14
   X.late(bell2);
   // ---- 9
-  const s9 = 'fa-09', TB = PLAN.PLACE.tableHome, CX = -0.86; nell.to(e(s9, -22), -8.5, 5.0, { behind: 4.75 }); ren.to(e('fa-08', 60), -8.5, 4.8, { behind: 4.75 }); ren.to(e(s9, 3), 0, 4.95, { f: PI }); ren.do(ren.T, 'talk-excited').do(e(s9, 15), 'fa-ask', [0, 1, 6.3]); nell.to(e(s9, 5), -1.75, 6.1, { f: F(-90), skip: ['table'] }); otis.to(e(s9, 5), 1.75, 6.1, { f: F(90), skip: ['table'] });
-  caseOf(X, s9);
+  shortWay(X);
   // ---- 10
   const s10 = 'fa-10', T10 = c(s10, 'T0'), G = PLAN.PLACE.cabHome; augustin.to(e(s10, 1), 1.4, 4.4, { f: PI }); augustin.do(augustin.T, 'fa-ask-both').do(e(s10, 18), 'fa-ask', [0, 1.4, 6.4]).do(e(s10, 38), 'fa-ask', 'nell').do(e(s10, 60), 'talk-proud'); pip.do(e(s10, 1), 'fa-broom-carry'); pip.to(e(s10, 2), -8.5, 4.7, { v: 1.4 });
-  X.own('table', s10, 0, ['nell', 'otis']); nell.to(nell.T + 0.3, -8.6, 5.2, {}); otis.to(otis.T + 0.3, -8.8, 5.9, {}); nell.to(c(s10, 'behind', -14), 2.0, 7.35, { f: F(90), skip: ['cabinet'] }); nell.along(c(s10, 'behind'), [[-2.0, 0, 7.35]], { f: F(20), v: 0.8 }); nell.to(c(s10, 'behind', 14), 6.7, 2.3, { f: F(30), skip: ['cabinet'] }); otis.to(c(s10, 'behind', 12), -6.7, 2.4, { f: F(-30), skip: ['cabinet'] });
+  nell.to(nell.T + 0.3, -8.6, 5.2, {}); otis.to(otis.T + 0.3, -8.8, 5.9, {}); nell.to(c(s10, 'behind', -14), 2.0, 7.35, { f: F(90), skip: ['cabinet'] }); nell.along(c(s10, 'behind'), [[-2.0, 0, 7.35]], { f: F(20), v: 0.8 }); nell.to(c(s10, 'behind', 14), 6.7, 2.3, { f: F(30), skip: ['cabinet'] }); otis.to(c(s10, 'behind', 12), -6.7, 2.4, { f: F(-30), skip: ['cabinet'] });
   augustin.to(c(s10, 'in', -8), 0, 5.0, { f: PI, skip: ['cabinet'], v: 1.0 }); augustin.do(augustin.T, 'fa-bow-big'); augustin.turn(c(s10, 'in', -2.6), 0, 0.8); augustin.do(c(s10, 'in', -0.5), 'fa-stoop', null, { k: 0.6 }); augustin.move(c(s10, 'in', 0.2), 1.8, [0, 0.6, 5.86], 0); augustin.do(c(s10, 'in', 2.2), 'idle'); augustin.along(augustin.T, [[0, 0.6, 6.4]], { face: 0, f: PI, v: 0.8 }); augustin.do(c(s10, 'in', 6), 'fa-ask', [0, 1.6, -9]).do(T10 - 1, 'fa-narrow', null, { k: 0.7 });
   augustin.ride(T10, T10 + 5.4, 'T1bobbin'); augustin.do(T10 + 6, 'idle'); augustin.along(T10 + 6.4, [[1.6, D2, 7.0], [5.6, D2, 7.4], [6.6, D2, 7.4], [11.46, U, 7.4], [11.8, U, 7.4], [11.8, U, 15.0], [DESK.augustin, U, 15.0], [DESK.augustin, U, 18.6]], { f: 0 }); augustin.do(augustin.T, 'sit-cup', null, { k: 1.2 }); augustin.move(augustin.T, 1.2, [DESK.augustin, U, 19.05], 0); augustin.sit.push([augustin.T - 1, 1e9, 0.47]); nell.do(T10 + 0.5, 'fa-raise', [0, 1.6, 6.4]).do(T10 + 8, 'fa-point-high', [-12, 1, -14]);
   { const p = bell2, T = c(s10, 'walk'); p.do(T10 + 7.2, 'idle', [0, 1.4, 3], { k: 1.2 }); X.rise(p, T10 + 7.2); p.do(T10 + 10, 'fa-ta', null, { k: 0.7 }); p.do(T10 + 13, 'idle'); p.along(T, X.fromLate(), { v: 1.35 }); p.to(p.T, 1.9, 4.6, { f: PI, skip: ['cabinet'] }); p.do(Math.max(p.T, c(s10, 'bow')), 'fa-bow-big').do(Math.max(p.T, c(s10, 'bow')) + 5, 'fa-ask', [0, 1.4, 6.4]).do(c(s10, 'end', 2), 'idle'); p.to(c(s10, 'end', 3), 8.5, 5.0, { skip: ['cabinet'] }); nell.do(p.T - 20, 'clap', 'bell2'); }

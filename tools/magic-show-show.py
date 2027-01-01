@@ -91,10 +91,11 @@ scene('fa-08', 2, 'The Heavy Little Box', 310,
       {'lift1': 22, 'forget': 52, 'stateA': 56, 'try': 60, 'claim': 92, 'fail': 108, 'stateB': 138, 'second': 142, 'air': 172, 'down': 200, 'stateC': 204, 'stuck': 208, 'stateD': 262, 'end': 270},
       [(22, 'silas', 'Lift it. Good. Remember how that felt.'), (50, 'silas', 'Now forget.'), (74, 'silas', "It isn't heavy. You've just stopped believing in your arm."), (92, 'v7', 'Let me try!'), (128, 'silas', 'And you. With one finger, please.'), (178, 'silas', 'Hold it in the air. You may put it down whenever you like.'), (222, 'silas', 'Pick it up again.')],
       [], [[64, 'gasp'], [112, 'laugh'], [146, 'gasp'], [150, 'clap:6'], [212, 'laugh'], [266, 'clap:8']], [(0, 280, 'low')], [])
-scene('fa-09', 2, 'Ten Good Reasons', 270,
-      dict({'in': 24, 'wave': 46, 'shut': 55, 'open': 135, 'shut2': 160, 'lid': 202, 'end': 225}, **{f'blade{i + 1}': 63 + 6 * i for i in range(10)}, **{f'out{i + 1}': round(170 + 2.5 * i, 2) for i in range(10)}),
-      [(8, 'ren', "Ten blades. I've counted the gaps. There are nine.")],
-      [(round(202 - 33.39, 2), 'circus', 98.56, 33.39, .9)], [[56, 'lock']] + [[63 + 6 * i, 'blade'] for i in range(10)] + [[137, 'gasp'], [202, 'lock'], [203, 'gasp'], [205, 'clap:10']], [(20, 43, 'low')], [])
+# THE SHORT WAY, to `brink` from second 0 (a bar 1.905 s, a phrase 15.238): the cloth at the first phrase, in at the third, lit at the fifth, and the bang at the sixth
+scene('fa-09', 2, 'The Short Way Across', 124,
+      {'cloth': round(8 * B6, 2), 'show': round(12 * B6, 2), 'climb': round(24 * B6, 2), 'inside': round(28 * B6, 2), 'wave': round(30 * B6, 2), 'tilt': round(32 * B6, 2), 'tilted': round(35 * B6, 2), 'fuse': round(40 * B6, 2), 'bang': round(48 * B6, 2), 'ta': round(50 * B6, 2), 'button': round(56 * B6, 2), 'end': 110},
+      [(1.5, 'ren', 'One end goes bang. The other end is where I stop. Nobody mix them up.'), (68.6, 'ren', 'Is it lit?'), (78, 'ren', 'Is it lit now?')],
+      [], [[10, 'laugh'], [70, 'laugh'], [80, 'laugh'], [round(48 * B6, 2), 'boom'], [round(48 * B6, 2), 'spark:2'], [round(48 * B6, 2) + .9, 'gasp'], [round(50 * B6, 2), 'clap:10']], [], [])
 scene('fa-10', 2, 'Now, and Over There', 230,
       {'on': 0, 'behind': 40, 'in': 100, 'T0': 120, 'smoke': 121, 'white': 121.8, 'clear': 125.5, 'empty': 127.5, 'spot': 128, 'walk': 134, 'bow': 176, 'end': 200},
       [(66, 'augustin', 'I am told one should never leave a party without saying goodbye.'), (75, 'augustin', 'I disagree.')],

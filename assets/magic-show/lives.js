@@ -82,7 +82,7 @@ export function propsOf({ THREE, W, mat, bag, group, people, EVN, night, sets })
 
   // ---- 8, 9, 11
   life('the little chest', bench(b => { b.rbox('#6b4526', 0.35, 0.16, 0.22, 0.012, 0, 0.08, 0); b.rbox('#7a5230', 0.352, 0.09, 0.222, 0.03, 0, 0.2, 0); for (const x of [-0.12, 0.12]) b.box('#2a2c33', 0.022, 0.25, 0.226, x, 0.125, 0); b.rbox('#d2a549', 0.05, 0.05, 0.01, 0.006, 0, 0.155, -0.113); b.box('#1d1e22', 0.33, 0.006, 0.2, 0, 0.003, 0); }, 'cloth'), [[0, { fn: E => ({ p: X.boxAt(E) }) }]]);
-  life('crisps', 'crisps', [[0, on('table', 0.60, 0.34, 0.2, PI / 2)], [c(S9, 'lid', -8), hand('ren', 'L', 'pinch'), 1.0], [c(S9, 'end', 30), rest('ren', 0.3, 0.1, -0.05, c(S9, 'end', 30)), 0.9]]);
+  void S9;
   const KT = c(S11, 'last'), desk = [11.75, 0.94, 0.98];
   life('cushion', 'keycushion', [[0, { at: [11.35, 0.95, 0.98], r: [0, 0, 0] }], [KT + 12.6, two('pip', [0, 0.05, 0.06]), 0.7], [c(S11, 'ps', 26), rest('pip', 0.2, 0.05, -0.35, c(S11, 'ps', 26)), 0.9]]);
   life('key', 'key', [[0, at(desk[0], desk[1], desk[2] + 0.15, PI / 2)], [KT + 8.6, hand('sm', 'L', 'pinch'), 0.9], [KT + 12.2, under('cushion', 0.055, [PI / 2, 0.4, 0]), 0.7], [c(S11, 'open', -4), hand('v11', 'R', 'pinch'), 0.8], [c(S11, 'open', -1.2), on('chest', 0, 0.2, -0.2, -PI / 2), 0.6]]);
