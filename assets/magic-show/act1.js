@@ -1,7 +1,7 @@
 /* THE FIFTH ACE: THE BLOCKING, ACT ONE  (assets/magic-show/act1.js). BUILDERS ONLY. Who goes where, when, by which way, and what their hands do: written as code against the sets' marks and
    the engine's cues, so new timings move it. X: { EV, P (the lines), e(scene, t), c(scene, cue, d), prop(name, …) } from evening.js. */
 import { F, toward, downTo, upFrom, seatWay, DESK, PACE } from './track.js';
-import * as PLAN from './plan.js'; import { intro, link } from './intro.js'; import { cardHouse } from './house.js'; import { booths } from './booths.js'; import { fullHouse } from './case.js'; import { darkGlass } from './darkglass.js'; import { liftHome, strike } from './lifthome.js';
+import * as PLAN from './plan.js'; import { intro, link } from './intro.js'; import { cardHouse } from './house.js'; import { tenTons } from './press.js'; import { booths } from './booths.js'; import { fullHouse } from './case.js'; import { darkGlass } from './darkglass.js'; import { liftHome, strike } from './lifthome.js';
 const D2 = PLAN.DIM.deck2.y, U = -5.34, PI = Math.PI;
 export const BELOW = x => [[x, U, 15.0], [11.8, U, 15.0], [11.8, U, 7.4], [11.46, U, 7.4], [6.6, D2, 7.4], [6.1, D2, 7.4]];
 export const ON_T1 = { silas: 0.95, cass: 0.32, augustin: -0.32, ren: -0.95 };
@@ -25,6 +25,8 @@ export function act1(X) {
   intro(X, X.night, X.opt);
   // ---- 2
   cardHouse(X);
+  // ---- 2b
+  tenTons(X);
   // ---- 3
   booths(X);
   // ---- 4

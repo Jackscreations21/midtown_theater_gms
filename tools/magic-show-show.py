@@ -47,6 +47,11 @@ scene('fa-02', 1, 'The House of Cards', 140,
       [(2, 'cass', 'Where I come from, people will tell you never to build on cards.')],
       [], [[17.2, 'clap:2'], [51.4, 'boom'], [51.9, 'gasp'], [53, 'clap:7'], [85.7, 'boom'], [86.3, 'gasp'], [89, 'laugh'], [120.2, 'clap:7']], [], [])
 # THE TWO BOOTHS, to `trance` from second 0 (100 a minute, a bar 2.4 s): a phrase is 19.2 s. Shut for eight bars, then six, then three and six; the cloth goes at the first phrase
+# TEN TONS, to `iron` from second 0 (96 a minute, a bar 2.5 s): the cloth at 20, a hit every 20 after it; it falls at 100, into silence, and the music comes back at 101.25
+scene('fa-02b', 1, 'Ten Tons', 169,
+      {'cloth': 20, 'posts': 24, 'plate': 40, 'rap': 50, 'up': 60, 'lie': 80, 'fall': 100, 'rise': 109, 'top': 120, 'down': 126, 'button': 140, 'end': 143},
+      [(3, 'ren', 'Ten tons. Four metres. I did ask for a pillow.')],
+      [], [[7.5, 'laugh'], [50, 'knock'], [52.5, 'knock'], [55, 'knock'], [100.9, 'slam'], [101, 'gasp'], [105, 'knock'], [106.5, 'knock'], [117, 'gasp'], [120.3, 'gasp'], [121, 'clap:6'], [140.3, 'clap:8'], [149, 'laugh']], [], [])
 scene('fa-03', 1, 'A Change of Mind', 116,
       {'cloth': 19.2, 'shut1': 38.4, 'open1': 57.6, 'shut2': 62.4, 'open2': 76.8, 'shut3': 81.6, 'gone': 88.8, 'both': 96, 'button': 100.8, 'end': 103},
       [(2.4, 'silas', 'Pip is thinking one thing. I am thinking another. Shall we swap?')],

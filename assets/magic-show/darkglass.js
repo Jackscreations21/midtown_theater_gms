@@ -9,7 +9,8 @@ const A = PLAN.GLASS_YAW * PI / 180 * -1, N = [Math.sin(A), Math.cos(A)]; export
 export function darkGlass(X) {
   const { EV, P, e, c, notes } = X, t = (k, d = 0) => c(S, k, d), { silas, sib2, ren, cass, augustin, u2, c5 } = P;
   // ---- the frame: two of them have its ends, all the way; and back
-  for (const [p, s, x, z] of [[u2, -1, -9.9, 10.9], [c5, 1, 11.4, 4.75]]) { X.wheel(p, 'glass', S, 0.4, 19.5, [s * 2.42, 0], s < 0 ? F(90) : F(-90)); p.along(p.T + 0.2, [[s * 3.4, 0, 6.6], [s * 5.6, 0, 7.9]], { v: 1.9 }); p.to(p.T, s * 9.9, 8.9, { at: 1, v: 1.7 });
+  u2.to(e(S, -40), 6.4, 12.9, { at: 1, v: 1.6 });
+  for (const [p, s, x, z] of [[u2, -1, -10.4, 5.35], [c5, 1, 11.4, 4.75]]) { X.wheel(p, 'glass', S, 0.4, 19.5, [s * 2.42, 0], s < 0 ? F(90) : F(-90)); p.along(p.T + 0.2, [[s * 3.4, 0, 6.6], [s * 5.6, 0, 7.9]], { v: 1.9 }); p.to(p.T, s * 9.9, 8.9, { at: 1, v: 1.7 });
     X.wheel(p, 'glass', 'fa-05', 0.3, 19.5, [s * 2.42, 0], s < 0 ? F(90) : F(-90)); if (s < 0) p.along(p.T + 0.5, [[8.0, 0, 12.5], [-10.6, 0, 12.5], [-10.7, 0, 11.4]], { v: 1.6 }); p.to(p.T + 0.4, x, z, { at: 1, v: 1.6 }); }
   // ---- the double comes up while number 4 is on, and the other three go round behind
   { const T = e('fa-04', 150); X.rise(sib2, T); sib2.along(T + 1, X.comeUp('sib2', 1), {}); sib2.to(sib2.T, 13.9, 11.0, { at: 1 }); }
@@ -21,7 +22,7 @@ export function darkGlass(X) {
   // ---- in the glass: her way and her moves, the other way round, as long as each is wanted
   const at = E => inGlass(silas.where(E).p), face = E => faceIn(silas.where(E).f), when = x => { /* the second she is at x on a crossing */ return (a, b) => { let lo = a, hi = b; const up = silas.where(b).p[0] > silas.where(a).p[0]; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if ((at(m)[0] < x) === up) lo = m; else hi = m; } return (lo + hi) / 2; }; };
   const reflect = (p, a, b) => { if (p.T > a + 0.01) notes.push(`${p.id}: ${(p.T - a).toFixed(1)} s late in the glass`); p.until(a); p.do(a - 0.5, 'still', null, { k: 0.3 }); for (const q of silas.acts) if (q[0] >= a - 0.4 && q[0] < b) p.do(q[0], q[1] + '~', null, { rate: q[3], k: q[4] }); p.follow(a, b, at, face); p.do(b + 0.05, 'still', null, { k: 0.5 }); };
-  const wait = (p, x, T, v = 1.3) => { p.to(T, x, WZ(x), { at: 1, f: x > 0 ? F(-90) : F(90), v, skip: ['glass'] }); }, back = (p, sd, z, d = 0.3) => { p.along(p.T + d, [[sd * 2.0, 0, 8.2], [sd * 5.6, 0, 9.0]], { v: 1.5 }); p.to(p.T, sd * 10.3, z, { at: 1, f: F(sd > 0 ? 60 : -60), v: 1.5 }); };
+  const wait = (p, x, T, v = 1.3) => { p.along(T, [[Math.sign(x) * 5.6, 0, 8.8], [Math.sign(x) * 1.6, 0, 7.9], [x, 0, WZ(x)]], { f: x > 0 ? F(90) : F(-90), v }); }, back = (p, sd, z, d = 0.3) => { p.along(p.T + d, [[sd * 2.0, 0, 8.2], [sd * 5.6, 0, 9.0]], { v: 1.5 }); p.to(p.T, sd * 10.3, z, { at: 1, f: F(sd > 0 ? 60 : -60), v: 1.5 }); };
   const WZ = x => { let lo = -2, hi = 2; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (inGlass([m, 0, NEAR])[0] < x) lo = m; else hi = m; } return inGlass([lo, 0, NEAR])[2]; };
   const IN = 0.24, hit = (k, s) => [when(s * IN)(t(k, -2.4), t(k, 1.0)), when(-s * IN)(t(k, -2.4), t(k, 1.0))];   /* (s: the side she leaves; when the one stops, short of the middle, and when the other goes on from beyond it) */
   sib2.along(Math.max(sib2.T + 0.4, e(S, 12)), [[13.9, 0, 12.3], [10.7, 0, 12.3], [10.7, 0, 11.35], [5.9, 0, 11.3], [5.5, 0, 9.5]], { v: 1.5 }); sib2.along(Math.max(sib2.T, t('cloth', 1)), [at(t('on', -0.8))], { f: face(t('on', -0.8)), v: 1.1 });
