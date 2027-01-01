@@ -6,7 +6,7 @@
      const P = L.pack();                      // { homes: { id: { level, x, y, z, yaw, rect, on } }, over: [], rects: [...] } in the world's metres
      const B = L.buildLoads(THREE);           // B.group; B.loads[id].group: its own middle on the floor, +z its front; B.rest(P.homes) all at home in two draws; B.move() one mesh each again
    With the set (scenery.js): sets.setLoadout(true); sets.strike(n, u): steps before n done, step n at u from 0 to 1, a pure function; sets.setLoadout(false) and the show is as it was. */
-import { RIG, DIM, value } from './plan.js'; import { fill } from './loadfill.js';
+import { RIG, DIM, value } from './plan.js'; import { fill, clash } from './loadfill.js';
 const R = (o) => Object.freeze(o);
 /* weight: light, one person lifts it; medium, two; heavy, two push it; motor, four push it, or the forklift */
 export const CLASS = [['light', 25], ['medium', 80], ['heavy', 350], ['motor', Infinity]];
@@ -40,8 +40,8 @@ add('tables', 'TABLES, CHAIR', [2.50, .72, 2.00], 88, 'cover', { cart: true, to:
 add('chairs', 'CHAIRS, HATS, HOOPS', [1.04, 1.00, 1.33], 46, 'cover', { company: true }); add('small stands', 'STANDS, BROOMS', [1.04, 1.00, 1.98], 40, 'cover', { company: true }); add('card cart', 'GREAT CARDS, LADDER', [1.54, 1.24, 2.65], 95, 'cover', { company: true }); add('board', 'NO. 12 B', [1.46, 1.04, 2.33], 70, 'cover', { company: true }); for (let i = 1; i <= 3; i++) add('rail ' + i, `COSTUMES ${i}/3`, [1.54, .64, 1.93], 62, 'cover', { company: true, to: 'under' });
 add('chest', 'THE CHEST', [.74, .56, 1.30], 42, 'cover', { to: 'under' });
 /* out of the house and the foyer (house: what of it, HOUSE below) */
-add('house drapes', 'HOUSE DRAPES', [1.24, .84, 1.14], 60, 'hamper', { stack: 2, house: true, to: 'under' }); add('house cards', 'HOUSE CARDS, BRAID', [1.24, .84, 1.14], 40, 'hamper', { stack: 2, house: true, to: 'under' }); flat('house frames', 'POSTERS, PORTRAITS', [1.80, .72, 1.98], 130, 9, { house: true, to: 'under' }); flat('arch cart', 'TITLE, FOUR ACES', [2.50, .80, 1.95], 170, 7, { house: true }); flat('column cart', 'ARCH COLUMNS', [2.60, .62, 1.10], 110, 3, { house: true, to: 'under' });
-for (let i = 1; i <= 4; i++) add('house lamps ' + i, `LANTERNS ${i}/4`, [1.20, .60, .75], 52, 'case', { to: 'under', stack: 3, house: true }); flat('foyer tables', 'FOYER TABLES, CLOTHS', [2.66, .78, 1.20], 120, 6, { house: true }); add('foyer cases', 'DOOR CARDS, LAMPS', [1.20, .60, .75], 70, 'case', { to: 'under', stack: 3, house: true }); add('cupboard', 'CARD CUPBOARD', [1.30, .50, 1.96], 65, 'cover', { house: true, to: 'under' });
+add('house drapes', 'HOUSE DRAPES', [1.24, .84, 1.14], 60, 'hamper', { stack: 2, house: true, to: 'under' }); add('house cards', 'HOUSE CARDS, BRAID', [1.24, .84, 1.14], 40, 'hamper', { stack: 2, house: true, to: 'under' }); flat('house frames', 'POSTERS, PORTRAITS', [1.80, .72, 1.98], 130, 9, { house: true, to: 'under' }); flat('arch cart', 'TITLE, FOUR ACES', [2.50, .72, 1.95], 170, 7, { house: true, to: 'under' }); flat('column cart', 'ARCH COLUMNS', [2.60, .62, 1.10], 110, 3, { house: true, to: 'under' });
+for (let i = 1; i <= 4; i++) add('house lamps ' + i, `LANTERNS ${i}/4`, [1.20, .60, .75], 52, 'case', { to: 'under', stack: 3, house: true }); flat('foyer tables', 'FOYER TABLES, CLOTHS', [2.66, .72, 1.20], 120, 6, { house: true, to: 'under' }); add('foyer cases', 'DOOR CARDS, LAMPS', [1.20, .60, .75], 70, 'case', { to: 'under', stack: 3, house: true }); add('cupboard', 'CARD CUPBOARD', [1.30, .50, 1.96], 65, 'cover', { house: true, to: 'under' });
 /* the platform under the stage, in decks of 2.44 by 1.22 with their legs off; its stair in three flights; the three lifts folded. They never leave the trap room */
 add('decks 1', 'LOWER DECK 1/2', [2.44, 1.22, 1.16], 540, 'decks', { n: 9, to: 'under', stays: true }); add('decks 2', 'LOWER DECK 2/2', [2.44, 1.22, 1.06], 480, 'decks', { n: 8, to: 'under', stays: true }); add('stair', 'STAIR, RAILS, LEGS', [2.10, .84, 1.20], 210, 'flats', { n: 3, to: 'under', stays: true }); add('lift one', 'LIFT 1', [2.60, 1.40, .62], 420, 'lift', { to: 'under', stays: true }); add('lift three', 'LIFT 3, SMALL LIFT', [1.50, 1.50, .95], 360, 'lift', { to: 'under', stays: true }); add('lids', 'LIDS, FRAMES', [1.60, .60, 1.50], 190, 'flats', { n: 8, to: 'under' });
 /* the great piece hangs in the dock, where it hangs every night, its wings folded: hoisted to clear a loaded cart, and the way under it stays open */
@@ -74,17 +74,17 @@ const step = (id, name, lane, kind, gone, makes, seconds, hands, o = {}) => S.pu
 export function steps() {
   if (S.length) return S; const own = (id, d) => park(id) || d;
   step('safe', 'Work light; everything that fires or spins made safe', 'deck', 'settle', [], {}, 120, 4); /* (before anything rolls: it hangs 2.11 over the dock's floor by night, and carts are up to 2.95) */ step('great piece', 'The great piece hoisted clear of the dock’s way', 'fly', 'plane', [], { 'great piece': C(0, 15.95) }, 120, 4); step('floor shut', 'Every opening shut and pinned', 'deck', 'lids', [], {}, 270, 2); step('props', 'Hand props checked off into their cases', 'props', 'props', ['props', 'littleStand', 'cardTable', 'camera', 'chair'], { 'props 1': C(-9.4, 2.6), 'props 2': C(-9.4, 3.6), 'card cart': C(-8.6, 6.0), 'small stands': C(-7.9, 3.0), chairs: C(-11.2, 3.5), board: C(-12.9, 5.93), 'rail 1': C(-11.0, 14.42), 'rail 2': C(-9.2, 14.42), 'rail 3': C(-7.4, 14.42), tables: C(12.0, 3.4), 'camera cart': C(9.3, 3.5) }, 780, 4, { below: ['rail 1', 'rail 2', 'rail 3'] /* (their floor is the corridor's, -5.335) */ }); step('chest', 'The chest off its wires', 'props', 'pieces', ['chest', 'chestStand'], { chest: C(2.4, 1.32) }, 60, 2);
-  step('foyer', 'The card tables and the cupboard', 'house', 'house', ['foyer'], { 'foyer tables': C(-2.2, -24, 0), 'foyer cases': C(.6, -24, 0), cupboard: C(2.6, -24, 0) }, 600, 4, { level: 'foyer' }); step('house', 'The house’s decorations, from the back to the arch', 'house', 'house', ['house walls', 'house arch'], { 'house frames': C(-6.0, 1.0), 'arch cart': C(-3.2, 1.0), 'column cart': C(0, 1.0), 'house drapes': C(2.6, 1.0), 'house cards': C(4.3, 1.0), ...Object.fromEntries(nums('house lamps', 1, 4).map((k, i) => [k, C(-1.2 + i * 1.4, 2.0)])) }, 3300, 4, { after: ['safe'] });
-  step('whole', 'What rolls goes first: covers on', 'deck', 'pieces', ['halfA', 'halfB', 'target', 'cannon', 'table', 'case', 'form', 'rack', 'blades', 'mat', 'car', 'pallet', 'palletBase'], { halfA: C(...own('halfA', [-11.95, 8.05])), halfB: C(...own('halfB', [-11.95, 8.87]).slice(0, 2), 0), cannon: C(-11.555, 10.65), target: C(12.55, 8.615), car: C(...own('car', [11.7, 10.72, 90]).slice(0, 2), 0), table: C(-11.30, 5.0), 'blade rack': C(9.42, 4.56), 'mat cart': C(10.92, 5.20) }, 420, 8);
+  step('foyer', 'The card tables and the cupboard', 'house', 'house', ['foyer'], { 'foyer tables': C(-2.2, -24, 0), 'foyer cases': C(.6, -24, 0), cupboard: C(2.6, -24, 0) }, 600, 4, { level: 'foyer' }); step('house', 'The house’s decorations, from the back to the arch', 'house', 'house', ['house walls', 'house arch'], { ...Object.fromEntries(nums('house lamps', 1, 4).map((k, i) => [k, C(-1.2 + i * 1.4, 2.0)])), 'house frames': C(-6.0, 1.0), 'arch cart': C(-3.2, 1.0), 'column cart': C(0, 1.0), 'house drapes': C(2.6, 1.0), 'house cards': C(4.3, 1.0) }, 3300, 4, { after: ['safe'] });
+  step('whole', 'What rolls goes first: covers on', 'deck', 'pieces', ['halfA', 'halfB', 'target', 'cannon', 'table', 'case', 'form', 'rack', 'blades', 'mat', 'car', 'pallet', 'palletBase'], { halfA: C(...own('halfA', [-11.95, 8.05])), halfB: C(...own('halfB', [-11.95, 8.87]).slice(0, 2), 0), cannon: C(-11.555, 10.65), car: C(...own('car', [11.7, 10.72, 90]).slice(0, 2), 0), target: C(12.55, 8.615), table: C(-11.30, 5.0), 'blade rack': C(9.42, 4.56), 'mat cart': C(10.92, 5.20) }, 420, 8);
   step('lifter', 'The lifter’s arm off', 'deck', 'pieces', ['lifter'], { lifter: C(-13.15, 8.62) }, 90, 2); /* (when the half-tables beside it have gone) */
-  step('frame', 'The silver frame apart', 'deck', 'pieces', ['frame'], { 'frame cart': C(10.6, 6.53) }, 420, 4); step('behind', 'What stands behind the black', 'deck', 'pieces', ['glass', 'cardBox', 'court1', 'court2', 'court3', 'cabinet'], { 'box cart': C(-7.0, 12.26), 'court cart': C(2.1, 17.6), cabinet: C(...own('cabinet', [-12.88, 2.0])), 'glass cart': C(11.05, 13.3) }, 660, 8); step('cage', 'The cage in', 'fly', 'cage', ['cage', 'cage roof'], { 'cage cart': C(-4.5, 6.4) }, 240, 4);
+  step('frame', 'The silver frame apart', 'deck', 'pieces', ['frame'], { 'frame cart': C(10.6, 6.53) }, 420, 4); step('behind', 'What stands behind the black', 'deck', 'pieces', ['glass', 'cardBox', 'court1', 'court2', 'court3', 'cabinet'], { 'court cart': C(2.1, 17.6), 'box cart': C(-7.0, 12.26), cabinet: C(...own('cabinet', [-12.88, 2.0])), 'glass cart': C(11.05, 13.3) }, 660, 8); step('cage', 'The cage in', 'fly', 'cage', ['cage', 'cage roof'], { 'cage cart': C(-4.5, 6.4) }, 240, 4);
   step('dock', 'What waits in the dock: flat, or under a cover', 'deck', 'pieces', ['houseL', 'houseR', 'boothA', 'boothB', 'timeL', 'timeR', 'pressL', 'pressR'], { timeR: C(4.985, 23.60), timeL: C(2.775, 23.57), 'house cart': C(3.69, 19.53, 90), 'posts cart': C(3.66, 21.90), 'booth cart': C(-2.68, 16.75) }, 840, 8); step('press', 'The great plate let down on its block', 'fly', 'press', ['press', 'anvil'], { press: C(0, 6.4) }, 240, 6);
   step('silks', 'The rolled cloths and the gauze in', 'fly', 'silks', ['wideSilk', 'ace', 'whole', 'gauze', 'gauze roller'], { 'hamper silks': C(0, 5.4) }, 300, 6); step('front cloth', 'The eye cloth in', 'fly', 'FC', ['FC'], { 'hamper eye cloth': C(0, 3.2) }, 240, 6); step('blacks', 'The screen’s black and the wing’s', 'fly', 'blacks', ['MB', 'wing'], { 'hamper blacks': C(3.0, 4.0) }, 240, 6); step('the black', 'The black in two halves', 'fly', 'BD', ['BD'], { 'hamper the black': C(0, 7.0) }, 180, 6);
   step('wall', 'The screen in, tile by tile', 'deck', 'screen', ['screen', 'ribbon'], { ...Object.fromEntries(nums('wall', 1, 7).map((k, i) => [k, C(-4.5 + i * 1.5, 2.3)])), 'ribbon 1': C(6.3, 2.3) }, 900, 8); step('trusses in', 'Second and third truss and the eye down to working height', 'fly', 'in', [], {}, 240, 4);
   const lamps = [...nums('movers', 1, 9), ...nums('small heads', 1, 9), ...nums('washes', 1, 3), ...nums('round lamps', 1, 2), ...nums('blinders', 1, 3)]; step('lamps', 'Lamps off, into their cases', 'deck', 'lamps', ['lamps'], Object.fromEntries(lamps.map((k, i) => [k, C(-6 + ((i === 25 ? 26 : i) % 9) * 1.5, [3.9, 5.6, 7.3][Math.floor(i / 9)])])), 1500, 8); step('cable', 'Cable, dimmers and spark units', 'deck', 'none', [], Object.fromEntries([...nums('cable', 1, 4), ...nums('control', 1, 2), ...nums('sparks', 1, 2)].map((k, i) => [k, C(-5.25 + i * 1.5, 9.0)])), 840, 6);
   step('eye', 'The eye apart', 'deck', 'eye', ['eye'], { 'eye cart': C(0, 10.3) }, 480, 6); step('truss 3', 'The third truss apart, from the feet up', 'deck', 'truss3', ['truss3'], { 'truss cart 5': C(3.4, 8.9), 'truss cart 6': C(-3.4, 8.9) }, 780, 8); step('truss 2', 'The second truss apart', 'deck', 'truss2', ['truss2'], { 'truss cart 4': C(-3.4, 7.2), 'truss cart 3': C(3.4, 7.2) }, 840, 8); step('truss 1', 'The first truss and the overhead', 'deck', 'rig', ['rig'], { 'truss cart 2': C(-3.4, 4.6), 'truss cart 1': C(3.4, 4.6), 'overhead cart': C(0, .72), 'pipe cart': C(0, 5.0) }, 1320, 8);
   step('legs', 'Legs, end blacks and the full black', 'fly', 'black', ['black', 'wall blacks', 'dock mask', 'black line'], { 'hamper legs 1': C(6.0, 5.0), 'hamper legs 2': C(-6.0, 5.0), 'hamper full black 1': C(2.0, 10.6), 'hamper full black 2': C(-2.0, 10.6) }, 840, 8); step('floor', 'The black floor up in strips', 'deck', 'deck', ['deck'], { 'floor bin': C(0, 6.0) }, 480, 4);
-  step('plugs', 'The openings closed with the hall’s own floor', 'deck', 'plugs', ['lids'], {}, 420, 4); step('under', 'The platform under the stage apart', 'under', 'under', ['lower deck', 'lifts'], { lids: C(-0.65, 7.95), 'lift one': C(0.92, 6.6, 90), 'lift three': C(-0.7, 6.75), 'decks 1': C(0.92, 9.22, 90), 'decks 2': C(0.92, 11.76, 90), stair: C(-0.4, 10.25, 90) } /* (they stay where they are made: pack) */, 2610, 6, { after: ['plugs'], level: 'under' }); step('swept', 'The stage swept; the hall’s own', 'deck', 'none', [], {}, 300, 6);
+  step('plugs', 'The openings closed with the hall’s own floor', 'deck', 'plugs', ['lids'], {}, 420, 4); step('under', 'The platform under the stage apart', 'under', 'under', ['lower deck', 'lifts'], { lids: C(1.15, 8, 90), 'lift one': C(0.55, 11.1), 'lift three': C(0, 7.78), 'decks 1': C(0.47, 9.75), 'decks 2': C(3.22, 11.15), stair: C(0.3, 13) } /* (they stay where they are made: pack) */, 2610, 6, { after: ['plugs'], level: 'under' }); step('swept', 'The stage swept; the hall’s own', 'deck', 'none', [], {}, 300, 6);
   return Object.freeze(S);
 }
 
@@ -106,59 +106,64 @@ export const CARRY = [
   { id: 'prompt table', with: ['pad', 'volunteer card', 'paper roll'], cart: 'tables', slot: [.66, .085, 0], from: .805, to: .85, by: 2, way: [[12.9, 2.2]] }, { id: 'chair', cart: 'tables', slot: [.66, 1.01, 0], from: .86, to: .90, by: 1, way: [[13.0, 2.3]] }, { id: 'props table', cart: 'tables', slot: [-.62, .87, 0], from: .84, to: .955, by: 2, way: [[-12.3, 2.1], [-7.0, 1.75], [7.0, 1.95], [10.6, 2.35]] }];
 export const WRAP = { 'camera cart': [.81, .85], tables: [.96, .99] };
 
-/* ---- THE STORE. Row by row, and no packer's work any more: every load has its own place, chosen so that the store can be FILLED in the order the strike sends the loads, each on a clear way past those that stand there, and
-   EMPTIED in the build's order, which is the same backwards. First in is at the back; the fronts of the rows beside one another come forward together; the long carts are near the lane below, and the cases, which are short, far in.
-   Bay 2, bay 3 in front of the house's stock (stacked for it: assets/van-wezel/storage.js), the end of the spine between them, closed last; the back corner of the apron, each straight out to the side. Under the stage the lane from
-   the door (x 71.6 to 73.8) stays open to the end, and the six things made there last stay where the platform stood. Nothing stands in the lane above, in the rest of the spine or on the way from the dock's door.
-   A row: its name; the floor; the way it runs; its back end; which way it grows; its middle line; who stands in it, the first first: + on one another, / with the short side along the row */
+/* ---- THE STORE. Row by row, every load its own place. Three things decide it: the store can be FILLED in the order the strike sends the loads, each on a clear way past those that stand there, and EMPTIED in the build's order, which is
+   the same backwards (loadfill.js, fill); first in is at the back. And nothing of ours stands where The Understudy's own carts go when IT is loaded in or out with this show in the store (loadfill.js, clash): above that leaves bay 2, bay 3
+   to z 7.6, the spine to z 8 and the far end of the apron; below, all west of x 71.8 and a wedge in the middle where this show's platform stood. The six made down there last are made where they stay. Full it is: nothing more goes in
+   without something going out. A row: its name; the floor; the way it runs; its back end; which way it grows; its middle line; who stands in it, the first first: + on one another, / with the short side along the row */
 export const STORE = { floor: 2.60, under: -2.778, gap: .10, rows: [
-  ['bay 2, row 1', 'deck', 'x', 101.1, 1, 3.9, ['timeR', 'timeL', 'target']],
-  ['bay 2, row 2', 'deck', 'x', 101.1, 1, 5.62, ['card cart', 'board', 'table']],
-  ['bay 2, row 3', 'deck', 'x', 101.1, 1, 6.96, ['small stands', 'chairs', 'booth cart', 'lifter']],
+  ['bay 2, row 1', 'deck', 'x', 101.1, 1, 3.88, ['timeR/', 'car', 'cabinet']],
+  ['bay 2, row 2', 'deck', 'x', 101.1, 1, 5.58, ['card cart', 'board', 'box cart', 'lifter']],
+  ['bay 2, row 3', 'deck', 'x', 101.1, 1, 6.96, ['small stands', 'chairs', 'booth cart', 'table']],
   ['bay 2, row 4', 'deck', 'x', 101.1, 1, 8.07, ['house cart', 'frame cart', 'cage cart']],
   ['bay 2, row 5', 'deck', 'x', 101.1, 1, 9.05, ['posts cart', 'glass cart']],
-  ['bay 3, row 1', 'deck', 'x', 116.55, -1, 5.08, ['cannon', 'court cart', 'truss cart 4']],
-  ['bay 3, row 2', 'deck', 'x', 116.55, -1, 6.58, ['box cart', 'cabinet', 'truss cart 3']],
-  ['bay 3, row 3', 'deck', 'x', 116.55, -1, 8.4, ['press', 'truss cart 5']],
-  ['between the bays', 'deck', 'z', 1.05, 1, 109, ['car']],
-  ['between the bays', 'deck', 'z', 5.05, 1, 109, ['truss cart 6/', 'truss cart 2/', 'truss cart 1/']],
-  ['below, west 1', 'under', 'x', 66.3, 1, 2.85, ['hamper silks+hamper eye cloth', 'wall 4+wall 5+wall 6', 'washes 2+movers 3+small heads 3', 'hamper legs 2+hamper full black 2', 'hamper full black 1+hamper legs 1']],
+  ['bay 2, end', 'deck', 'x', 107.33, 1, 7.12, ['truss cart 1/']],
+  ['bay 2, nook', 'deck', 'x', 106.9, 1, 2.68, ['court cart']],
+  ['bay 3, row 1', 'deck', 'x', 116.55, -1, 4.49, ['timeL/']],
+  ['bay 3, row 2', 'deck', 'x', 116.55, -1, 6.4, ['cannon']],
+  ['bay 3, front', 'deck', 'x', 113.58, -1, 6.58, ['target']],
+  ['bay 3, front 2', 'deck', 'x', 114.46, -1, 4.94, ['truss cart 4', 'truss cart 3', 'truss cart 5']],
+  ['between the bays 1', 'deck', 'z', 1.05, 1, 109.47, ['press']],
+  ['between the bays 2', 'deck', 'x', 111, -1, 6.48, ['truss cart 6/', 'truss cart 2/']],
+  ['the apron’s far end', 'deck', 'x', 116.45, -1, 23.94, ['eye cart', 'overhead cart']],
+  ['below, west 0', 'under', 'x', 65.25, 1, 1.32, ['column cart', 'cupboard', 'pipe cart']],
+  ['below, west 1', 'under', 'x', 66.3, 1, 2.85, ['hamper silks+hamper eye cloth', 'wall 4+wall 5+wall 6', 'washes 2+movers 3+small heads 3', 'hamper full black 1+hamper legs 1']],
   ['below, west 2', 'under', 'x', 66.3, 1, 3.79, ['hamper the black+hamper blacks', 'wall 7+ribbon 1+movers 1', 'washes 3+movers 4+small heads 4', 'floor bin']],
-  ['below, west 3', 'under', 'x', 66.3, 1, 4.73, ['wall 1+wall 2+wall 3', 'small heads 1+washes 1+movers 2', 'pipe cart']],
+  ['below, west 3', 'under', 'x', 66.3, 1, 4.73, ['wall 1+wall 2+wall 3', 'small heads 1+washes 1+movers 2', 'small heads 2+round lamps 1+movers 5', 'hamper legs 2+hamper full black 2']],
+  ['below, back 0', 'under', 'x', 65.86, 1, 5.95, ['props 1+props 2']],
+  ['below, back 0', 'under', 'x', 65.86, 1, 6.65, ['foyer cases+house lamps 1+house lamps 2']],
   ['below, back 1', 'under', 'x', 66.3, 1, 7.46, ['house frames', 'house drapes+house cards', 'small heads 9+cable 1+cable 2']],
-  ['below, back 2', 'under', 'x', 66.3, 1, 8.25, ['column cart', 'cable 3+cable 4+control 1', 'control 2+sparks 1+sparks 2']],
-  ['below, north 1', 'under', 'x', 65.3, 1, 10.27, ['camera cart', 'tables', 'rail 3']],
-  ['below, north 2', 'under', 'x', 65.3, 1, 11.45, ['mat cart']],
-  ['below, east 1', 'under', 'z', 2.5, 1, 86.95, ['halfA']],
-  ['below, east 2', 'under', 'z', 2.5, 1, 86.05, ['halfB']],
-  ['below, east 3', 'under', 'z', 2.5, 1, 85.2, ['rail 1']],
-  ['below, east 4', 'under', 'z', 2.5, 1, 84.4, ['rail 2']],
-  ['below, middle 1', 'under', 'x', 83.3, -1, 13.25, ['props 1+props 2', 'foyer cases+house lamps 1+house lamps 2', 'small heads 5+round lamps 2+movers 6']],
-  ['below, middle 2', 'under', 'x', 83.3, -1, 11.4, ['house lamps 3+house lamps 4', 'small heads 6+blinders 1+movers 7', 'small heads 8+blinders 3+movers 9']],
-  ['below, middle 3', 'under', 'x', 83.3, -1, 10.5, ['small heads 2+round lamps 1+movers 5', 'small heads 7+blinders 2+movers 8']],
-  ['below, middle', 'under', 'x', 83.4, -1, 6.6, ['chest', 'blade rack']],
-  ['where the platform stood', 'under', 'z', 5.3, 1, 77.92, ['lift one', 'decks 1', 'decks 2']],
-  ['where the platform stood', 'under', 'z', 9.2, 1, 76.6, ['stair']],
-  ['where the platform stood', 'under', 'x', 75.55, 1, 6.75, ['lift three']],
-  ['where the platform stood', 'under', 'x', 75.55, 1, 7.95, ['lids']],
-  ['below, wall', 'under', 'x', 67.95, 1, 1.9, ['cupboard']]] };
-/* in the corner, from the front to the back: each its own row */
-export const CORNER = ['arch cart', 'foyer tables', 'overhead cart', 'eye cart'];
+  ['below, back 2', 'under', 'x', 66.3, 1, 8.25, ['mat cart', 'cable 3+cable 4+control 1', 'control 2+sparks 1+sparks 2']],
+  ['below, north 1', 'under', 'x', 65.3, 1, 10.27, ['rail 3', 'camera cart', 'tables']],
+  ['below, north 2', 'under', 'x', 65.14, 1, 11.33, ['halfA', 'halfB', 'rail 1', 'rail 2', 'chest']],
+  ['where the platform stood', 'under', 'x', 76.25, 1, 7.78, ['lift three']],
+  ['where the platform stood', 'under', 'z', 7.2, 1, 78.15, ['lids']],
+  ['where the platform stood', 'under', 'x', 76.25, 1, 9.75, ['decks 1']],
+  ['where the platform stood', 'under', 'x', 76.25, 1, 11.1, ['lift one']],
+  ['where the platform stood', 'under', 'x', 79, 1, 11.15, ['decks 2']],
+  ['where the platform stood', 'under', 'x', 76.25, 1, 13, ['stair']],
+  ['below, middle 1', 'under', 'x', 78.45, 1, 13.43, ['foyer tables', 'small heads 5+round lamps 2+movers 6', 'small heads 7+blinders 2+movers 8']],
+  ['below, middle 2', 'under', 'x', 78.45, 1, 12.7, ['arch cart', 'small heads 6+blinders 1+movers 7', 'small heads 8+blinders 3+movers 9']],
+  ['below, middle 3', 'under', 'x', 78.92, 1, 10.21, ['house lamps 3+house lamps 4']],
+  ['below, middle 3', 'under', 'x', 79.64, 1, 9.41, ['blade rack/']]] };
 /* THE ORDER IT IS WORKED OUT FOR, one list for each floor, as the strike's loads arrive (loadorder.js, loadplan.js). Of one bracket in any order, if the two that share a row keep theirs; the house's own (house: true) any time after
    the first bracket and before the lamps. What is on something else comes after it. The build takes them out from the last to the first (OUT). Stepped through by loadfill.js */
 const nest = l => Object.freeze(l.map(q => Object.freeze(q)));
 export const FILL = Object.freeze({
-  deck: nest([['card cart', 'small stands', 'chairs', 'board'], ['timeR', 'timeL', 'house cart', 'posts cart', 'booth cart'], ['cannon', 'target', 'car', 'table'], ['arch cart', 'foyer tables'], ['lifter'], ['frame cart', 'cage cart', 'press'], ['box cart', 'court cart', 'cabinet', 'glass cart'], ['eye cart'], ['truss cart 4', 'truss cart 3'], ['truss cart 5', 'truss cart 6'], ['truss cart 2', 'truss cart 1', 'overhead cart']]),
-  under: nest([['halfA', 'halfB', 'rail 1', 'props 1', 'props 2', 'rail 2', 'camera cart', 'tables', 'rail 3', 'chest', 'blade rack', 'mat cart'], ['foyer cases', 'cupboard', 'house frames', 'column cart', 'house drapes', 'house cards', ...nums('house lamps', 1, 4)],
-    [...nums('wall', 1, 3), 'hamper silks', 'hamper eye cloth', 'hamper the black', 'hamper blacks', ...nums('wall', 4, 7), 'ribbon 1'], ['movers 1', 'small heads 1', 'washes 1', 'movers 2', 'washes 2', 'movers 3', 'small heads 3', 'washes 3', 'movers 4', 'small heads 4', 'small heads 2', 'round lamps 1', 'movers 5', 'small heads 5', 'round lamps 2', 'movers 6', 'small heads 6', 'blinders 1', 'movers 7', 'small heads 7', 'blinders 2', 'movers 8', 'small heads 8', 'blinders 3', 'movers 9', 'small heads 9'],
-    [...nums('cable', 1, 4), ...nums('control', 1, 2), ...nums('sparks', 1, 2)], ['hamper legs 2', 'hamper full black 2', 'pipe cart', 'floor bin', 'hamper full black 1', 'hamper legs 1'], ['lids', 'lift one', 'lift three', 'decks 1', 'decks 2', 'stair']]) });
+  deck: nest([['card cart', 'small stands', 'chairs', 'board'], ['timeR', 'timeL', 'house cart', 'posts cart', 'booth cart'], ['cannon', 'car', 'target', 'table'], ['frame cart', 'cage cart', 'press'], ['court cart', 'box cart', 'cabinet', 'glass cart'], ['lifter'], ['eye cart'], ['truss cart 4', 'truss cart 3'], ['truss cart 5', 'truss cart 6'], ['truss cart 2', 'truss cart 1', 'overhead cart']]),
+  under: nest([['halfA', 'halfB', 'rail 1', 'props 1', 'props 2', 'rail 2', 'rail 3', 'chest', 'camera cart', 'blade rack', 'mat cart', 'tables'],
+    ['foyer tables', 'foyer cases', 'cupboard', ...nums('house lamps', 1, 4), 'house frames', 'arch cart', 'column cart', 'house drapes', 'house cards'],
+    [...nums('wall', 1, 3), 'hamper silks', 'hamper eye cloth', 'hamper the black', 'hamper blacks', ...nums('wall', 4, 7), 'ribbon 1'],
+    ['movers 1', 'small heads 1', 'washes 1', 'movers 2', 'washes 2', 'movers 3', 'small heads 3', 'washes 3', 'movers 4', 'small heads 4', 'small heads 2', 'round lamps 1', 'movers 5', 'small heads 5', 'round lamps 2', 'movers 6', 'small heads 6', 'blinders 1', 'movers 7', 'small heads 7', 'blinders 2', 'movers 8', 'small heads 8', 'blinders 3', 'movers 9', 'small heads 9'],
+    [...nums('cable', 1, 4), ...nums('control', 1, 2), ...nums('sparks', 1, 2)],
+    ['hamper legs 2', 'hamper full black 2', 'pipe cart', 'floor bin', 'hamper full black 1', 'hamper legs 1'],
+    ['lids', 'lift one', 'lift three', 'decks 1', 'decks 2', 'stair']]) });
 export const OUT = Object.freeze(Object.fromEntries(Object.entries(FILL).map(([k, l]) => [k, Object.freeze(l.flat().reverse())])));
 export function pack() {
   const g = STORE.gap, homes = {}, rects = [], row = ([name, level, along, from, dir, mid, ids]) => { let a = from, used = 0, wide = 0; const x = along === 'x';
     for (const s of ids) { const short = s.endsWith('/'), l = s.replace('/', '').split('+'), [w, d] = LOAD[l[0]].size, long = short ? Math.min(w, d) : Math.max(w, d), c = a + dir * long / 2, yaw = (x === (w >= d)) !== short ? 0 : 90; let y = level === 'deck' ? STORE.floor : STORE.under, on = null; used += w * d; wide = Math.max(wide, w + d - long);
       for (const id of l) { homes[id] = { level, x: x ? c : mid, y, z: x ? mid : c, yaw, rect: name, on }; y += LOAD[id].size[2]; on = id; } a += dir * (long + g); }
     rects.push({ name, area: Math.abs(a - dir * g - from) * wide, used }); };
-  STORE.rows.forEach(row); CORNER.forEach((id, i) => row(['the apron’s back corner', 'deck', 'x', 72.50, 1, 18.45 + .95 * i, [id]]));
+  STORE.rows.forEach(row);
   homes['great piece'] = { level: 'dock', x: 77, y: 2.557 + 5.2, z: 15.95, yaw: 0, rect: 'hangs in the dock', on: null }; return { homes, over: LOADS.filter(q => !homes[q.id]).map(q => q.id), rects };
 }
 
@@ -224,7 +229,8 @@ export function check() {
   row(!P.over.length, 'every load has a place in the store', P.over.length ? 'no room: ' + P.over.join(', ') : `${P.rects.length} rows, ${P.rects.reduce((n, r) => n + r.used, 0).toFixed(1)} m²`);
   { const bad = [], box = id => { const h = P.homes[id], [w, d, t] = LOAD[id].size, a = h.yaw ? d : w, c = h.yaw ? w : d; return [h.x - a / 2, h.x + a / 2, h.z - c / 2, h.z + c / 2, h.y, h.y + t, h.level]; }, all = ids.filter(id => P.homes[id] && LOAD[id].form !== 'none'); for (let i = 0; i < all.length; i++) { const a = box(all[i]); if (a[6] === 'under' && a[5] > -.034 - .1) bad.push(all[i] + ' in the ceiling'); for (let j = i + 1; j < all.length; j++) { const b = box(all[j]); if (a[6] === b[6] && a[0] < b[1] - .01 && b[0] < a[1] - .01 && a[2] < b[3] - .01 && b[2] < a[3] - .01 && a[4] < b[5] - .01 && b[4] < a[5] - .01) bad.push(all[i] + ' × ' + all[j]); } } row(!bad.length, 'nothing stands in anything else there, nor up to the ceiling', bad.slice(0, 8).join('; ')); }
   { const bad = []; for (const s of T) { const l = Object.entries(s.makes).filter(([id]) => LOAD[id].form !== 'none').map(([id, p]) => { const [w, d] = LOAD[id].size, q = Math.abs(Math.sin((p[2] || 0) * Math.PI / 180)) > .7, a = q ? d : w, c = q ? w : d; return [id, p[0] - a / 2, p[0] + a / 2, p[1] - c / 2, p[1] + c / 2]; }); for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) if (l[i][1] < l[j][2] - .01 && l[j][1] < l[i][2] - .01 && l[i][3] < l[j][4] - .01 && l[j][3] < l[i][4] - .01) bad.push(`${s.id}: ${l[i][0]} × ${l[j][0]}`); } row(!bad.length, 'the loads of one step stand clear of one another where they are made up', bad.join('; ')); }
-  { const order = [...FILL.deck.flat(), ...FILL.under.flat()], want = ids.filter(id => LOAD[id].form !== 'none'), bad = [...want.filter(id => order.filter(k => k === id).length !== 1), ...order.filter(id => !LOAD[id] || (P.homes[id].on && order.indexOf(P.homes[id].on) > order.indexOf(id)))], a = bad.length ? null : fill(LOAD, P.homes, FILL.deck.flat().filter(id => !CORNER.includes(id)), 'deck'), b = a && fill(LOAD, P.homes, FILL.under.flat(), 'under'); row(a && !a.stuck.length && !b.stuck.length, 'filled in the strike’s order and emptied in the build’s, every load on a clear way', bad.join(', ') || [...a.stuck, ...b.stuck].map(id => id + ': no way').join('; ') || `${a.n} above and ${b.n} below, one after another, from the door to the place past all that stands there by then, with the hall’s walls and posts and all The Understudy has there; the six made below last stay where they are made. The ${CORNER.length} in the apron’s corner are beside one another, each with its end to the open floor`); }
+  { const order = [...FILL.deck.flat(), ...FILL.under.flat()], want = ids.filter(id => LOAD[id].form !== 'none'), bad = [...want.filter(id => order.filter(k => k === id).length !== 1), ...order.filter(id => !LOAD[id] || (P.homes[id].on && order.indexOf(P.homes[id].on) > order.indexOf(id)))], a = bad.length ? null : fill(LOAD, P.homes, FILL.deck.flat(), 'deck'), b = a && fill(LOAD, P.homes, FILL.under.flat(), 'under'); row(a && !a.stuck.length && !b.stuck.length, 'filled in the strike’s order and emptied in the build’s, every load on a clear way', bad.join(', ') || [...a.stuck, ...b.stuck].map(id => id + ': no way').join('; ') || `${a.n} above and ${b.n} below, one after another, from the door to the place past all that stands there by then, with the hall’s walls and posts and all The Understudy has there; the six made below last stay where they are made`); }
+  { const bad = clash(LOAD, P.homes); row(!bad.length, 'nothing of ours stands where The Understudy’s carts go when it is loaded in or out', bad.join('; ') || 'every square its carts sweep in any of its three plans, and all it has standing there, ten centimetres to a square'); }
   { const door = 7.0, bad = L.filter(q => q.to === 'store' && (Math.min(q.size[0], q.size[1]) > door - .6 || q.size[2] > 7.3)).map(q => q.id).concat(L.filter(q => q.to === 'under' && !q.stays && (Math.min(q.size[0], q.size[1]) > (Math.max(q.size[0], q.size[1]) > DOOR.long ? DOOR.narrow : DOOR.w - .04) || q.size[2] > DOOR.h - .04)).map(q => q.id + ' (the door under the stage)')); row(!bad.length, 'through the dock’s door, or down by the lift and through the door there', bad.join(', ')); }
   return { pass: rows.every(r => r.ok), rows, summary: `${rows.filter(r => r.ok).length} of ${rows.length}` };
 }
