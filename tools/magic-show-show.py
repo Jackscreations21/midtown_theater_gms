@@ -108,6 +108,11 @@ scene('fa-08', 2, 'The Two Ends of Pip', 143,
       {'cloth': round(8 * B8, 2), 'lid': round(12 * B8, 2), 'getin': round(15 * B8, 2), 'shut': round(19 * B8, 2), 'feet': round(20 * B8, 2), 'part': round(24 * B8, 2), 'round': round(32 * B8, 2), 'join': 97, 'open': round(44 * B8, 2), 'button': round(48 * B8, 2), 'end': 115},
       [(5.2, 'silas', 'I can tell you are in two minds about this.'), (9.6, 'pip', 'I am on my break.'), (50, 'pip', 'Are those mine?'), (82, 'pip', 'Where are they going?')],
       [], [[11.2, 'laugh'], [43.6, 'lock'], [46.3, 'gasp'], [52, 'laugh'], [56.5, 'gasp'], [60, 'clap:5'], [84, 'laugh'], [101.6, 'lock'], [103.5, 'clap:4'], [111, 'clap:8']], [], [])
+# GONE, to `sky` from second 0 (108 a minute, a bar 2.222 s): the cloth at 17.78, the engine at 53.33, the silk down by 88.89, and nothing at all at 106.67
+scene('fa-08b', 2, 'Gone', 166,
+      {'cloth': 17.78, 'ask': 22, 'climb': 36, 'engine': 53.33, 'silk': 88.89, 'gone': 106.67, 'button': 124.44, 'end': 127},
+      [(2.5, 'augustin', 'Anybody can make one of these appear.'), (23, 'augustin', 'Pip. How do you feel about heights?'), (26.5, 'pip', 'Is this my break?'), (137.5, 'augustin', 'Pip?')],
+      [], [[8, 'laugh'], [28.5, 'laugh'], [54, 'clap:3'], [106.8, 'cloth'], [107.6, 'gasp'], [110, 'clap:8'], [124.7, 'clap:8'], [139, 'laugh']], [], [])
 # THE SHORT WAY, to `brink` from second 0 (a bar 1.905 s, a phrase 15.238): the cloth at the first phrase, in at the third, lit at the fifth, and the bang at the sixth
 scene('fa-09', 2, 'The Short Way Across', 124,
       {'cloth': round(8 * B6, 2), 'show': round(12 * B6, 2), 'climb': round(24 * B6, 2), 'inside': round(28 * B6, 2), 'wave': round(30 * B6, 2), 'tilt': round(33 * B6, 2), 'tilted': round(36 * B6, 2), 'fuse': round(40 * B6, 2), 'bang': round(48 * B6, 2), 'ta': round(50 * B6, 2), 'button': round(56 * B6, 2), 'end': 110},
@@ -118,6 +123,11 @@ scene('fa-10', 2, 'Now, and Over There', 171,
       {'on': 0, 'behind': round(16 * B4, 2), 'in': round(24 * B4, 2), 'T0': round(32 * B4, 2), 'smoke': round(32 * B4 + 1, 2), 'white': round(32 * B4 + 1.8, 2), 'clear': round(32 * B4 + 5.5, 2), 'empty': round(32 * B4 + 7.5, 2), 'spot': round(35 * B4, 2), 'walk': 101, 'bow': round(48 * B4, 2), 'end': round(52 * B4, 2)},
       [(1.5, 'augustin', 'I am told one should never leave a party without saying goodbye.'), (9, 'augustin', 'I disagree.')],
       [], [[10.5, 'laugh'], [95.5, 'bell'], [95.9, 'gasp'], [99, 'clap:14'], [132.5, 'clap:8']], [(87.27, 8, 'rise')], [])
+# COURT CARDS, to `court` from second 0 (132 a minute, a bar 1.818 s): the cloth at 14.55, a card comes alive at 43.64, 58.18 and 72.73, and behind the three of them together the fourth of the company at 101.82
+scene('fa-10b', 2, 'Court Cards', 139,
+      {'cloth': 14.55, 'turn': 21.82, 'knave': 43.64, 'queen': 58.18, 'king': 72.73, 'screen': 87.27, 'ace': 101.82, 'button': 116.36, 'end': 119},
+      [(2, 'pip', 'Nobody else is here, so I am doing this one.')],
+      [], [[5.5, 'laugh'], [44, 'gasp'], [45, 'clap:3'], [58.5, 'clap:3'], [73, 'clap:4'], [102.3, 'gasp'], [103.3, 'clap:7'], [116.7, 'clap:9']], [], [])
 # THE BOX THAT HAS BEEN THERE ALL NIGHT, to `trance` from second 0 (a bar 2.4 s, a phrase 19.2): the cloth at the third phrase, gone at four and a half, the film from the fifth to the eleventh (six phrases), in at the back as it ends; then the table, then the chest, open at the fourteenth
 scene('fa-11', 2, 'The Box That Has Been There All Night', 313,
       {'ask': 4, 'show': 38.4, 'cloth': 57.6, 'lamps': 69.6, 'in': 79.2, 'shut': 81.6, 'flash': 86.4, 'gone': 87.2, 'film': 96, 'filmEnd': 211.2, 'back': 211.2, 'table': 237.6, 'lower': 247.2, 'landed': 261.6, 'open': 268.8, 'held': 273.6, 'give': 278.4, 'button': 297.6, 'end': 301},

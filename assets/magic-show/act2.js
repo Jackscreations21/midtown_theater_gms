@@ -1,5 +1,5 @@
 /* THE FIFTH ACE: THE BLOCKING, ACT TWO  (assets/magic-show/act2.js). BUILDERS ONLY. As act1.js. Number 7 is written from its six handlers outward: what they hold follows their hands. */
-import { shortWay } from './cannon.js'; import { glass } from './glass.js'; import { divided } from './divided.js'; import { theBox } from './thebox.js'; import { F, toward, downTo, upFrom, DESK, PACE } from './track.js';
+import { shortWay } from './cannon.js'; import { gone } from './gone.js'; import { courtCards } from './courts.js'; import { glass } from './glass.js'; import { divided } from './divided.js'; import { theBox } from './thebox.js'; import { F, toward, downTo, upFrom, DESK, PACE } from './track.js';
 import { BELOW, ON_T1 } from './act1.js';
 import * as PLAN from './plan.js';
 const D2 = PLAN.DIM.deck2.y, U = -5.34, PI = Math.PI, STARS = ['silas', 'cass', 'augustin', 'ren'];
@@ -14,13 +14,15 @@ export function act2(X) {
   seven(X);
   // ---- 8
   divided(X);
-  pip.to(e('fa-08', 131), 9.3, 8.75, { at: 1, behind: 4.75 }); X.broomUp = pip.T + 0.4; pip.do(X.broomUp - 0.3, 'fa-broom-carry'); pip.to(pip.T + 2, 8.5, 5.0, { behind: 4.75 });
   // ---- Augustin's brother: out by the stage door when nobody is about, round to the foyer, and in late to the end of row 14
   X.late(bell2);
   // ---- 9
+  gone(X);
   shortWay(X);
   // ---- 10
   glass(X);
+  courtCards(X);
+  pip.to(e('fa-10b', 127), 9.3, 8.75, { at: 1, behind: 4.75 }); X.broomUp = pip.T + 0.4; pip.do(X.broomUp - 0.3, 'fa-broom-carry'); pip.to(pip.T + 2, 8.5, 5.0, { behind: 4.75 });
   theBox(X);
   // ---- 12: the opening, backwards
   const s12 = 'fa-12', FOUR = ['silas', 'cass', 'bell2', 'ren'], X1 = { silas: 0.95, cass: 0.32, bell2: -0.32, ren: -0.95 }, wait = { silas: [2.6, 2.6], cass: [0.6, 2.0], bell2: [-1.4, 2.4], ren: [-3.0, 2.8] }, pose = { silas: 'fa-silhouette-temple', cass: 'fa-silhouette-cards', bell2: 'fa-silhouette-cane', ren: 'fa-silhouette-fist' }, sink = { silas: 'sink1', ren: 'sink2', bell2: 'sink3', cass: 'sink4' };

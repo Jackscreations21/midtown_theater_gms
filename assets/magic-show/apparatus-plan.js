@@ -1,7 +1,7 @@
 /* THE MAGIC SHOW: THE NEW PIECES, WHERE THEY ARE  (assets/magic-show/apparatus-plan.js)  BUILDERS ONLY. Pure data, in plan.js's contract frame; plan.js takes it in.
    A piece is in the evening only when its name is in IN: until then it is built, stands nowhere, and costs nothing. To bring one in: add its name to IN and write its moves in TRACKS, as plan.js writes
    its own ([first value, [scene, from, to, value, ease, corners between]…]; scenes without their `fa-`). home: where it waits. Every other track is 0 to 1, for you to time. */
-export const IN = new Set(['houseL', 'houseR', 'boothA', 'boothB', 'halfA', 'halfB', 'cannon', 'target', 'timeL', 'timeR', 'plane', 'glass', 'press', 'pressL', 'pressR', 'anvil', 'cardBox', 'ace', 'whole']);
+export const IN = new Set(['houseL', 'houseR', 'boothA', 'boothB', 'halfA', 'halfB', 'cannon', 'target', 'timeL', 'timeR', 'plane', 'glass', 'press', 'pressL', 'pressR', 'anvil', 'cardBox', 'ace', 'whole', 'wideSilk', 'court1', 'court2', 'court3']);
 /* struck from the show: it still has its tracks, so that nothing that asks for it falls over, but it is not built, drawn, checked or kept in the dock. Take it out of IN when nobody asks any more */
 export const GONE = new Set(['carousel']);
 /* THE SCENE DOCK, behind the back wall: through the roller door (x -3.5 to 3.5, z 13.85 to 15.62), whose floor is 4 cm over the deck. Where each thing stands there, clear of what the hall keeps in it */
@@ -44,7 +44,7 @@ export const NEW = {
   /* three court cards, each with room for one behind it: 1.17 wide, 0.47 deep, 2.06 high inside, its floor 0.19 up. open: both halves of the front, 0.3 s */
   ...Object.fromEntries([1, 2, 3].map(i => ['court' + i, { home: DOCK['court' + i], meet: [(i - 2) * 2.2, 6.4], foot: [1.25, .80, 2.36, 1], vmax: 1.2, tall: 2.36, parts: ['open'] }])),
   /* a silk across the stage, 9.50 by 3.40; its height is its foot; fall: let go (0.7 s) */
-  wideSilk: { home: [0, 5.98], line: 21, out: 12.5, foot: [9.7, .1, 3.5, 1], vmax: 2.6, tall: 3.5, parts: ['fall'] },
+  wideSilk: { home: [0, 4.83], line: 16, shares: 'ace', out: 19.5, /* (on the great card's own line: the card is done with after the first act, and in the interval the silk is tied on in its place) */ foot: [9.7, .1, 3.5, 1], vmax: 2.6, tall: 3.5, parts: ['fall'] },
 };
 /* where the cannon's muzzle is, and which way it points: q as pieceAt gives it */
 export const muzzleOf = q => { const a = (q.yaw || 0) * Math.PI / 180, T = (q.parts.tilt || 0) * 35 * Math.PI / 180, u = 2.15 - .16 * (q.parts.run || 0), d = [Math.cos(a) * Math.cos(T), Math.sin(T), -Math.sin(a) * Math.cos(T)]; return { at: [q.x + d[0] * u, 1.25 + d[1] * u, q.z + d[2] * u], dir: d }; };
