@@ -229,21 +229,45 @@ compare the *same* production across stages instead.
 
 ---
 
-## DONE 2026-12-31, evening: the magic show on the Van Wezel's stage, and his files in one press (#236 to #246 and this one)
+## DONE 2026-12-31 to 2027-01-01: Double, Double built, and NOW YOU SEE ME LIVE from rig to polish (#232 to #267)
 
-- **The show** (`docs/magic-show-production.md`): sets, company, engine, light, sound, screen, the audience's card, a dressed house and foyer; the work light; the introductions; his ending ("This is Now You See Me Live. Good night."), exact.
-  RULING: the show must stay a surprise to Jack. Nothing he reads says how anything is done; methods only under BUILDERS ONLY.
-- **The name**: everything read says Now You See Me Live. The key (`fifth-ace`), the API (`MIDTOWN.fifthAce`), files and ids keep theirs.
-- **One press for his files** (`docs/show-files.md`): a card on the live site, the folder remembered, shared by every visiting show.
-- **Out of the menu**, at his word: Double, Double and The Worst-Kept Secret. The shows themselves are untouched.
-- **Music, voices, ushers**: original pieces under everything that has no recording (`underscore.js`), on, off and how loud in the Show panel; Cass British; three ushers keep the foyer's card tables.
-- **The introductions again**, at his word faster: two and a half minutes, one after another to their own music, ending with his line. The four recast: the mentalist is the only woman.
-- **Act Two again** too, but for its start, which he loves and which was compared picture by picture, and the ending.
-- **Act One again**, at his word all big illusions: every number new but the opening, nineteen minutes, each to its own music. No freezing: it is put on behind a card, and each number is drawn once there.
-- **Chairs over the orchestra pit**, at his word: the hall's seating wagon on the lift, 81 more seats for the audience, everybody from the house up the hall's own stair.
-- **The introductions end bigger**, at his word.
-- **Three more numbers in Act One and two in Act Two** (20 items in all, 27 and 29 minutes), each to its own new piece of music. Two sounds of number 2 that were never heard are in.
-- Judged from stills and measurements only: nobody has watched or heard it from beginning to end.
+Two visiting shows for the Van Wezel in a day and a night. What the audience sees is here; how the magic show is done is not, in this file or any other Jack reads (builders: `docs/magic-show-*.md`, below the line that says so).
+
+**What each pull request brought**
+
+- **#232 to #235, Double, Double**: the sets; the engine with its two screens, light and music; the deck crew; the proscenium and house dressed. Its own block is below. On hold since, at Jack's word, and off the menu with The Worst-Kept Secret.
+- **#236 to #240, the magic show's rig, set, engine and company**: three matching trusses with an eye of truss at the back, all black behind; the screen, the light, captions and the browser's voices; thirty-odd people.
+- **#242 to #245 and #247, #248**: the company on stage; the card tables, posters and merchandise in the foyer, and ushers who keep the tables filled; the introductions, the work light, his good night.
+- **#246 and #249, The Understudy's last day**: Sunday 10 January 2027; and a show past its last day cannot be filmed for money.
+- **#250, the name and his files**: Now You See Me Live everywhere it is read (`fifth-ace` stays in the code); his own recordings loaded from his folder by one press (`docs/show-files.md`); a shorter menu.
+- **#251, #252, #255, the music**: ten original loops with their endings and two pieces cut to Act One's times; played under everything that has no recording; on, off and how loud in the Show panel. #254: a slow chase before the show that can be seen from the seats.
+  #256: the whole house dressed, with lights of its own.
+- **#257, the introductions again**, faster, one after another, ending on his line. #258: chairs over the orchestra pit, 81 more seats, and the stutters gone. #259: a new Act One, put on behind a card so that nothing freezes. #261: a new Act Two, but for its start and the ending.
+- **#262, the introductions end bigger. #263, three more numbers in Act One** (Ten Tons, The Big Ace, The Dark Glass). **#265, two more in Act Two** (Gone, Court Cards). Each to a piece of music of its own.
+- **#264, #266**: you can walk into both wings and backstage again. **#267, the polish**: the front curtain comes in faster; the right music under four numbers, which had played another piece since #263 and #265; no patch of light riding up on the curtain.
+
+**Rulings** (Jack's words where there are any)
+
+- **Real methods only**: "i dont want any of them to be cheasy ones that are jsut like you use code to make a perosn telaport. i want them all to be done in ways real tricks are done". The show's check follows everything that moves and fails if a thing jumps, or comes or goes, in anybody's sight.
+- **It stays a surprise**: "i want to be suprised by the tricks". Nothing he reads gives one away: no label, commit, pull request or picture name.
+- **All big illusions**: "i want all thr tricks to be illusiants tricks. also i love the start of the second half". Four magicians still; the mentalist is the only woman, the card man is British. The start of Act Two and the ending do not change.
+- **The chest number is in the order of the show he saw**: three things from the audience; into the machine; a flash and they are gone; the film of them in the empty theatre; they come in at the back of the house and walk down; then somebody brings a table, the chest is lowered, and the things are in it.
+- **Curtains**: "why is there a black curtain in the middle . it should just be front and back". Front and back it is; number 7, which he loves, keeps its own.
+- **The pit**: "put the orchstar lift down and put chairs on it".
+- **Never silent**: "there was alway some kind of mysterios music playing".
+- **No clock in the interval**: "also dont put the timer at intermision".
+- **The ending is exact**: "This is Now You See Me Live. Good night."
+- **The name is lettering of our own, and so is all the artwork.** Recordings by other artists are never committed: they are read from his own folder, at one press.
+
+**How to run the checks**
+
+- Serve the repository (`python -m http.server 8080`) and use a fresh page for each run; count nothing in the first minute.
+- Both sides: `await MIDTOWN.checkAll()` on the plain page, and again on another fresh page after `MIDTOWN.portal.go('vw')`. Only `show`, `lx` and `vanWezel.day` may fail. On a holiday give the date (`?clock=2026-12-31T10:30`), or the day's rows look at another day.
+- The show: `?production=fifth-ace` puts it on; then go to the Van Wezel (the button in its Show panel), or nothing of it is drawn. Wait until `MIDTOWN.fifthAce.state.phase` is `'on'`, then `await MIDTOWN.fifthAce.check()`: 16 rows, the company's and the sets' own among them. Those alone: `MIDTOWN.fifthAce.raw.api.company.check()` and `.sets.check()`.
+- Look at one moment: `MIDTOWN.fifthAce.item('fa-04', 120)`. After any change to the timing table run `python tools/magic-show-show.py`.
+- After a change near number 7, compare it with main picture by picture: that is how a prop from another number was found in it.
+
+**Not done**: nobody has watched or heard it; what is open is in STATE.md.
 
 ## DONE 2026-12-31: Double, Double on the Van Wezel's stage, the sets and the engine (#232 and its wiring)
 
