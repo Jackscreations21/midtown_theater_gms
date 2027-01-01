@@ -1,9 +1,9 @@
 /* THE MAGIC SHOW: WHO CARRIES WHAT WHEN IT IS LOADED OUT  (assets/magic-show/company-plan.js)  BUILDERS ONLY. On paper: no three.js. Used by company-loadout.js.
    Four of the hall's hands, each a list of steps; whoever is furthest behind takes the next step and, when free, the next trip of company-loads.js. They walk by track.js's own ways, round what still stands there,
    and never nearer than half a metre to one another. Contract metres, real seconds from the start of the sets' step `props`. */
-import { onlyWay, rectOf, seatWay, LATE } from './track.js'; import { FOOT } from './plan.js'; import { LOADS, SLOTS, TRIPS, UNDER, BAGGED, U } from './company-loads.js';
+import { onlyWay, rectOf, seatWay, LATE } from './track.js'; import { FOOT } from './plan.js'; import { LOADS, SLOTS, TRIPS, UNDER, U } from './company-loads.js';
 const PI = Math.PI, hy = Math.hypot, mix = (a, b, k) => a + (b - a) * k, ang = a => { a = (a + PI) % (2 * PI); return (a < 0 ? a + 2 * PI : a) - PI; };
-export const PACE = 1.35, LADEN = 1.2, STAIR = 0.75, PICK = 1.3, PUT = 1.6, BAG = 2.6, LID = 2.6, REACH = 0.95, APART = 0.5, FLY = 9;
+export const PACE = 1.35, LADEN = 1.2, STAIR = 0.75, PICK = 1.3, PUT = 1.6, LID = 2.6, REACH = 0.95, APART = 0.5, FLY = 9;
 /* where somebody is at a second, and which way they face: turned in over 1.2 s, never at once (the facings are kept unwound) */
 export const posOf = (L, t) => { let lo = 0, hi = L.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (L[m][0] <= t) lo = m; else hi = m - 1; } const a = L[lo], b = L[lo + 1]; if (!b || b[0] - a[0] < 1e-9) return [a[1], a[2], a[3], lo]; const k = Math.max(0, (t - a[0]) / (b[0] - a[0])); return [mix(a[1], b[1], k), mix(a[2], b[2], k), mix(a[3], b[3], k), lo]; };
 export const faceOf = (L, t, w = 0.6) => { let s = 0, i = posOf(L, t - w)[3], a = t - w; while (a < t + w - 1e-9) { const n = L[i + 1], b = n ? Math.min(t + w, Math.max(a, n[0])) : t + w; s += L[i][4] * (b - a); a = b; if (!n) break; i++; } return s / (2 * w); };
@@ -31,14 +31,14 @@ export function planProps({ EV, at, size }) {
   const face = (h, c) => { const f = turnTo(h, Math.atan2(c[0] - h.p[0], c[2] - h.p[2])); if (Math.abs(f - h.f) < 0.02) return; h.f = f; stay(h); h.t += 0.9; stay(h); }, wait = (h, t) => { if (h.t < t) { h.t = t; stay(h); } }, spend = (h, s) => { h.t += s; stay(h); };
   const spot = id => { const s = SLOTS[id], L = LOADS[s.load]; return [L.at[0] + s.p[0], L.at[1] + s.p[1], L.at[2] + s.p[2]]; }, down = s => [[s * 14.6, 0, 4.9], [s * 14.6, U, 13.0], [s * 14.3, U, 14.9], [s * 13.6, U, 15.25]], front = (id, dx = 0) => { const L = LOADS[id]; return [L.at[0] + dx, U, L.at[2] + L.size[1] / 2 + 0.42]; };
   const lid = (h, id, k) => { const L = LOADS[id]; face(h, L.at); lids[id] = lids[id] || {}; lids[id][k] = [h.t, h.t + LID, h.i]; spend(h, LID); };
-  const pick = (h, id, all) => { const q = T[id] = { hand: h.i, n: all.length, k: all.indexOf(id) }; for (const u of UNDER[id] || []) if (T[u] && T[u].t1) wait(h, T[u].t1); else if (at[u]) lost.push(['still on it', u, id]); if (BAGGED.includes(id)) { q.bag = [h.t, h.t + BAG]; spend(h, BAG); } q.t0 = h.t; q.t1 = h.t + PICK; spend(h, PICK); gone.add(id); };
+  const pick = (h, id, all) => { const q = T[id] = { hand: h.i, n: all.length, k: all.indexOf(id) }; for (const u of UNDER[id] || []) if (T[u] && T[u].t1) wait(h, T[u].t1); else if (at[u]) lost.push(['still on it', u, id]); q.t0 = h.t; q.t1 = h.t + PICK; spend(h, PICK); gone.add(id); };
   let next = 0, fly = null, below = null; const first = [['props 1'], ['props 2', 'chairs'], ['small stands'], ['card cart']];
   function* work(h) {
     for (const id of first[h.i]) { const L = LOADS[id]; yield* go(h, () => stand(h, [L.at[0] + L.stand[0] * 0.4, 0, L.at[2] + L.stand[1] * 0.4], [], id), [], []); lid(h, id, 'open'); yield; }
     while (next < TRIPS.length) { const trip = TRIPS[next++], ids = trip.ids.filter(id => at[id]), held = () => ids.filter(k => T[k] && !T[k].t2); if (!ids.length) continue; for (const id of ids) SLOTS[id].kind = trip.kind;
       if (trip.fly) { const x0 = at[ids[0]][0]; yield* go(h, [x0, 0, 5.9], [], ids, 12); face(h, [x0, 0, 6.44]); fly = [h.t, h.t + FLY]; spend(h, FLY); yield; for (const id of ids) { const s = [at[id][0], 0, 5.9]; yield* go(h, s, held(), ids); face(h, [s[0], 0, 6.44]); pick(h, id, ids); yield; } }
       else if (trip.seat) { const P = seatWay(LATE.seat); yield* go(h, P[P.length - 1], [], []); yield; yield* walk(h, P.slice().reverse(), PACE, []); face(h, at[ids[0]]); pick(h, ids[0], ids); yield; yield* walk(h, P, LADEN, held()); yield; }
-      else for (const id of ids) { yield* go(h, () => stand(h, at[id], [...ids.filter(k => k !== id), id], id), held(), ids); face(h, at[id]); pick(h, id, ids); yield; }
+      else for (const id of ids) { for (const u of UNDER[id] || []) for (let n = 0; at[u] && !(T[u] && T[u].t1) && n < 200; n++) { wait(h, h.t + 1); yield; } yield* go(h, () => stand(h, at[id], [...ids.filter(k => k !== id), id], id), held(), ids); face(h, at[id]); pick(h, id, ids); yield; }
       if (LOADS[SLOTS[ids[0]].load].at[1] < -1) { while (below) { wait(h, h.t + 1); yield; } below = h; const D = down(h.p[0] > 0 ? 1 : -1); yield* go(h, D[0], held(), ids); yield; yield* walk(h, [h.p, ...D.slice(1)], LADEN, held()); for (const id of ids) { const c = spot(id); yield* walk(h, [h.p, [c[0], U, front('rail 3')[2]]], LADEN, held()); face(h, c); T[id].t2 = h.t; T[id].t3 = h.t + PUT; spend(h, PUT); yield; } yield* walk(h, [h.p, ...down(-1).reverse()], PACE, []); yield; yield* go(h, () => aside(h, [])?.slice(-1)[0], [], []); below = null; yield; }
       else for (const id of ids) { const c = spot(id); for (const d of SLOTS[id].on || []) { if (!at[d]) continue; for (let n = 0; (!T[d] || T[d].t3 === undefined) && n < 150; n++) { wait(h, h.t + 1); yield; } if (!T[d] || T[d].t3 === undefined) lost.push(['never in', d, id]); else wait(h, T[d].t3); } yield* go(h, () => stand(h, c, [], id), held(), ids); face(h, c); T[id].t2 = h.t; T[id].t3 = h.t + PUT; spend(h, PUT); yield; } }
     yield* go(h, [-6 + 1.05 * h.i, 0, 1.75], [], []);   /* (done, and out of the others' way) */
@@ -46,9 +46,9 @@ export function planProps({ EV, at, size }) {
   const run = G => { const on = new Map(H.map((h, i) => [h, G[i]]).filter(q => q[1])); while (on.size) { const h = [...on.keys()].sort((a, b) => a.t - b.t || a.i - b.i)[0]; if (on.get(h).next().done) on.delete(h); } };
   run(H.map(work)); const t9 = Math.max(...H.map(h => h.t)); H.forEach(h => wait(h, t9));
   /* when everything is in: the lids down, the covers on; and one of them below to the rails */
-  const todo = ['props 1', 'props 2', 'chairs', 'small stands', 'card cart', 'board'];
+  const todo = ['props 1', 'props 2', 'chairs', 'small stands', 'card cart'];   /* (the board's cover is on already) */
   function* shut(h) { if (h.i === 0) { yield* go(h, down(-1)[0], [], []); yield; yield* walk(h, [h.p, ...down(-1).slice(1)], PACE, []); for (const id of ['rail 1', 'rail 2', 'rail 3']) { yield* walk(h, [h.p, front(id)], PACE, []); lid(h, id, 'shut'); yield; } return; }
-    while (todo.length) { todo.sort((a, b) => hy(h.p[0] - LOADS[a].at[0], h.p[2] - LOADS[a].at[2]) - hy(h.p[0] - LOADS[b].at[0], h.p[2] - LOADS[b].at[2])); const id = todo.shift(), L = LOADS[id]; yield* go(h, () => stand(h, [L.at[0] + L.stand[0] * 0.4, 0, L.at[2] + L.stand[1] * 0.4], id === 'board' ? ["ren's board"] : [], id), [], []); lid(h, id, 'shut'); yield; } }
+    while (todo.length) { todo.sort((a, b) => hy(h.p[0] - LOADS[a].at[0], h.p[2] - LOADS[a].at[2]) - hy(h.p[0] - LOADS[b].at[0], h.p[2] - LOADS[b].at[2])); const id = todo.shift(), L = LOADS[id]; yield* go(h, () => stand(h, [L.at[0] + L.stand[0] * 0.4, 0, L.at[2] + L.stand[1] * 0.4], [], id), [], []); lid(h, id, 'shut'); yield; } }
   run(H.map(shut)); const end = Math.max(...H.map(h => h.t)) + 1; H.forEach(h => wait(h, end)); for (const q of H) { let f = q.path[0][4]; for (const p of q.path) { f += ang(p[4] - f); p[4] = f; } }
   return { E, end, H, T, lids, fly, lost, left: Object.keys(SLOTS).filter(id => at[id] && !T[id] && id !== "ren's board") };
 }

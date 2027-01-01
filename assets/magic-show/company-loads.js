@@ -34,7 +34,7 @@ export const SIZE = { velvet: [0.10, 0.95, 0.36], cape: [0.10, 1.05, 0.38], coat
 Object.keys(HUNG).forEach((id, i) => { const s = SIZE[HUNG[id][3]]; put(id, 'rail 3', [-0.66 + 0.11 * i, BAR - s[1] / 2, 0]); });
 ['stand 1', 'stand 2', 'stand 3', 'stand 4'].forEach((id, i) => put(id, 'card cart', [i % 2 ? 0.51 : -0.51, 1.05, i < 2 ? -0.47 : -0.53]));
 export const SLOTS = S;
-/* what gives something away and has to go across the stage: into a black bag where it lies, before it is lifted */
+/* what gives something away: in a black bag where it lies, and the board under its cover, from the moment everybody has gone home: the hall can be looked into from the fly rail, the galleries and the grid */
 export const BAGGED = ['the pot', 'the little chest', 'red jacket', 'the tall ace', 'half ladder'], SECRET = [...BAGGED, "ren's board", 'bag 1', 'bag 2'];
 /* the two or three things that are folded: along x or y, where, which way */
 export const FOLDS = { 'red jacket': [['x', 0.26], ['x', -0.26]], 'blue silk': [['y', 'middle']], 'half ladder': [['hinge']] };
