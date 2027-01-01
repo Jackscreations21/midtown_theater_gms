@@ -39,7 +39,7 @@ export function intro(X) {
   augustin.to(t('leap', 1.6), 0, 2.4, { f: PI, v: 1.6, front: 4.9 }); augustin.do(t('bare'), 'fa-ask-both'); augustin.along(t('bare', 1.6), [[-1.7, 0, 4.2], [-1.6, 0, 6.3], [0, 0, 6.9], [1.6, 0, 6.3], [1.7, 0, 4.2], [0, 0, 3.0]], { f: PI, v: 1.05 }); augustin.do(augustin.T, 'idle').do(t('raise'), 'fa-raise', null, { k: 1.6 }).do(t('appear', -0.12), 'fa-ta', null, { k: 0.18 }).do(t('appear', 6), 'fa-bow-big');
 
   // ---- all four, their line, and a word of welcome before the cloth
-  const AT = { silas: 1.95, augustin: 0.65, cass: -0.65, ren: -1.95 }; for (const w of Object.keys(AT)) { const p = P[w]; p.to(t('line', w === 'augustin' ? -1.6 : -3.2), AT[w], 1.95, { f: PI, v: 1.8, front: 4.6 }); p.do(p.T, 'idle').do(t('say', -0.3), 'fa-ask-both', null, { k: 0.5 }).do(t('hit', -0.12), 'fa-ta', null, { k: 0.2 }).do(t('welcome', -0.6), 'idle', w === 'cass' ? null : 'cass'); }
+  const AT = { silas: 1.95, augustin: 0.65, cass: -0.65, ren: -1.95 }; for (const w of Object.keys(AT)) { const p = P[w]; p.to(t('line', w === 'augustin' ? -1.6 : w === 'cass' ? -6 : -4.5), AT[w], 1.95, { f: PI, v: 1.8, front: 4.6 }); p.do(p.T, 'idle').do(t('say', -0.3), 'fa-ask-both', null, { k: 0.5 }).do(t('hit', -0.12), 'fa-ta', null, { k: 0.2 }).do(t('welcome', -0.6), 'idle', w === 'cass' ? null : 'cass'); }
   cass.do(t('welcome', 0.2), 'talk').do(t('welcome', 3.2), 'fa-ask', 'ren').do(t('welcome', 5.4), 'fa-ask', 'silas').do(t('welcome', 10), 'talk-proud').do(t('welcome', 15.5), 'fa-point-high').do(t('welcome', 19), 'idle'); ren.to(t('welcome', 9.4), -8.6, 2.2, { front: 4.1, v: 1.5 }); silas.to(t('welcome', 9.4), 8.7, 2.0, { front: 4.1, v: 1.5 }); augustin.to(t('welcome', 10.2), 8.6, 2.9, { front: 4.1, v: 1.5 });
   void pip; X.strokes = [];
 }
