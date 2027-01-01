@@ -145,7 +145,7 @@ It is now one mast 0.12 wide on two low runners. At rest (45, 170 and 205 s) it 
 
 | second | what happens | what is wanted |
 |---|---|---|
-| to 100 | a bare stage; Augustin walks it up to z 10.8 and back (83.6 to 96) and lifts both arms at `raise` 96 | light on him and the deck only. Nothing on or behind the full black, no haze low upstage, the house's two low lamps (x 2 and -2, z 12.6) out from before the doors, the dock's shutter really up |
+| to 100 | a bare stage; Augustin walks all round it, never upstage of z 6.3 so that he is in the light all the time, stops in the middle with his back to the house, comes round to (2.7, 2.7) and lifts both arms at `raise` 96 | light on him, a follow spot from 82 to 100, and on the deck downstage of z 7 only. Nothing on or behind the full black, no haze low upstage, the house's two low lamps (x 2 and -2, z 12.6) out from before the doors, the dock's shutter really up |
 | 97 | | the sound of a starter, low, from upstage |
 | 100 `appear` | the black goes up, it is there | the engine catches and roars; landing lights (by their track: leave `plane lamps` alone), blinders, everything for 3 s; then WHITE and WARM from the front on it, no blue |
 | 100.7 to 105.7 | it comes down the stage to z 6.5 | the light goes with it |
