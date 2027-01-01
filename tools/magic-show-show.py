@@ -95,7 +95,7 @@ scene('fa-08', 2, 'The Two Ends of Pip', 143,
       [], [[11.2, 'laugh'], [43.6, 'lock'], [46.3, 'gasp'], [52, 'laugh'], [56.5, 'gasp'], [60, 'clap:5'], [84, 'laugh'], [101.6, 'lock'], [103.5, 'clap:4'], [111, 'clap:8']], [], [])
 # THE SHORT WAY, to `brink` from second 0 (a bar 1.905 s, a phrase 15.238): the cloth at the first phrase, in at the third, lit at the fifth, and the bang at the sixth
 scene('fa-09', 2, 'The Short Way Across', 124,
-      {'cloth': round(8 * B6, 2), 'show': round(12 * B6, 2), 'climb': round(24 * B6, 2), 'inside': round(28 * B6, 2), 'wave': round(30 * B6, 2), 'tilt': round(32 * B6, 2), 'tilted': round(35 * B6, 2), 'fuse': round(40 * B6, 2), 'bang': round(48 * B6, 2), 'ta': round(50 * B6, 2), 'button': round(56 * B6, 2), 'end': 110},
+      {'cloth': round(8 * B6, 2), 'show': round(12 * B6, 2), 'climb': round(24 * B6, 2), 'inside': round(28 * B6, 2), 'wave': round(30 * B6, 2), 'tilt': round(33 * B6, 2), 'tilted': round(36 * B6, 2), 'fuse': round(40 * B6, 2), 'bang': round(48 * B6, 2), 'ta': round(50 * B6, 2), 'button': round(56 * B6, 2), 'end': 110},
       [(1.5, 'ren', 'One end goes bang. The other end is where I stop. Nobody mix them up.'), (68.6, 'ren', 'Is it lit?'), (78, 'ren', 'Is it lit now?')],
       [], [[10, 'laugh'], [70, 'laugh'], [80, 'laugh'], [round(48 * B6, 2), 'boom'], [round(48 * B6, 2), 'spark:2'], [round(48 * B6, 2) + .9, 'gasp'], [round(50 * B6, 2), 'clap:10']], [], [])
 # NOW, AND OVER THERE, to `soar` from second 0 (a bar 2.727 s, a phrase 21.818): what he says is said before the cloth; shut in at the third phrase, gone at the fourth, the bow at the sixth
