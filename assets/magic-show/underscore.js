@@ -9,8 +9,8 @@ export const HOME = 'assets/audio/magic-show/underscore.json';
 /* scene: { tied: 1 where the number is staged to the music: the piece begins with the scene, on its top, and is kept in step with it; play: 'a' | 'a|b' (the first there is) | [[from s, 'a'], ...], end: s | 'a cue' | null (left out: the scene's biggest applause), then: what follows it, stings: [[s, id], ...] } */
 export const SCORE = {
   'fa-01b': { play: 'rush-intro|rush', then: 'sly' }, 'fa-02': { tied: 1, play: 'swagger', end: 'button', then: 'sly' }, 'fa-03': { tied: 1, play: 'trance', end: 'button', then: 'hush' }, 'fa-04': { tied: 1, play: 'soar', end: 'pull', then: 'stroll' }, 'fa-05': { tied: 1, play: 'swagger', end: 'lid', then: 'sly' },
-  'fa-splice': { play: 'link|sly', then: 'hush' }, 'fa-06': { tied: 1, play: 'brink', end: 'button', then: 'glow' }, 'fa-07': { play: 'glow', end: null }, 'fa-08': { play: [[0, 'glass'], [128, 'trance']], then: 'hush' }, 'fa-09': { play: 'brink', then: 'glass' },
-  'fa-10': { play: 'soar', then: 'glow' }, 'fa-11': { play: [[0, 'hush'], [140, 'trance']], then: 'hush' }, 'fa-12': { play: [[0, 'hush'], [115, 'soar'], [195, 'hush'], [340, 'glow']], end: null }, 'fa-bows': { play: 'glow', end: null },
+  'fa-splice': { play: 'link|sly', then: 'hush' }, 'fa-06': { tied: 1, play: 'brink', end: 'button', then: 'glow' }, 'fa-07': { play: 'glow', end: null }, 'fa-08': { tied: 1, play: 'sly', end: null }, 'fa-09': { tied: 1, play: 'brink', end: 'button', then: 'hush' },
+  'fa-10': { tied: 1, play: 'soar', end: 'bow', then: 'glow' }, 'fa-11': { tied: 1, play: 'trance', end: 'button', then: 'glow' }, 'fa-12': { play: [[0, 'hush'], [280, 'glow']], end: null }, 'fa-bows': { play: 'glow', end: null },
 };
 const off = (d, n) => Math.abs(d - n * Math.round(d / n));
 const OVER = 2.5, TALK = .5, LOW = .3, LEVEL = .85, STEP = .12, tiny = 1e-4, ramp = (t, a, b) => (b <= a ? (t >= b ? 1 : 0) : Math.min(1, Math.max(0, (t - a) / (b - a)))), mod = (a, n) => ((a % n) + n) % n;
@@ -32,7 +32,7 @@ export class Underscore {
   /* { id, key, pos, level }: what plays at P, from which second of itself, 0..1 before the volume. Out by the time a recording begins, and back once it is over */
   wantAt(P) {
     const none = { id: null, key: null, pos: 0, level: 0 }; if (!this.list || P < 0) return none; const { seg, t } = this.at(this.D, P); if (seg.k !== 'scene') return none; const R = this.of(seg.scene.id); let c = null, i = -1; R.parts.forEach((p, n) => { if (p[0] <= t) { c = p; i = n; } }); if (!c || !c[1]) return none;
-    const q = this.list.all[c[1]], ends = R.end !== null && c[0] < R.end, pos = q.cue ? t - c[0] : mod(t - (ends && !R.tied ? R.end : c[0]), q.seconds), tied = !!q.cue || (R.tied && ends); let k = q.cue && pos >= q.seconds ? 0 : 1;
+    const q = this.list.all[c[1]], ends = R.end !== null && c[0] < R.end, pos = q.cue ? t - c[0] : mod(t - (ends && !R.tied ? R.end : c[0]), q.seconds), tied = !!q.cue || (R.tied && (ends || R.end === null)); let k = q.cue && pos >= q.seconds ? 0 : 1;
     if (!i && c[0] === 0 && !q.cue && seg.i && this.D.segs[seg.i - 1].k !== 'scene') k = ramp(t, 0, 2); if (i && R.end === c[0]) k = ramp(t, c[0] + 1.6, c[0] + 5);   // (its button has rung on first)
     for (const r of this.D.clips) { if (r.P0 - 3 > P || r.P0 + r.len + 4 < P) continue; k = Math.min(k, P < r.P0 ? 1 - ramp(P, r.P0 - 2.2, r.P0 - .3) : ramp(P, r.P0 + r.len + .4, r.P0 + r.len + 3.4)); }
     for (const [s, a, b, how] of this.quiet) if (s === seg.scene.id) { const l = how === 'low' ? LOW : 0; k = Math.min(k, 1 - (1 - l) * Math.min(ramp(t, a - 1.2, a), 1 - ramp(t, b, b + 1.5))); }
