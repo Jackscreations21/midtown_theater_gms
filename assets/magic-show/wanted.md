@@ -155,6 +155,35 @@ It is now one mast 0.12 wide on two low runners. At rest (45, 170 and 205 s) it 
 | 124 to 133 | the eye cloth comes in | everything upstage of it out by 131, and no light there until fa-02 1: five people are at work behind it |
 | fa-02 0 to 32 | behind the full black | nothing upstage of z 11.7. The door may shut at 32 |
 
+## The pieces of the five great numbers (greats.js; batch 3)
+
+Built, and in nothing yet: put their names in `IN` and write their moves. What hangs has its height as a track of its own, `<id>.y`, metres (12.5 is out of sight); `sets.trial(id, { x, z, y, parts })` to try one.
+
+| id | tracks | what | place |
+|---|---|---|---|
+| `press` | `.y` (the plate's rim), `.belly` (1 shut, 0.4 s; it starts at 1), `.hatch` | 2.60 by 1.50 by 0.60, a rail round its back | (0, 6.4), set 22 |
+| `pressL`, `pressR` | `press.posts`, one track for both: 0 = 2.60 high, 1 = 5.70 | two posts on a truck each side | (-1.42, 6.4), (1.42, 6.4) |
+| `anvil` | none | 2.44 by 1.24, 0.90 high | (0, 6.4) |
+| `glass` | none | 4.40 by 2.80, post 0.50 wide, 0.34 through | (0, 5.6) or where you like |
+| `ace` | `.y`, `.torn` | 4.60 by 6.40; eight strips, one after another, from the top down into a heap about a metre deep | z 4.83, set 16 |
+| `whole` | `.y`, `.whole` (0.8 s) | the same, out of its roll; the lower corner at the picture's left gone, 1.25 by 1.25, torn slantwise (`ACE.corner`) | z 5.75, set 20 |
+| `court1` to `court3` | `.open` (0.3 s) | 1.25 wide, 2.36 high with its stand | (-2.2, 0 and 2.2; 6.4) |
+| `wideSilk` | `.y` (its foot), `.fall` (0.7 s, `fall`) | 9.50 by 3.40; lamps `wide silk front`, `wide silk back` | z 5.98, set 21 |
+
+- **The man in the press fits.** 1.66 m tall he lies 1.72 long, 0.51 wide and 0.27 thick with his hands on his belly (0.34 with his arms by his sides). The shelf is 2.36 by 0.56, 0.40 clear, along the back, its top 0.15 over the rim. In front of it, with the belly open, 2.3 by 0.8 is clear right up to the top, and the hatch over that is 0.62 square. Shut, no seat sees the shelf at any height.
+- **The fall:** rim from 4.90 to 0.90, which is 4 m in 0.9 s under gravity (`fall`). On the anvil the rim sits flush and the points are 2 cm clear of it.
+- **Behind a court:** 1.17 wide, 0.47 deep, 2.03 high, its floor 0.19 up. All four of them fit as they stand: the deepest is Cass, 0.41, and 1.81 high.
+- **From where they wait to their places** (`BRING.greats`, the check walks them): straight through the middle of the black, with the eye cloth in, `back.low` 1, `dock.mask` 0, the dock's door open and nothing in the middle of the dock.
+
+  | piece | hands | seconds |
+  |---|---|---|
+  | `court1`, `court2`, `court3` | 1 each | 27, 28.5, 30 |
+  | `anvil` | 3 | 32 |
+  | `pressL`, `pressR` | 2 each | 36 |
+  | `glass` | 2 | 19 |
+
+  Back the same way in the same time. The posts go up once they stand. They wait in the lane beyond the half-tables, so they can leave only after cannon, target and halves have (after the interval's strike). `glass` waits behind the full black, stage right, at (11.05, 13.30), and needs no door.
+
 ## The ushers and the card tables: what the engine must do
 
 Three ushers (`h1`, `h2`, `h3`) fill the six tables before the doors, go round again when one runs low, and look round in the interval. They run on a clock of their own, because the stage's goes round and round until Play.
