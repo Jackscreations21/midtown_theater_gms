@@ -31,7 +31,7 @@ export function compile(show, plan) {
   const one = show.scenes.filter(s => s.act === 1), two = show.scenes.filter(s => s.act === 2), rest = show.intermission.minutes * 60;
   add('open', TIMES.open, { act: 1, scene: one[0], name: 'The house lights go down' }); one.forEach(play); add('close', TIMES.close, { act: 1, scene: one[one.length - 1], name: 'The end of Act One' });
   const I = add('interval', rest - TIMES.close, { act: 0, scene: bare('fa-intermission', rest), name: 'The intermission' }); two.forEach(play); const len = P; add('after', TIMES.after, { act: 2, scene: bare('fa-after', TIMES.after), name: 'After the show' });
-  if (plan && plan.SCENES) { for (const s of plan.SCENES) { const q = J.get(s.id); if (q) { s.seconds = q.seconds; s.cues = Object.assign({}, q.cues); s.screen = q.screen; } else if (s.id === 'fa-intermission') s.seconds = rest; } if (plan.retime) plan.retime(); }
+  if (plan && plan.SCENES) { for (const s of plan.SCENES) { const q = J.get(s.id); if (q) { s.seconds = q.seconds; s.cues = Object.assign({}, s.cues, q.cues);   /* (what only the plan times is kept: number 12's platform had lost its second) */ s.screen = q.screen; } else if (s.id === 'fa-intermission') s.seconds = rest; } if (plan.retime) plan.retime(); }
   fx.sort((a, b) => a.P - b.P); says.sort((a, b) => a.P - b.P);
   const D = { title: show.title, line: show.line, segs, items, byId, clips, fx, beds, says, len, end: P, interval: I, act2: I.t0 + I.dur, scenes: segs.filter(s => s.k === 'scene').map(s => s.scene), plan: Object.assign({}, plan), raw: show, idle: 1385, placeholder: [], optional: new Set(), files: [...new Set(clips.map(c => c.file))] };
   D.refill = rows => { if (rows) D.night.rows = rows; for (const l of says) l.text = fill(D.night, l.raw); };
