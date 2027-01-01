@@ -45382,7 +45382,7 @@ function loItemAt(tr, t, F) {
   const u = g.t1 > g.t0 ? Math.min(1, (t - g.t0) / (g.t1 - g.t0)) : 1;
   if (g.k === 'path') {
     const [d] = loProfile(g.L, g.v, g.a, t - g.t0), q = loAlong(g.pts, g.cum, d, LO_PT), f = g.L > 0 ? d / g.L : 1;
-    const hh = d < 1.2 ? g.h0 + (g.hc - g.h0) * loSm(d / 1.2) : d > g.L - 1.2 ? g.hc + (g.h1 - g.hc) * loSm((d - (g.L - 1.2)) / 1.2) : g.hc;
+    const hh = g.turn !== undefined ? (d > g.L / 2 ? g.hc + (g.h1 - g.hc) * (g.h1 > g.hc + 0.1 ? loSm((d - (g.L - 2.5)) / 1.1) : loSm((d - (g.L - 1.2)) / 1.2)) : g.hc + (g.h0 - g.hc) * (g.h0 > g.hc + 0.1 ? 1 - loSm((d - 1.4) / 1.1) : 1 - loSm(d / 1.2))) : d < 1.2 ? g.h0 + (g.hc - g.h0) * loSm(d / 1.2) : d > g.L - 1.2 ? g.hc + (g.h1 - g.hc) * loSm((d - (g.L - 1.2)) / 1.2) : g.hc;
     F.p.set(q[0], loFloor(g.level, q[0], q[1]) + hh, q[1]); if (g.turn === undefined) F.q.copy(g.F0.q).slerp(g.F1.q, loSm(f)); else { const w = Math.min(1.6, g.L / 2), y = (loHead(g, d) + g.turn) / 2; F.q.set(0, Math.sin(y), 0, Math.cos(y)); if (d < w) F.q.slerp(g.F0.q, 1 - loSm(d / w)); else if (d > g.L - w) F.q.slerp(g.F1.q, loSm((d - (g.L - w)) / w)); }   // (a visiting show's carts: lengthwise along their way, as they go through a door)
     F.s.copy(g.F0.s).lerp(g.F1.s, loSm(f));
   } else if (g.k === 'xpath') {
@@ -45595,13 +45595,14 @@ function loLanes(dir, look, src) {
   };
   const propsLoads = (t, only) => {
     // stage props in loads of up to the slots free on the lift, each carried on by one of the crew; down; shelved; up again
-    const list = only ? only.slice() : props.slice().sort((a, b) => items(a.id).cur.F.p.x - items(b.id).cur.F.p.x); let k = 0, trip = 1;
+    const list = (only || props).slice().sort((a, b) => items(a.id).cur.F.p.x - items(b.id).cur.F.p.x); let k = 0, trip = 1;
     // the lift's slots clear of the pit's big things still on it (the deck crew take them off when the stage lets them by)
     const bigs = pitBig.map(it => loBoxF(it, items(it.id).cur.F)), free = slots.filter(s => !bigs.some(b => s[0] > b[0] - 0.75 && s[0] < b[1] + 0.75 && s[1] > b[2] - 0.65 && s[1] < b[3] + 0.65)), sl0 = free.length ? free : slots;
     while (k < list.length) {
-      const load = list.slice(k, k + Math.min(12, sl0.length)); k += load.length;
+      let load = list.slice(k, k + Math.min(12, sl0.length)), at = null; if (only) { at = []; let j = 0; for (const it of load) { const wide = it.size.x > 1.2; while (wide && j + 1 < sl0.length && sl0[j + 1][1] !== sl0[j][1]) j++; if (j + (wide ? 1 : 0) >= sl0.length) break; at.push(wide ? [(sl0[j][0] + sl0[j + 1][0]) / 2, sl0[j][1]] : sl0[j]); j += wide ? 2 : 1; } load = load.slice(0, at.length); }   // (a visiting show's long carts: two places each)
+      k += load.length;
       step(t, `Props and band gear onto the lift: load ${trip} (${load.length})`);
-      let tl = t; load.forEach((it, i) => { const T = items(it.id), sl = sl0[i % sl0.length], F = { p: new THREE.Vector3(sl[0], deck, sl[1]), q: T.cur.F.q.clone(), s: it.travel === 'fold' ? T.end.F.s.clone() : T.cur.F.s.clone() };
+      let tl = t; load.forEach((it, i) => { const T = items(it.id), sl = at ? at[i] : sl0[i % sl0.length], F = { p: new THREE.Vector3(sl[0], deck, sl[1]), q: T.cur.F.q.clone(), s: it.travel === 'fold' ? T.end.F.s.clone() : T.cur.F.s.clone() };
         tl = Math.max(tl, carryOne(it, { F, level: 'deck', vis: T.cur.vis }, t, [sl[0], -0.6])); T.cur.onLift = true; });
       t = Math.max(tl, ...crewP.map(b => b.free)) + 2;
       t = liftRide('BOTTOM', t, crewP); for (const b of crewP) b.level = 'under';
@@ -47131,12 +47132,17 @@ function lmShelf() {
 function lmSwaps(P) {
   const A = WW.api, V = LM.V, S = V.S, o = UAIR_OFF, box = new THREE.Box3(), b1 = new THREE.Box3(), swaps = [], own = {}, c = new THREE.Vector3(), d = new THREE.Vector3();
   for (const q of P.cloaks) if (q.its || LM.mine.includes(q.id)) continue; else if (q.own) own[q.id] = { id: q.id, x: q.x, z: q.z, t0: q.t - 16, t1: q.t - 2 }; else swaps.push({ id: q.id, t: q.t, size: [q.size[0] + .16, q.size[1] + .16, q.size[2] + .08], x: q.x, y: loFloor(V.levelOf(q.id), q.x, q.z), z: q.z });
-  for (const w of P.work) { const s = S[w.i], n = s.gone.length, at = { under: i => (i ? .5 : null) }[s.kind]; if (!at) continue;
+  for (const w of P.work) { const s = S[w.i], n = s.gone.length, at = { under: () => null }[s.kind]; if (!at) continue;
     s.gone.forEach((id, i) => { const u = at(i); if (u === null) return; const t = w.t0 + (w.t1 - w.t0) * u, U = V.stepsAt(P, t); U[w.i] = u - .004; A.sets.strikeAll(U); const all = A.sets.loadoutParts(id); for (const part of id === 'lifts' ? all.map(q => [q]) : [all]) { box.makeEmpty(); for (const q of part) { let v = true; for (let k = q; k; k = k.parent) if (!k.visible && k !== WW.group) { v = false; break; } if (v) { b1.setFromObject(q); if (!b1.isEmpty()) box.union(b1); } } if (box.isEmpty()) continue;
       if (s.level !== 'under') box.min.y = Math.max(box.min.y, VWS.deck); box.max.y = Math.min(box.max.y, box.min.y + 3.5); if (box.max.y - box.min.y < .03) continue;   // (higher than that are only its wires)
       box.getCenter(c); box.getSize(d); const k = Object.values(own).filter(q => Math.hypot(q.x - c.x, q.z - c.z) < .9 && s.makes[q.id]).sort((a, b) => Math.hypot(a.x - c.x, a.z - c.z) - Math.hypot(b.x - c.x, b.z - c.z))[0];
       if (k) { k.t1 = Math.min(k.t1, t - 1.5); k.t0 = Math.min(k.t0, t - 15); } else swaps.push({ id: 'of ' + id, t, size: [d.x + .2, d.z + .2, d.y + .1], x: c.x, y: box.min.y, z: c.z }); } }); }
   LM.swaps = swaps; LM.own = Object.values(own);
+}
+// a black curtain on all four sides of what is below, from the ceiling to the floor
+function lmTent(c) {
+  const G = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0x0b0b0d, side: THREE.DoubleSide, toneMapped: false }); G.name = 'the curtain below'; const wall = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.round(L / 0.16), g = new THREE.PlaneGeometry(L, c.h, n, 1), p = g.attributes.position, k = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const f = Math.sin(p.getX(i) * 11); p.setZ(i, 0.05 * f); k.fill(0.55 + 0.45 * f, i * 3, i * 3 + 3); } g.setAttribute('color', new THREE.BufferAttribute(k, 3)); g.translate(0, c.h / 2, 0); g.rotateY(Math.atan2(-(z1 - z0), x1 - x0)); g.translate(UAIR_OFF.x + (x0 + x1) / 2, 0, (z0 + z1) / 2); const m = new THREE.Mesh(g, mat); m.userData.noCollide = true; G.add(m); };
+  mat.vertexColors = true; mat.userData.lxSelf = true; wall(c.x[0], c.z[0], c.x[1], c.z[0]); wall(c.x[1], c.z[0], c.x[1], c.z[1]); wall(c.x[1], c.z[1], c.x[0], c.z[1]); wall(c.x[0], c.z[1], c.x[0], c.z[0]); LM.B.group.add(G); return G;
 }
 function lmCover(P, t) {
   if (P.dir === 'in') t = P.dur - t; const B = LM.B, O = LM.out || { covers: [], cloaks: [] }, whole = new Set();
@@ -47147,7 +47153,9 @@ function lmCover(P, t) {
   for (const id of [...LM.part]) if (!whole.has(id)) { const v = B.loads[id].group.visible; B.cover(id, 1); B.loads[id].group.visible = v; LM.part.delete(id); }
   if (LM.pack) for (const id of LM.mine) if (t < LM.packT1 && B.loads[id]) B.loads[id].group.visible = LM.pack.ready.includes(id);   // (the small things' own cases and carts: whoever fills them draws them)
   // the cloths of the set's own list, then those this page adds
-  const on = new Set(); for (const c of O.cloaks) { on.add(c.id); let q = LM.cloths.get(c.id); if (!q) { q = B.cloak(...c.size, c.id); B.group.add(q.group); LM.cloths.set(c.id, q); } q.group.position.set(UAIR_OFF.x + c.x, loFloor('deck', UAIR_OFF.x + c.x, c.z), c.z); q.group.rotation.y = (c.yaw || 0) * Math.PI / 180; q.set(c.k); } for (const [id, q] of LM.cloths) if (!on.has(id)) q.group.visible = false;
+  const on = new Set(); for (const c of O.cloaks) { on.add(c.id); let q = LM.cloths.get(c.id); if (!q) { q = B.cloak(...c.size, c.id); B.group.add(q.group); LM.cloths.set(c.id, q); } q.group.position.set(UAIR_OFF.x + c.x, loFloor(c.level || 'deck', UAIR_OFF.x + c.x, c.z), c.z); q.group.rotation.y = (c.yaw || 0) * Math.PI / 180; q.set(c.k); } for (const [id, q] of LM.cloths) if (!on.has(id)) q.group.visible = false;
+  for (const q of B.panels) q.group.visible = !!(O.panels && O.panels.includes(q.trap)); for (const q of B.panels) if (q.group.visible) { q.group.position.set(q.at.x, q.at.y, q.at.z); }
+  for (const c of O.tents || []) { let q = LM.tents.get(c.id); if (!q) LM.tents.set(c.id, q = lmTent(c)); q.visible = c.k > 0.01; q.scale.y = Math.max(0.02, c.k); q.position.y = VW_BACK.floor + c.h * (1 - c.k); } if (!(O.tents || []).length) for (const q of LM.tents.values()) q.visible = false;
   for (const q of LM.swaps) { const u = loSm(THREE.MathUtils.clamp((t - q.t + 14) / 9, 0, 1)) * (1 - loSm(THREE.MathUtils.clamp((t - q.t - 4) / 9, 0, 1))); if (!(u > 0)) { if (q.c) q.c.group.visible = false; continue; } if (!q.c) { q.c = B.cloak(...q.size, q.id); q.c.group.position.set(q.x, q.y, q.z); B.group.add(q.c.group); } q.c.group.visible = true; const m = q.c.group.children[0]; m.scale.y = Math.max(.02, u); m.position.y = 0; }
   if (LM.apart) LM.apart.ride();
 }
@@ -47161,7 +47169,7 @@ async function lmBegin(dir, speed = LO.speed, tau = 0) {
 async function lmBegin2(dir, speed, tau) {
   LM.hide = 0; if (!await lmGet()) return loSay('the show\'s load-out could not be read'); if (!WW.on || WW.phase !== 'on' || LM.mode) return loSay('not ready yet');
   const P = lmPlan(dir), A = WW.api; if (!P) return loSay('no plan'); WW.show.stop(); if (WW.show.el) WW.show.el.hidden = true; WW.show.setWork(true); wwPit(false); wwDoors(false);
-  LM.pack = LM.hands = null; LM.mine = []; LM.part = new Set(); LM.cloths = new Map(); { const w = LM.V.out().work.find(q => q.id === 'props'); LM.packT1 = w ? w.t1 : 0; } if (A.company && A.company.setLoadout) { A.company.setLoadout(true, { loads: LM.B }); if (A.company.pack) { const q = A.company.pack(0); LM.mine = [...new Set([...q.ready, ...q.mine])]; } } A.sets.setLoadout(true); A.sets.strikeAll(LM.V.S.map(() => 0)); LM.apart = A.sets.takeApart ? A.sets.takeApart({ clip: loClipGeo, loads: LM.B }) : null; lmSwaps(LM.V.out()); wksUnd(false); WW.undAt = null; LM.B.move(); LM.shelf = null; LM.B.group.visible = true; loThings(P); loBodies();
+  LM.pack = LM.hands = null; LM.mine = []; LM.part = new Set(); LM.cloths = new Map(); LM.tents = new Map(); { const w = LM.V.out().work.find(q => q.id === 'props'); LM.packT1 = w ? w.t1 : 0; } if (A.company && A.company.setLoadout) { A.company.setLoadout(true, { loads: LM.B }); if (A.company.pack) { const q = A.company.pack(0); LM.mine = [...new Set([...q.ready, ...q.mine])]; } } A.sets.setLoadout(true); A.sets.strikeAll(LM.V.S.map(() => 0)); LM.apart = A.sets.takeApart ? A.sets.takeApart({ clip: loClipGeo, loads: LM.B }) : null; lmSwaps(LM.V.out()); wksUnd(false); WW.undAt = null; LM.B.move(); LM.shelf = null; LM.B.group.visible = true; loThings(P); loBodies();
   Object.assign(LM, { mode: dir, plan: P, tau, rate: speed, u: '', posed: -1 }); lmPose(P, tau); lmSave(); wwBtnText(); wwUI(); return loSay(`${lmName()}: the load-${dir} begun, ${(P.dur / 60).toFixed(0)} min at real speed`);
 }
 function lmPose(P, t) {
@@ -47177,7 +47185,7 @@ function lmHand(q, b) {
 }
 function lmDrop() {
   const A = WW.api; LM.mode = null; LM.plan = null; LM.rate = 0; for (const c of LO.bodies || []) c.g.visible = false; if (A.sets) A.sets.setLoadout(false); if (A.company) { if (A.company.setLoadout) A.company.setLoadout(false); if (A.company.group) A.company.group.visible = true; }
-  for (const q of LM.swaps || []) if (q.c) { q.c.group.removeFromParent(); q.c.group.children[0].geometry.dispose(); } LM.swaps = null; for (const q of (LM.cloths || new Map()).values()) { q.group.removeFromParent(); q.group.children[0].geometry.dispose(); } LM.cloths = null; for (const q of Object.values(LM.B.loads)) { LM.B.cover(q.id, 1); q.group.visible = false; } LM.B.group.visible = false; if (LO.group) { for (const m of LO.batt || []) m.visible = false; } LO.ghostKey = null; LO.posed = -1; lmSave();
+  for (const q of LM.swaps || []) if (q.c) { q.c.group.removeFromParent(); q.c.group.children[0].geometry.dispose(); } LM.swaps = null; for (const q of (LM.cloths || new Map()).values()) { q.group.removeFromParent(); q.group.children[0].geometry.dispose(); } LM.cloths = null; for (const q of (LM.tents || new Map()).values()) { q.removeFromParent(); q.traverse(o => { if (o.isMesh) o.geometry.dispose(); }); } LM.tents = null; for (const q of LM.B.panels) q.group.visible = false; for (const q of Object.values(LM.B.loads)) { LM.B.cover(q.id, 1); q.group.visible = false; } LM.B.group.visible = false; if (LO.group) { for (const m of LO.batt || []) m.visible = false; } LO.ghostKey = null; LO.posed = -1; lmSave();
 }
 function lmEnd(stands) {
   const was = LM.mode; wwCard('The house is put straight\u2026', 0.96, was === 'out' ? 'Loading out' : 'Loading in'); LM.hide = 0.7; lmDrop();
