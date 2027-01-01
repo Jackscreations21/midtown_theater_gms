@@ -3,7 +3,7 @@
    co.setScene(id, t, S)  everybody and everything they carry, a pure function of the scene and its second · co.update(dt) · co.where(who) → [x, y, z] or null
    co.honest() → [{ id, object, vmax, falls }] · co.check() · co.dispose()
    Everyone is drawn all evening, wherever they are: the camera's own frustum is all that leaves anybody out. Contract frame. */
-import { CAST, BY_ID, EXTRA } from './cast.js'; import { MOVES, moveAt, mixPose } from './moves.js'; import { write } from './evening.js'; import { TAU, cl, sm, ang } from './track.js'; import * as W from './wardrobe.js'; import { propsOf } from './lives.js'; import { FrontOfHouse } from './foh.js'; import { Film } from './film.js'; import { fold, POSES } from './fold.js';
+import { CAST, BY_ID, EXTRA } from './cast.js'; import { MOVES, moveAt, mixPose } from './moves.js'; import { write } from './evening.js'; import { TAU, cl, sm, ang } from './track.js'; import * as W from './wardrobe.js'; import { propsOf } from './lives.js'; import { FrontOfHouse } from './foh.js'; import { Film } from './film.js'; import { fold, POSES } from './fold.js'; import { attach } from './company-loadout.js';
 export { CAST, BY_ID };
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h / 4294967296; };
 export async function build(ctx) {
@@ -18,9 +18,9 @@ export async function build(ctx) {
      fohGroup: the foyer is drawn when the stage is not, so whoever draws it can take that out of here and stand it by itself in the same place */
   const FOH = api.foh = new FrontOfHouse({ night: ctx.night, crowd: () => (api.crowd ? api.crowd() : []) }), lineOf = id => { const s = () => FOH.staff[id], hand = side => ({ t0: -1e9, t1: 1e9, side, ease: 0.1, f: side === 'R' ? [0, -0.7, 0.7] : [0, -0.2, 1], palm: side === 'R' ? [0, -0.8, -0.5] : [-1, 0, 0.1], get k() { return sm(s().arm[side]); }, to: () => { const p = s().to[side] || [0, 0, 0]; return [p[0] - 77, p[1] - 2.557, p[2]]; } }); return { foh: 1, sit: [], reach: [hand('L'), hand('R')], get acts() { return s().acts; }, act: () => s().acts.length - 1, where: () => { const a = s(); return { p: [a.x - 77, 0.875 - 2.557, a.z], f: a.f, v: a.v, d: a.d }; } }; };
   const USH = ['h1', 'h2', 'h3'], FG = api.fohGroup = new THREE.Group(); FG.name = 'mg: front of house'; group.add(FG); for (const n of USH) { people[n].line = lineOf(n); FG.add(people[n].B.group); } let TB = null, boxes = [];
-  api.setFoyer = f => { for (const b of boxes) b.group.removeFromParent(); TB = f; boxes = f ? FOH.box.map(() => f.box()) : []; for (const b of boxes) FG.add(b.group); tables(); };
+  api.boxes = () => boxes; api.foyerTables = () => TB; api.setFoyer = f => { if (api.loadoutOn && api.loadoutOn()) api.setLoadout(false); for (const b of boxes) b.group.removeFromParent(); TB = f; boxes = f ? FOH.box.map(() => f.box()) : []; for (const b of boxes) FG.add(b.group); tables(); };
   const tables = () => { if (!TB) return; TB.tables.forEach((t, i) => t.setLevel(FOH.levels[i])); if (Math.abs(TB.store.open - FOH.doors) > 1e-4) TB.store.setOpen(FOH.doors); FOH.box.forEach((b, i) => { const g = boxes[i].group; g.position.set(b.at.x - 77, b.at.y - 2.557, b.at.z); g.rotation.y = b.at.r; if (Math.abs(boxes[i].level - b.level) > 0.01) boxes[i].setLevel(b.level); }); };
-  api.setFoh = (s, crowd = true) => { FOH.to(s, crowd); for (const n of USH) { pose(people[n], FOH.E); people[n].B.group.updateMatrixWorld(true); } tables(); };
+  api.setFoh = (s, crowd = true) => { if (api.loadoutOn && api.loadoutOn()) return; FOH.to(s, crowd); for (const n of USH) { pose(people[n], FOH.E); people[n].B.group.updateMatrixWorld(true); } tables(); };
   /* `name~`: the same move as a glass shows it, left for right */
   const glassed = p => { if (!p) return p; const q = { ...p, L: p.R, R: p.L, gL: p.gR, gR: p.gL }, f = v => v && [v[0], -v[1], -v[2]]; if (p.hd) q.hd = f(p.hd); if (p.sp) q.sp = f(p.sp); if (p.legs) q.legs = { ...p.legs, L: p.legs.R, R: p.legs.L, hips: p.legs.hips && [-p.legs.hips[0], p.legs.hips[1], p.legs.hips[2]] }; return q; };
   function entry(Q, a0, E) { const gl = a0[1].endsWith('~'), a = gl ? [a0[0], a0[1].slice(0, -1), ...a0.slice(2)] : a0, m = MOVES[a[1]] || MOVES.idle, tt = Math.max(0, E - a[0]), c = Q.c, up = clipFor(c, m.base === 'sit' ? 'sit' : m.base || 'idle'), K = clips.clips[up]; return { clip: up, t: m.once ? tt * a[3] : K.loop ? E * (0.92 + 0.16 * Q.h) + Q.h * 40 : tt, pose: (gl ? glassed : p => p)(moveAt(a[1], tt * 2 * a[3])) || {} }; }
@@ -52,14 +52,15 @@ export async function build(ctx) {
   { let was = null; api.filmShow = on => { if (on && !was) { was = group.children.filter(o => o !== FL.group).map(o => [o, o.visible]); for (const [o] of was) o.visible = false; } else if (!on && was) { for (const [o, v_] of was) o.visible = v_; was = null; } FL.group.visible = !!on; }; }
   const clothes = E => { for (const [w, Q] of Object.entries(people)) for (const [k, list] of Object.entries(Q.extra)) PR.garment(w, k, list, E); };
   api.pose = E => { for (const Q of Object.values(people)) if (!Q.line.foh) pose(Q, E); group.updateMatrixWorld(true); clothes(E); PR.place(E); };
-  api.setScene = (id, t = 0, S) => { api.state = { id, t }; api.S = S || null; api.E = EV.E(id, Math.max(0, t)); api.pose(api.E); return true; };
+  api.setScene = (id, t = 0, S) => { if (api.loadoutWait && api.loadoutWait(id, t, S)) return false;   /* (being loaded out: kept for when it is over) */ api.state = { id, t }; api.S = S || null; api.E = EV.E(id, Math.max(0, t)); api.pose(api.E); return true; };
   api.update = () => { /* everything is in setScene: a pause holds, a seek lands */ };
   const NAMES = Object.fromEntries(CAST.map(c => [c.name.toLowerCase(), c.id])); api.where = n => { const k = String(n || '').toLowerCase(), s = api.now[k] || api.now[NAMES[k]]; return s ? [s.x, s.y + 1.2 - 0.4 * s.seatK - 0.8 * s.lying, s.z] : null; };
+  attach(api, { THREE, people, group, bag, PR, pose599: E => { api.pose(E); } });
   api.honest = () => [...CAST.map(c => ({ id: c.id, object: people[c.id].B.group, vmax: 3.2 })), ...PR.honest()];
   /* when the broom touches the deck in fa-01b, seconds of the scene: the sound goes by these (they are another night's another night) */
   api.strokes = () => EVN.X.strokes.map(T => +(T - EV.E('fa-01b')).toFixed(2));
   api.stats = () => { let tris = 0, draws = 0; group.traverseVisible(o => { if (o.isMesh) { draws++; tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; } }); return { tris: Math.round(tris), draws }; };
   FOH.to(0); if (ctx.foyer) api.setFoyer(ctx.foyer); api.setFoh(0);
   api.dispose = () => { api.setFoyer(null); FG.removeFromParent(); for (const Q of Object.values(people)) Q.B.dispose(); bag.forEach(o => o.dispose && o.dispose()); Object.values(figs).forEach(f => f.meshes.forEach(m => { m.geometry.dispose(); for (const t of [m.material.map, m.material.normalMap]) if (t) t.dispose(); m.material.dispose(); })); group.removeFromParent(); };
-  api.check = async o => (await import('./company-check.js')).check(api, { THREE, ...o }); api.setScene('fa-preshow', 0); api.ready = Promise.resolve(); void v; return api;
+  api.loadoutCheck = async () => { const rows = (await import('./company-loadout-check.js')).loadoutRows(api, { THREE }); return { pass: rows.every(r => r.pass), rows }; }; api.check = async o => (await import('./company-check.js')).check(api, { THREE, ...o }); api.setScene('fa-preshow', 0); api.ready = Promise.resolve(); void v; return api;
 }

@@ -114,7 +114,7 @@ export class FrontOfHouse {
     if (this.ready && this.E > 0 && !S[this.plan.top].Q.length && this.levels.some(v => v < LOW)) { const L = this.levels.map((v, i) => i).filter(i => this.levels[i] < LOW + 0.28).sort((x, y) => FOYER.tables[x].phi - FOYER.tables[y].phi).slice(0, 4); this.rounds.push([this.E, L]); this.round(this.plan.top, L, this.E); }
     while (this.seenTo < this.looks.length && this.looks[this.seenTo] <= this.E) { this.seenTo++; for (const [n, L] of [['h1', [id(' ring hr'), id(' corner hr')]], ['h2', [id(' ring hl'), id(' corner hl')]], ['h3', [id(''), id(' centre hr')]]]) if (!S[n].Q.length) this.lookRound(n, L); }
     for (const a of Object.values(S)) this.one(a);
-    if (this.doors < 0.01) for (const B of this.box) if (B.by === null) B.level = 1;   // (filled again from the shelves, behind the doors)
+    if (this.doors < 0.01 && !this.out) for (const B of this.box) if (B.by === null) B.level = 1;   // (filled again from the shelves, behind the doors)
   }
   one(a) {
     const q = a.Q[0], next = () => { a.Q.shift(); a.t = 0; }, b = a.box === null ? null : this.box[a.box], first = a.t === 0, u = a.t += DT; let going = false, R = null, Lh = null, laying = false; const to = (v, k) => { a.hold = v > a.hold ? Math.min(v, a.hold + DT / k) : Math.max(v, a.hold - DT / k); };
@@ -132,6 +132,13 @@ export class FrontOfHouse {
         const g = [D.p[0] + 0.05 * Math.sin(c * 2.4), D.y, D.p[1] + 0.04 * Math.cos(c * 1.7)], top = [b.at.x, b.at.y + 0.17, b.at.z], k = f < 0.42 ? sm(f / 0.42) : f < 0.74 ? 1 : 1 - sm((f - 0.74) / 0.26); R = top.map((v, i) => v + (g[i] - v) * k); R[1] += 0.10 * Math.sin(PI * k);
         if (f >= 0.42 && f < 0.74 && this.touch(a, g)) { if (q.c !== c) { q.c = c; q.at = c; q.up = need / this.left(q); } const r = Math.min(need, q.up * DT / 0.36); this.levels[q.i] += r; this.at = { i: q.i, p: g }; b.level = Math.max(0.08, b.level - r * 0.35); } break; }
       case 'square': { if (first) { this.act(a, 'fa-foh-work', 0.6); q.d = q.p.do.find(d => d.stacks) || q.p.do[0]; } if (b) to(1, 0.6); if (u > 0.6 && u < 2.7) R = [q.d.p[0] + 0.05 * Math.sin(u * 5), q.d.y + 0.03, q.d.p[1] + 0.03 * Math.cos(u * 5)]; if (u > 3.1) next(); break; }
+      // THE LOAD-OUT (Strike, below): what is left on a table into the box, a handful at a time; the case's lid; the box into the case
+      case 'gather': { if (first) { q.u = 0; q.at = 0; q.up = 0; this.act(a, 'fa-foh-work', 0.7); } to(1, 0.8); if (a.hold < 1 || !b) { if (!b) next(); break; } const has = this.levels[q.i]; q.u += DT / 1.5; const c = Math.floor(q.u), f = q.u - c; let D = null, n = 0; for (const d of q.p.do) { if (c < n + d.n) { D = d; break; } n += d.n; } if (!D || (f < 0.1 && has < 1e-6)) { next(); break; }
+        const g = [D.p[0] + 0.05 * Math.sin(c * 2.4), D.y, D.p[1] + 0.04 * Math.cos(c * 1.7)], top = [b.at.x, b.at.y + 0.17, b.at.z], k = f < 0.42 ? sm(f / 0.42) : f < 0.74 ? 1 : 1 - sm((f - 0.74) / 0.26); R = top.map((v, i) => v + (g[i] - v) * k); R[1] += 0.10 * Math.sin(PI * k);
+        if (f >= 0.42 && f < 0.74 && this.touch(a, g)) { if (q.c !== c) { q.c = c; q.at = c; q.up = has / this.left(q); } const x = Math.min(has, q.up * DT / 0.29); this.levels[q.i] = has - x < 1e-4 ? 0 : has - x; b.level = Math.min(1, b.level + x * 0.35); } break; }
+      case 'lid': { if (first) this.act(a, 'fa-foh-work', 0.6); if (b) to(1, 0.6); const k = sm((u - 1.1) / 1.4), v = q.open ? k : 1 - k; if ((q.open ? this.lid > 0.99 : this.lid < 0.01) && first) { next(); break; } if (u > 0.9 && u < 2.7) { R = this.edge(a, v); if (!b) Lh = null; } if (u > 1.1) this.lid = u > 2.5 ? (q.open ? 1 : 0) : v; if (u > 3.0) next(); break; }
+      case 'box in': { if (first) this.act(a, 'fa-foh-reach', 1.0); to(0, 0.5); if (b && u > 0.8) { laying = true; const s = this.berth(a.box), c = this.carried(a), h = sm((u - 0.8) / 1.0), d = sm((u - 1.8) / 1.0); b.at = { x: c.x + (s.x - c.x) * h, y: c.y + (s.y - c.y) * d, z: c.z + (s.z - c.z) * h, r: c.r + ang(s.r - c.r) * h }; if (u >= 2.9) { Object.assign(b, { by: null, at: s, in: 1 }); a.box = null; this.act(a, 'idle', 0.8); } } if (u > 3.6) next(); break; }
+      case 'all in': if (this.box.every(x => x.in)) next(); break;
       case 'end': this.act(a, 'idle'); next();
     }
     if (!going) { a.v = a.sh || 0; a.sh = 0; }
@@ -140,6 +147,21 @@ export class FrontOfHouse {
   }
   /* on to second E. When nobody has anything to do, on to the next thing that happens */
   to(E, crowd = true) { E = Math.max(START, E); if (E < this.E - 0.2) this.reset(); const live = E - this.E < 2; this.now = live && crowd && this.crowd ? this.crowd().map(p => (Array.isArray(p) ? p : [p.x, p.z])) : []; while (this.E < E - DT / 2) { if (this.ready && !live && Object.values(this.staff).every(a => !a.Q.length && a.arm.L + a.arm.R === 0)) { const n = Math.min(E, this.takes[this.used] ? this.takes[this.used][0] : 1e9, this.looks[this.seenTo] ?? 1e9); if (n > this.E + 1) { this.E = Math.round(n / DT) * DT; continue; } } this.step(); } return this; }
+}
+
+/* THE CARD TABLES CLEARED: two of the hall's hands with the two boxes, emptied on to the shelves behind the doors: three tables each, and into the case. levels: what the guests have left. The case: where, in the hall's metres, its
+   front to the street. Its own seconds from 0; recorded once, so that any second can be had at once */
+export class Strike extends FrontOfHouse {
+  constructor({ night, levels, at, size = [1.20, 0.60, 0.75] }) {
+    super({ night }); Object.assign(this, { out: 1, E: 0, levels: levels.slice(), lid: 0, at3: at, size }); for (const b of this.box) b.level = 0; const S = this.staff; delete S.h3; for (const a of Object.values(S)) { a.Q = []; a.acts = [[-1, 'idle', null, 1, 0.45]]; }
+    const store = { to: [S0.stand.x, S0.stand.z], f: SF }, runs = { h1: [id(' corner hr'), id(' ring hr'), id(' centre hr')], h2: [id(' corner hl'), id(' ring hl'), id('')] };
+    for (const [n, L] of Object.entries(runs)) { const a = S[n], s = n === 'h1' ? -1 : 1; a.Q.push({ k: 'queue' }, { k: 'go', ...store }, { k: 'open' }, { k: 'fetch' }, { k: 'shut' }, { k: 'leave' }); for (const i of L) for (const p of WORK[i].stops) a.Q.push({ k: 'go', to: p.at, f: WORK[i].out }, { k: 'gather', i, p }); const here = { to: [at[0] + s * 0.32, at[1] - size[1] / 2 - 0.36], f: 0 }; a.Q.push({ k: 'go', ...here }, { k: 'lid', open: 1 }, { k: 'box in' }); if (n === 'h2') a.Q.push({ k: 'all in' }, { k: 'lid', open: 0 }); a.Q.push({ k: 'end' }); }
+    this.R = []; const keep = () => this.R.push({ staff: Object.fromEntries(Object.values(S).map(a => [a.id, { x: a.x, z: a.z, f: a.f, v: a.v, d: a.d, arm: { ...a.arm }, to: { L: a.to.L && a.to.L.slice(), R: a.to.R && a.to.R.slice() }, box: a.box, k: a.Q[0] && a.Q[0].k }])), box: this.box.map(b => ({ at: { ...b.at }, level: b.level, by: b.by, in: b.in || 0 })), levels: this.levels.slice(), doors: this.doors, lid: this.lid }); keep(); for (let n = 0; n < 12000 && Object.values(S).some(a => a.Q.length); n++) { this.step(); keep(); } this.seconds = (this.R.length - 1) * DT;
+  }
+  berth(k) { return { x: this.at3[0] + (k ? 0.34 : -0.34), y: FLOOR + 0.14, z: this.at3[1], r: PI }; }
+  /* the free edge of the lid, hung along the far side; open it leans back a little */
+  edge(a, v) { const t = v * 1.85, h = 0.51, d = this.size[1]; return [a.x + 0.1 * Math.sign(this.at3[0] - a.x), FLOOR + h + 0.24 * Math.cos(t) * (1 - v) + d * Math.sin(t) + 0.02, this.at3[1] + d / 2 - d * Math.cos(t)]; }
+  when(t) { return this.R[cl(Math.round(t / DT), 0, this.R.length - 1)]; }
 }
 
 /* A FULL FOYER on paper, for the check: 900 guests in by the three gates over the half hour, along the way round, each to a place of their own; they take cards as they pass. The nearest anybody comes */

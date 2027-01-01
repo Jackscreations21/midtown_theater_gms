@@ -100,7 +100,7 @@ Eighteen people, The Understudy's call: eight on the deck in two gangs, two at t
 - **One after another the steps take 343 minutes.** With the gangs working side by side it has to come down to something like The Understudy's two and a half hours.
 - **To be measured by me**: whether each load can be got out past the others; the door under the stage (taken to pass 0.97 by 1.98 m); the boxes of the house's decorations against the picture.
 
-**From the company helper**
+**From the company helper**: in (`docs/magic-show-company.md`, `The load-out`; the loads it asks the sets for: `assets/magic-show/wanted.md`). What was asked:
 
 1. `company.setLoadout(on)`. On: none of the show's people is there (the ushers too), and every hand prop, costume and card is where it is at the end of the evening, `fa-after` at 599 s, in the wings, the foyer and the dressing rooms. Off: as it was. It has to work with the company just built and no show running.
 2. `company.loadList()`: every hand prop, costume and box of cards: `{ id, object, at: [x, y, z], load }`, `load` one of the set's (`props 1`, `props 2`, `tables`, `chairs`, `small stands`, `foyer cases`), nothing left out. What does not fit in those, and how many hanging rails the costumes want (1.5 by 0.6 by 1.9 m each): say so, and the sets add the loads.
