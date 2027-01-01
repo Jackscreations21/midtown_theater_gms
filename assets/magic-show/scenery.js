@@ -7,7 +7,7 @@
    fixtures); sets.auto = false hands them all to the light plot. Files: plan.js (where everything is), kit.js, rig.js, screen.js, looks.js, soft.js (cloth, traps), pieces.js, props.js,
    mirrors.js, check.js; wanted.md for the wiring. BUILDERS ONLY. */
 import { STAGE, RIG, SCREEN, CLOTHS, SCENES, FILM, SPARKS, MARKS, PIECES, FOOT, VMAX, SEATS, DIM, setZ, sceneOf, pieceAt, segments, retime, D2R , value } from './plan.js';
-import { makeKit } from './kit.js'; import { buildRig, TONES } from './rig.js'; import { buildScreen, buildRibbon } from './screen.js'; import { makeLooks } from './looks.js'; import { buildCloths, buildUnder } from './soft.js'; import { buildPieces } from './pieces.js'; import { buildApparatus } from './apparatus.js'; import { NEW, GONE } from './apparatus-plan.js'; import { makeMirrors } from './mirrors.js'; import { buildProps } from './props.js';
+import { makeKit } from './kit.js'; import { buildRig, TONES } from './rig.js'; import { buildScreen, buildRibbon } from './screen.js'; import { makeLooks } from './looks.js'; import { buildCloths, buildUnder } from './soft.js'; import { buildPieces } from './pieces.js'; import { buildApparatus } from './apparatus.js'; import { NEW, GONE } from './apparatus-plan.js'; import { makeMirrors } from './mirrors.js'; import { buildProps } from './props.js'; import { makeStrike } from './strike.js';
 
 /* (by name, for the lifter and the press's shelf are in the same black and are not cloth) */
 const DRAPE = /^(black solid|wing black|full black|dock black|cloth (FC|MB|BD)$|curtain \(cloth\)|cage cloth|wide silk|silk$|silk cloth|sheet cloth|the cover)/;
@@ -88,6 +88,7 @@ export async function build(ctx) {
      hangs or is drawn carries it: the legs, the black across the end of each wing, the full black and its lower part, the blacks at the dock's door, the three cloths, silks and curtains. Somebody walking pushes through them,
      as he would; towers, pieces and boxes stay as hard as they are. api.drapes: which they are */
   api.drapes = []; group.traverse(o => { if (o.isMesh && o.name === 'lifter arm solid') o.name += ' (decal: in the wing it lies knee-high across the head of the stair, and nobody would stop for it)'; if (o.isMesh && DRAPE.test(o.name)) { api.drapes.push(o); if (!/decal/.test(o.name)) o.name += ' (decal: cloth)'; } });
+  /* THE LOAD-OUT (loadout.js, strike.js): sets.setLoadout(on), sets.strike(n, u), sets.loadoutSteps, sets.loads */ makeStrike({ api, K, rig, cloths, under, pieces, screen, root, state });
   const chk = await import('./check.js').catch(() => null); api.check = chk ? chk.makeCheck({ THREE, api, K, state }) : () => ({ pass: false, rows: [{ ok: false, name: 'no check yet' }] });
   api.setScene(SCENES[0].id, 0); return api;
 }
