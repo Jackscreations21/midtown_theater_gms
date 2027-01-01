@@ -19,6 +19,9 @@ export function readyEngine(c) {
   }
   let m = 0; for (let i = 0; i < N; i++) m = Math.max(m, Math.abs(d[i])); for (let i = 0; i < N; i++) d[i] *= .9 / m; EN = { c, b }; return b;
 }
+/* and a stretch of its roar that goes round for as long as it is wanted */
+let ER = null;
+function roar(c) { const b = readyEngine(c); if (ER && ER.c === c) return ER.b; const R = b.sampleRate, d = b.getChannelData(0), A = Math.round(5.6 * R), N = Math.round(4 * R), X = Math.round(.25 * R), o = c.createBuffer(1, N, R), e = o.getChannelData(0); for (let i = 0; i < N; i++) { const k = i < N - X ? 0 : (i - N + X) / X; e[i] = d[A + i] * Math.sqrt(1 - k) + (k ? d[A - N + i] * Math.sqrt(k) : 0); } ER = { c, b: o }; return o; }
 export const SOUNDS = {
   engine: x => { const c = x.ctx, o = c.createBufferSource(), l = c.createBiquadFilter(), v = c.createGain(), t = c.currentTime; o.buffer = readyEngine(c); l.type = 'lowpass'; l.frequency.setValueAtTime(900, t); l.frequency.setValueAtTime(900, t + 2.95); l.frequency.linearRampToValueAtTime(5200, t + 3.4); l.frequency.linearRampToValueAtTime(1400, t + 14); v.gain.value = .85; o.connect(l); l.connect(v); v.connect(x.out); o.start(t); o.onended = () => { o.disconnect(); l.disconnect(); v.disconnect(); }; },
   lamp: x => { tone(x, { f: 74, to: 38, d: .5, g: .5 }); hiss(x, { f: 900, d: .06, g: .12 }); }, tick: x => { tone(x, { f: 1900, to: 1500, d: .05, g: .10, type: 'triangle' }); hiss(x, { f: 5200, d: .02, g: .05 }); }, bell: x => { for (const [k, g] of [[1, .13], [2.76, .06], [5.4, .03]]) tone(x, { f: 880 * k, d: 2.4 / Math.sqrt(k), g }); },
@@ -38,7 +41,7 @@ export const HOUSE = new Set(['gasp', 'laugh', 'clap']);      // the audience's:
 export function hit(x0, what, lv) { const [k, n] = what.split(':'), f = SOUNDS[k]; if (!f || lv < .004) return null; const out = x0.ctx.createGain(); out.gain.value = lv; out.connect(x0.input); f({ ctx: x0.ctx, out }, +n || 1); return { what: k, out, till: x0.ctx.currentTime + (+n || 1) + 3 }; }
 
 /* THE BEDS: each gives the notes due between two moments of its own seconds (t0, t1), or a drone made once */
-const HZ = n => 440 * Math.pow(2, (n - 69) / 12), WALTZ = [[76, 0], [79, 1], [83, 2], [81, 3], [79, 4], [76, 5], [74, 6], [77, 7], [81, 8], [79, 9], [77, 10], [74, 11], [72, 12], [76, 13], [79, 14], [84, 15], [83, 16], [79, 17], [81, 18], [78, 19], [74, 20], [76, 21], [71, 22], [67, 23]];   // (our own eight bars)
+const mod = (a, n) => ((a % n) + n) % n, HZ = n => 440 * Math.pow(2, (n - 69) / 12), WALTZ = [[76, 0], [79, 1], [83, 2], [81, 3], [79, 4], [76, 5], [74, 6], [77, 7], [81, 8], [79, 9], [77, 10], [74, 11], [72, 12], [76, 13], [79, 14], [84, 15], [83, 16], [79, 17], [81, 18], [78, 19], [74, 20], [76, 21], [71, 22], [67, 23]];   // (our own eight bars)
 const each = (t0, t1, step, fn) => { for (let n = Math.ceil(t0 / step - 1e-9); n * step < t1; n++) if (n >= 0) fn(n); };
 const STEP = {
   box: (x, t0, t1) => each(t0, t1, 60 / 72, n => { const q = WALTZ[n % 24]; tone(x, { f: HZ(q[0]), d: 1.7, g: .085 }); tone(x, { f: HZ(q[0]) * 3.98, d: .5, g: .018 }); if (n % 3 === 0) { const b = [48, 55, 50, 55, 48, 52, 50, 43][(n / 3 | 0) % 8]; for (const k of [0, 7, 16]) tone(x, { f: HZ(b + k), d: 2.9, g: .042, type: 'triangle', a: .5, lp: 900 }); } }),
@@ -51,11 +54,13 @@ export class Beds {
   constructor(list) { this.list = list; this.live = new Map(); this.at = null; }
   tick(P, playing, host) {
     const was = this.at; this.at = playing ? P : null; if (!playing || (was !== null && (P < was - .05 || P > was + 1.2))) this.cut(); if (!playing) return; let x = null;
-    for (const [i, b] of this.list.entries()) { const u = P - b.P, on = u >= 0 && u < b.len, q = this.live.get(i); if (!on) { if (q) this.end(i); continue; } x = x || host.ctx(); if (!x) return; const lv = host.level(!!x.routed) * host.volume(); let L = q; if (!L) { L = this.begin(x, b); this.live.set(i, L); } const k = lv * Math.min(1, u / 1.5 + (b.what === 'rise' || b.what === 'clock' ? 1 : 0), (b.len - u) / (b.what === 'rise' ? .06 : 1.5) + .0001); L.out.gain.setTargetAtTime(k, x.ctx.currentTime, .05);
+    for (const [i, b] of this.list.entries()) { const u = P - b.P, on = u >= 0 && u < b.len, q = this.live.get(i); if (!on) { if (q) this.end(i); continue; } x = x || host.ctx(); if (!x) return; const lv = host.level(!!x.routed) * host.volume(); let L = q; if (!L) { L = this.begin(x, b, u); this.live.set(i, L); } const k = lv * Math.min(1, u / 1.5 + (/^(rise|clock|radial)$/.test(b.what) ? 1 : 0), b.what === 'radial' ? 1 : (b.len - u) / (b.what === 'rise' ? .06 : 1.5) + .0001); L.out.gain.setTargetAtTime(k, x.ctx.currentTime, .05);
       if (STEP[b.what] && was !== null && P > was) STEP[b.what]({ ctx: x.ctx, out: L.out }, Math.max(0, was - b.P), u); }
   }
-  begin(x, b) {
+  begin(x, b, u = 0) {
     const c = x.ctx, out = c.createGain(), nodes = []; out.gain.value = 0; out.connect(x.input); for (const [n, g, type] of DRONE[b.what] || []) { const o = c.createOscillator(), v = c.createGain(), l = c.createBiquadFilter(); o.type = type; o.frequency.value = HZ(n); l.type = 'lowpass'; l.frequency.value = b.what === 'rise' ? 300 : 420; if (b.what === 'rise') { o.frequency.exponentialRampToValueAtTime(HZ(n + 24), c.currentTime + b.len); l.frequency.exponentialRampToValueAtTime(5200, c.currentTime + b.len); } v.gain.value = g; o.connect(l); l.connect(v); v.connect(out); o.start(); nodes.push(o); }
+    // the engine, wherever in its time it is joined; cut dead at the end of it, whatever it was in the middle of
+    if (b.what === 'radial') { const t = c.currentTime, end = t + b.len - u, l = c.createBiquadFilter(), v = c.createGain(), play = (buf, at, from, loop) => { const o = c.createBufferSource(); o.buffer = buf; o.loop = !!loop; o.connect(l); o.start(at, from); nodes.push(o); return o; }; l.type = 'lowpass'; l.frequency.value = 3000; v.gain.value = .6; v.gain.setValueAtTime(0, end); l.connect(v); v.connect(out); if (u < 5.6) { play(readyEngine(c), t, u).stop(t + 5.6 - u); play(roar(c), t + 5.6 - u, 0, 1); } else play(roar(c), t, mod(u - 5.6, 4), 1); }
     if (/room|wind/.test(b.what)) { const s = c.createBufferSource(), l = c.createBiquadFilter(), v = c.createGain(), w = c.createOscillator(), wg = c.createGain(); s.buffer = noiseBuf(c); s.loop = true; l.type = 'bandpass'; l.Q.value = b.what === 'wind' ? 4 : .4; l.frequency.value = b.what === 'wind' ? 460 : 260; w.frequency.value = .13; wg.gain.value = b.what === 'wind' ? 190 : 10; w.connect(wg); wg.connect(l.frequency); v.gain.value = b.what === 'wind' ? .12 : .022; s.connect(l); l.connect(v); v.connect(out); s.start(); w.start(); nodes.push(s, w); }
     return { out, nodes, ctx: c };
   }

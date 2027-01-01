@@ -29,6 +29,7 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 - Nobody walks through the full black at the back: the route-finder goes round its ends, or through the slit when it is open, and R3 looks for it.
 - `intro.js`, `intro-props.js`: fa-01b, the four introductions to a beat, and fa-splice, the tree before number 6. The card he walks through, Ren's board and the tree are built here; the frame, its lift and the aeroplane are the sets'.
 - `press.js`: fa-02b, number 2b, Ren, the anvil and the plate. `ace.js`: fa-03b, number 3b, Cass, a guest and the great card; the corner the guest holds is cut in lives.js from the card's own picture along the edge of the hole.
+- `gone.js`: fa-08b, number 8b, Augustin, Pip and the aeroplane again. `courts.js`: fa-10b, number 10b, Pip and the three court cards.
 - `darkglass.js`: fa-04b, number 4b, Sibyl and what looks back at her, and the light it depends on. A move written `name~` is that move as a glass shows it (company.js); `Line.follow` walks somebody by a rule instead of along corners (track.js).
 - `lives.js`: every object's one life: hand, pocket, a place on a piece, a place on the floor; carried between them. `deck.js`: 51 cards and the one that is chosen; the rope. In fa-07 the blocking itself takes things up and puts them down (`X.take`, `X.put`, … in `evening.js`), so a thing is where its carrier is. P1 alone is not enough: it passed while 39 objects crossed the stage at a walking pace with nobody near them. Garments that come off are one mesh that runs between the body and wherever it is gathered.
 - One of each: given `sets`, the pad, the big door card, the paper roll and the blue silk are the sets' own, taken up here; the sets' doubles of the rest are taken out once, at build.
@@ -45,6 +46,9 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | 4.2 | the hoop's rim never comes within 3.5 cm of the arm: it passes once from each end, and stops at the bend |
 | A.1 | number 2b: the spikes never come within 34 cm of him while they are out; from the moment the plate is down until he comes out of its top he is inside it, and it is shut before it leaves the anvil |
 | A.2 | nobody else is under the plate while he lies there |
+| E.1 | number 8b: it does not stir before the silk is right down; before the silk falls it, its pilot and everybody who moved it are behind the full black, and that is down |
+| D.1 | number 10b: each of the three is inside a card from before the cloth, the card shut, until it opens |
+| D.2 | number 10b: from none of the twelve seats is any of Cass seen over, past or between the three cards before they part |
 | B.1 | number 4b: never more than one of its two lights before she has gone; in it one person, the right one, where a glass would show her and in step with her to 2 cm, and seen through the frame from every one of the twelve seats |
 | 9.2 | number 9: Ren's head, shoulders and waving hand are all clear of the cannon, from every one of the twelve seats, for four seconds at least, and no seat looks at him from behind its mouth |
 | 11.1 | the slip is printed after the last choice, and goes through each hand in order |

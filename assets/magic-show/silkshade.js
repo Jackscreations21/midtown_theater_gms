@@ -1,0 +1,16 @@
+/* WHAT STANDS BEHIND THE WIDE SILK, AND THE LIGHT BEHIND THAT  (assets/magic-show/silkshade.js). BUILDERS ONLY. The rig's lamps cast no shadows, so the one this silk needs is drawn: the outline of the piece and of whoever
+   sits in it, as a straight beam from behind would throw it, into a small picture, and the silk's own shader takes that much off its back light. Drawn only while `wide silk back` is lit; the thing itself is never touched. */
+const W = 9.5, H = 3.4, Z = 4.83;
+export function silkShade(THREE, renderer, api, L) {
+  const S = api && api.sets, P = S && S.pieces, w = P && P.wideSilk, u = w && w.silk; if (!u || !u.shade) return; const k = (L && L.prac && L.prac.wideBack) || 0; if (k < .01 || !P.plane || !P.plane.group.visible) { u.shk.value = 0; return; }
+  let q = S.shadeOf; if (!q) {
+    const keep = S.kit.keep, rt = keep(new THREE.WebGLRenderTarget(768, 276, { depthBuffer: false })), cam = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, .05, 9.5), white = keep(new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, toneMapped: false, depthTest: false })), all = new THREE.Scene(), fan = new THREE.Scene(), spin = new THREE.Group(); rt.texture.name = 'silk shade'; all.overrideMaterial = white; all.matrixWorldAutoUpdate = false;
+    const add = c => keep(new THREE.MeshBasicMaterial({ color: new THREE.Color(c, c, c), side: THREE.DoubleSide, toneMapped: false, depthTest: false, transparent: true, blending: THREE.AdditiveBlending })); spin.add(new THREE.Mesh(keep(new THREE.CircleGeometry(1.06, 40)), add(.22)), new THREE.Mesh(keep(new THREE.PlaneGeometry(.17, 2.1)), add(.7))); fan.add(spin); q = S.shadeOf = { rt, cam, all, fan, spin, v: new THREE.Vector3(), c: new THREE.Color() };
+  }
+  const g = S.group; g.updateWorldMatrix(true, false); q.cam.position.set(0, H / 2, Z).applyMatrix4(g.matrixWorld); q.cam.rotation.set(0, Math.PI, 0); q.cam.updateMatrixWorld(); P.plane.group.updateWorldMatrix(true, true);
+  const pip = api.company && api.company.people && api.company.people.pip, hub = P.plane.group.getObjectByName('propeller'), off = []; q.all.children = [P.plane.group]; if (pip) q.all.children.push(pip.B.group); P.plane.group.traverse(o => { if (/^propeller/.test(o.name) || (o.parent && /^propeller/.test(o.parent.name)) || o.isPoints || o.isSprite || /smoke|lamp|glow/.test(o.name)) { off.push([o, o.layers.mask]); o.layers.set(9); } });
+  if (hub) { hub.getWorldPosition(q.v); q.spin.position.copy(q.v); q.spin.rotation.set(0, 0, (L.t * 2.2) % (Math.PI * 2)); q.spin.updateMatrixWorld(true); } q.fan.visible = !!hub;
+  const was = renderer.getRenderTarget(), auto = renderer.autoClear, a = renderer.getClearAlpha(); renderer.getClearColor(q.c); const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.autoClear = false;
+  try { renderer.setRenderTarget(q.rt); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.render(q.all, q.cam); if (hub) renderer.render(q.fan, q.cam); } finally { renderer.setRenderTarget(was); renderer.setClearColor(q.c, a); renderer.autoClear = auto; renderer.shadowMap.autoUpdate = sh; for (const [o, m] of off) o.layers.mask = m; q.all.children = []; }
+  u.shade.value = q.rt.texture; u.shy.value = w.group.position.y / H; u.shk.value = .93;
+}

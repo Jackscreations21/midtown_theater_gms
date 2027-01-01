@@ -13,7 +13,7 @@ import { night, fill, seatOf } from './night.js'; import { LATE } from './track.
 import { Underscore, checkUnderscore } from './underscore.js';
 import { Card, checkCard } from './card.js'; import { lightAt as light, sourcesOf, applyLamps, checkLight } from './light.js';
 import { buildStub, stubCompany } from './stub.js';
-export { dust } from './dust.js'; export { CHANNELS, seatOf, sourcesOf, applyLamps, stubCompany }; export const stubSet = (ctx, D) => buildStub({ THREE: ctx.THREE, D });
+export { dust } from './dust.js'; export { silkShade } from './silkshade.js'; export { CHANNELS, seatOf, sourcesOf, applyLamps, stubCompany }; export const stubSet = (ctx, D) => buildStub({ THREE: ctx.THREE, D });
 
 // ---------------------------------------------------------------- THE EVENING
 /* BEFORE THE SHOW: half an hour of business, of which the house sees a few minutes, round and round (loop). Everybody is where they were at each of the joins (joins: [from, to]), so that nobody
@@ -87,7 +87,7 @@ export class Show extends Player {
 
 // ---------------------------------------------------------------- THE SHOW'S OWN CHECK (pure: no page needed)
 export function check(D) {
-  const fails = [], bad = (ok, s) => { if (!ok) fails.push(s); }; bad(D.items.length === 18, `${D.items.length} numbers (18 expected, the link and the bows among them)`);
+  const fails = [], bad = (ok, s) => { if (!ok) fails.push(s); }; bad(D.items.length === 20, `${D.items.length} numbers (20 expected, the link and the bows among them)`);
   for (const s of D.scenes) for (const [k, v] of Object.entries(s.cues)) bad(v >= 0 && v <= s.seconds, `${s.id}: cue ${k} outside it`);
   for (const c of D.clips) bad(D.clips.every(o => o === c || o.P0 >= c.P0 + c.len - .001 || o.P0 + o.len <= c.P0 + .001), `${c.id}: two recordings at once`); for (let i = 1; i < D.says.length; i++) bad(D.says[i].P >= D.says[i - 1].P + D.says[i - 1].len - .001, `two people speak at once at ${D.says[i].P.toFixed(0)} s`);
   { const q = checkUnderscore(D, at, QUIET); bad(q.pass, `the music under the show: ${q.fails.join('; ')}`); }

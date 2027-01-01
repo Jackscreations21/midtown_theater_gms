@@ -13,7 +13,7 @@ Code: `midtown.html`, banner **THE EIGHTH SHOW** (on the sixth's machinery), and
 
 ## The evening
 
-About 66 minutes: Act One 27, the interval 15, Act Two 24. Ids: `fa-preshow`, `fa-01`, `fa-01b` (the four introductions, two and a half minutes to `rush-intro`), `fa-02`, `fa-02b`, `fa-03`, `fa-03b`, `fa-04`, `fa-04b`, `fa-05`, `fa-splice`, `fa-06`, `fa-intermission`, `fa-07` to `fa-12`, `fa-bows`, `fa-after`.
+About 72 minutes: Act One 27, the interval 15, Act Two 29. Ids: `fa-preshow`, `fa-01`, `fa-01b` (the four introductions, two and a half minutes to `rush-intro`), `fa-02`, `fa-02b`, `fa-03`, `fa-03b`, `fa-04`, `fa-04b`, `fa-05`, `fa-splice`, `fa-06`, `fa-intermission`, `fa-07`, `fa-08`, `fa-08b`, `fa-09`, `fa-10`, `fa-10b`, `fa-11`, `fa-12`, `fa-bows`, `fa-after`.
 
 - **Before the show and in the interval**: the long quiet loop of "It's a Seal". Play waits up to a bar, and it goes over into the original on a bar line; Act One's opening is set to that recording.
 - **Act Two**: the loop stops on a bar line, five seconds of sparks up both sides of the arch and across it, everything goes out, and one second later "Circus" starts.
@@ -115,4 +115,6 @@ The design is a file outside the repository, and stays there. In this repository
   `veil` (from 2 s before `roll`) is the fore light and the follow spot only. Upstage is dark again under `frontLast`, until 1 s into fa-02. The sound is made in `sfx.js` (`readyEngine`), worked out once when the sound starts; its entry is at 97 in `tools/magic-show-show.py` and it is out by 112.
 - **fa-02b, fa-03b, fa-04b.** `frontDark` is the front of a number with nothing lit upstage of the eye cloth. In fa-04b nothing may be lit but the looks called `mirror…`: their two pools (`glassL`, `glassR`) keep to boxes of their own, and the strip between them is where people wait. Do not widen either, nor give those looks ambient, rim or air.
   In fa-02b nothing lights the top of the plate from `rise` to `top` (`foot` stops at 5.35 m). `L.dust` and `L.shake` are the blow (`dust.js`). Every sound in the running order has to be in `SOUNDS`: the show's check looks.
+- **fa-08b, fa-10b.** From 90.5 in fa-08b nothing upstage of z 5 is lit until `gone`, and the change at 90.5 takes a tenth of a second: do not soften it. `courtShut` in fa-10b is the front of the cards only. The engine there is a bed (`radial` in `sfx.js`), so that it can be joined anywhere; it is cut at the end, not faded.
+- **The music:** `over` in `SCORE` is the second a piece's last note has gone, where its file has silence after it.
 - **The dock:** the house's own black goes out for whatever passes z 12.3, the door only for what passes z 13.6.
