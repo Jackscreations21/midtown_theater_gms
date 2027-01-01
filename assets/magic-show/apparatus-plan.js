@@ -1,13 +1,15 @@
 /* THE MAGIC SHOW: THE NEW PIECES, WHERE THEY ARE  (assets/magic-show/apparatus-plan.js)  BUILDERS ONLY. Pure data, in plan.js's contract frame; plan.js takes it in.
    A piece is in the evening only when its name is in IN: until then it is built, stands nowhere, and costs nothing. To bring one in: add its name to IN and write its moves in TRACKS, as plan.js writes
    its own ([first value, [scene, from, to, value, ease, corners between]…]; scenes without their `fa-`). home: where it waits. Every other track is 0 to 1, for you to time. */
-export const IN = new Set(['carousel', 'houseL', 'houseR', 'boothA', 'boothB', 'halfA', 'halfB', 'cannon', 'target', 'timeL', 'timeR']);
+export const IN = new Set(['plane', 'houseL', 'houseR', 'boothA', 'boothB', 'halfA', 'halfB', 'cannon', 'target', 'timeL', 'timeR']);
 /* THE SCENE DOCK, behind the back wall: through the roller door (x -3.5 to 3.5, z 13.85 to 15.62), whose floor is 4 cm over the deck. Where each thing stands there, clear of what the hall keeps in it */
-export const DOCK = { door: { x: [-3.5, 3.5], z: [13.85, 15.62] }, lip: .043, /* what the other production keeps there, as measured */ kept: [-4.45, -2.35, 18.05, 21.05], carousel: [2.60, 20.50], houseL: [2.20, 18.55], houseR: [3.78, 18.55], boothB: [3.62, 16.58], boothA: [-3.60, 16.75], timeL: [2.60, 23.40], timeR: [4.30, 23.40], cannon: [-.85, 21.40, -90], target: [-3.00, 23.40], halfA: [-4.90, 23.40], halfB: [-6.30, 23.40] };
+export const DOCK = { door: { x: [-3.5, 3.5], z: [13.85, 15.62] }, lip: .043, /* what the other production keeps there, as measured */ kept: [-4.45, -2.35, 18.05, 21.05], carousel: [2.60, 20.50], houseL: [2.20, 18.55], houseR: [3.78, 18.55], boothB: [3.62, 16.58], boothA: [-3.60, 16.75], timeL: [2.60, 23.40], timeR: [4.30, 23.40], cannon: [-.85, 21.40, -90], target: [-3.00, 23.40], halfA: [-4.90, 23.40], halfB: [-6.30, 23.40], plane: [0, 15.30] };
 const ramp = z => { const u = Math.min(1, Math.max(0, (z - 13.95) / .6)); return DOCK.lip * u * u * (3 - 2 * u); };
 export const NEW = {
   /* the front of a roundabout, two seats on it at x -0.95 and 0.95, its floor 0.45 up. top: the canopy, 2.22 high at 0, 3.90 at 1 (0.8 s). cover: the black over it, on at 0, gone to the loft at 1 (0.6 s).
      turn: how many times round its horses have gone. lamps: its bulbs; left out, they burn from the moment the cover goes */
+/* PROVISIONAL until the sets' is here: a biplane, 8.9 across and 6.6 long, nose to the house at yaw 0, its own middle the middle of its length: waiting, its propeller at z 12.0; taxied, at z 6.5 */
+  plane: { home: DOCK.plane, meet: [0, 9.80], foot: [8.9, 6.6, 2.75, 1], vmax: 1.6, tall: 2.75, parts: ['prop', 'lamps', 'fold', 'smoke'] },
   carousel: { home: [-11.6, 10.65], foot: [3.8, 1.6, 2.24, 4], vmax: 1.6, tall: 2.24, parts: ['top', 'cover', 'turn'] },
   /* two halves of a house of cards, stage left's and stage right's, each open on its inner side. They meet at x -0.675 and 0.675. seat: let down off their castors on to the deck. fall: every wall at once,
      outward and flat (0.7 s, `fall`) */
@@ -64,4 +66,4 @@ export const BRING = { boothA: { hands: 2, seconds: 30, from: DOCK.boothA, to: [
   /* the time machine straight from the dock to its place, while the eye cloth is in: stage left's half first, the other 8 s behind it; `back.slit` and `rig.load` at 1. Back the same way. For these two alone the dock's
      door is open during a number */
   straight: { timeL: { hands: 2, after: 0, seconds: 46, from: DOCK.timeL, to: [-.75, 6.4], via: [[-.6, 23.4], [-.6, 18.0], [0, 17.0], [0, 12.85], ...BACK(SLIT).slice(1), [6.5, 6.4]] }, timeR: { hands: 2, after: 8, seconds: 45, from: DOCK.timeR, to: [.75, 6.4], via: [[-.6, 23.4], [-.6, 18.0], [0, 17.0], [0, 12.85], ...BACK(SLIT).slice(1), [6.5, 6.4]] } } };
-for (const k of ['back.end', 'back.slit', 'rig.load']) TRACKS[k] = [0];
+for (const k of ['back.end', 'back.slit', 'back.low', 'rig.load']) TRACKS[k] = [0];
