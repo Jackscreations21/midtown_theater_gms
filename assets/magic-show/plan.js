@@ -78,7 +78,7 @@ export const SCENES = [
   { id: 'fa-10',           act: 2, seconds: 171,  look: 'glass', cues: { on: 0, behind: 43.64, in: 65.45, T0: 87.27, spot: 95.45, bow: 130.91, end: 141.82 } },
   { id: 'fa-10b',          act: 2, seconds: 139,  look: 'front', cues: { cloth: 14.55, turn: 21.82, knave: 43.64, queen: 58.18, king: 72.73, screen: 87.27, ace: 101.82, button: 116.36, end: 119 } },
   { id: 'fa-11',           act: 2, seconds: 313,  look: 'front', cues: { ask: 4, show: 38.4, cloth: 57.6, in: 79.2, shut: 81.6, flash: 86.4, gone: 87.2, film: 96, filmEnd: 211.2, back: 211.2, table: 237.6, lower: 247.2, landed: 261.6, open: 268.8, button: 297.6, end: 301 } },
-  { id: 'fa-12',           act: 2, seconds: 320,  look: 'routine', cues: { silk: 44, sink: 94, down: 108, tug: 124, again: 127.5, change: 137, snap: 139, reveal: 139, cards: 156, emblem: 176, show: 190, sandwich: 290 } },
+  { id: 'fa-12',           act: 2, seconds: 308.8,  look: 'routine', cues: { silk: 44, sink: 94, down: 108, tug: 124, again: 127.5, change: 137, snap: 139, reveal: 139, cards: 156, emblem: 176, show: 190, sandwich: 290 } },
   { id: 'fa-bows',         act: 2, seconds: 118,  look: 'beams' },
   { id: 'fa-after',        act: 2, seconds: 600,  look: 'walkout' },
 ];

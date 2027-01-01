@@ -66,6 +66,17 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
 
 ## ACT ONE, NEW (branch magic-act-one; the introductions and the link are staged, the rest is not yet)
 
+**Nobody on the stage (2027-01-01).** Every number's first person is now on before the last one's last is off, mostly from 5 to 15 s before the end of the scene before: a light on the front of the stage, x -3 to 3, z 2 to 3, through every change, from when the cloth begins to come in until the next number's own look. fa-12 is 308.8 s long: the dark before the bows is 2.8 s (`black` 306), nothing is done in it. Number 8's two come on at fa-07 254.4, as 7's cloth lands.
+
+**fa-04, how much light it can honestly take.** What may not be made out is what stands at (0, 8.6), x -0.6 to 0.6, z 8.1 to 9.1, up to 2.1 m, and its arm, from z 6.6 back to it, at 0.6 to 1.8 m. So it is a matter of where the light ends, not of how much there is:
+- **From the front only from high up:** lamps on the first truss (z about 3, 7 m and more up), aimed at whoever is at z 6.3 or nearer, with the upstage edge of the beam cut so that it passes the height of her back (1.75 m) no further upstage than z 6.7. Such a beam is on the deck by z 7.9 and never touches the thing. They may be as bright as you like.
+- **From the sides:** across the stage along z 5.6 to 6.6, shuttered upstage at 6.7. As bright as you like.
+- **Follow spots from the balcony** come in at only 12 degrees: one that passes over a head at z 5.3 still strikes the thing at 1.2 m. They are safe on anybody at x beyond 1.3 to either side, where the whole beam goes past it (Augustin at 1.9, Nell and Otis at 2.9 and further), and not on anybody nearer the middle than that: there only the truss and the sides.
+- **Nothing** from behind or below upstage of z 6.7, no haze lit there, and the deck upstage of z 7.5 dark: a lit deck behind it is what gives it away.
+That is enough for faces, hands, the hoop and the silk to be plain to the back row all through the number.
+
+**fa-06, 70 to 86.** c7 and c8 bring the crash mat on its edge, its blue face to the house, let it down and slide it in under the cage. Warm white on it and on them from the front, along x -9 to -3, z 1.5 to 4.5, then on (-4.5, 6.4): it is meant to be seen for what it is.
+
 **The eye cloth now comes in in 6.6 s, steadily, instead of 9** (`FC.y`; number 7's end is as it was). It goes out as before. Everybody who works behind it waits for it to be in and then runs, so the work starts later: fa-01b is 153.5 s long (the aeroplane is folded from 135.4 to 145.4 and rolled in from 145.8 to 153), and the ends of fa-02b, fa-03, fa-04b and fa-05 are a second or more longer. Each number's music still starts at its second 0 and every cue is where it was.
 
 **For the engine**, fa-01b "The Four", 150 s, and fa-splice "The Late Spring", 90 s. **120 beats a minute, a bar 2.0 s, from second 0 of each.** `CUES['fa-01b']` and `CUES['fa-splice']` read cues that no longer exist: they must be written again with these.
