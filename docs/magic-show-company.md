@@ -82,6 +82,30 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | P8 | none of the sets' own small things comes, goes or moves with the change of a scene: what there is lies where it lies from the doors to the end |
 | P4 | a seek gives the same poses as playing |
 
+## The load-out
+
+`company-loads.js` (the loads, every thing's place in them, the trips), `company-plan.js` (who walks where when, on paper), `company-loadout.js` (what is drawn), `Strike` in `foh.js` (the card tables), `company-loadout-check.js`. BUILDERS ONLY.
+
+- `company.setLoadout(on, { loads })`: everybody gone home, everything where it then is; no show need be running; 0.7 s. `loads`: the sets' `buildLoads()`, for its covers. While it is on, `setScene` and `setFoh` move nothing (the scene asked for is gone to when it is off). Anything that builds or removes the foyer ends it.
+- `company.pack(u)`: the step `props`, pure, `u` of 780 s. Done at about 520 s; then everything is out of sight in its shut load. `company.packFoyer(u)`: the step `foyer`, `u` of 600 s, done at 222 s. Backwards they are the load-in.
+- Both give `{ t, seconds, hands, ready, mine }`. `mine`: the loads drawn here at this moment (an open case, an uncovered cart); `ready`: those the engine draws, **in place of what `sets.strike` says of them**. At 0 the cases and carts stand at their spots empty and shut, and are the engine's; at the end full and shut, and the engine's again, each cart and rail under a cover.
+  The three rails and the board are drawn here at 0 as well.
+- `hands`: where each of the hall's people stands, `p`, faces, `f`, walks, `v`, what they have, `ids`, and where their two hands are, `L` and `R` (either may be null), `k` how far they have reached. `company.packJobs()`: `[t0, t1, hand, path, ids]` of every walk.
+- `company.loadList()`: 93 things. `company.loadAsks()`: the five loads that the sets do not have.
+
+What is where at the end of the evening and is not in the evening itself: what was in a pocket or a hand has been handed back on to the props table; the clothes worn on the stage hang in closed bags on two rails in the corridor below; what is worn over them hangs on four folding stands in the wings (the evening's hooks are only places in the air); the late comer's coat is over their seat; three small things and the silk lie on the crash mat and not in it. The watch, the keys and the glasses went home with their owners.
+
+| row | what it means |
+|---|---|
+| L1 | everything is on the list and ends in its own place, inside a shut load, through nothing else |
+| L2 | nothing goes faster than 3 m/s or turns faster than 7 rad/s |
+| L3 | whatever moves has the hand of the one whose it is on it, and nobody reaches further than 1.02 m (the white cards come in on their threads, from the rail) |
+| L4 | what gives something away is in its bag before it is lifted, or does not leave its wing |
+| L5 | the four have a way for every walk, never nearer than 0.45 m to one another, never in a piece, done in time |
+| L6 | the same second is the same from anywhere |
+| L7 | the card tables bare, the boxes in their case, each in somebody's hands |
+| L8 | afterwards the company is exactly as it was |
+
 ## The end (fa-bows from 66 s)
 - The company goes, single file. Pip takes the broom from where she left it and goes back to work. The four come down to the front, bow, say the two lines, and the sparks go up.
 - Black at 92.4. The four run off through the first bays, the outer ones first (0.3 s and 0.75 s after), and are off by 99.3. Pip has been in the stage-left first bay since 82.3 with the broom in one hand and the last thing under her other arm. She runs on behind them at 2.8 m/s, on a lane 60 cm upstage of theirs, stands both at the middle of the front between 96.7 and 97.6, and is back in the bay at 101.6. The light comes at 101.8.
