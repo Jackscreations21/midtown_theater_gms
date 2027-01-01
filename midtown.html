@@ -46942,7 +46942,7 @@ function wwLiveOff() { if (WLIVE.rt) { WLIVE.rt.dispose(); WLIVE.out.dispose(); 
    in the intermission the upstage black flies out and the roller door goes up, and both come back once the last thing is in */
 /* THE DOCK'S DOOR for a visiting show: up, and the house's own upstage black out, for as long as anything of its plan goes through (its pieceAt: z past the black and the doorway), from eight seconds before the
    first of it to three after the last. Worked out from the plan once a scene, so that whatever is timed there is followed */
-const WW_DOCK = { z: [12.3, 16.9], before: 8, after: 3, join: 20, up: 6 };
+const WW_DOCK = { z: [12.3, 16.9], before: 8, after: 3, join: 75, up: 6 };
 function wwDockSpans(id) {
   const M = WW.dockBy || (WW.dockBy = new Map()); if (M.has(id)) return M.get(id); const P = WW.D && WW.D.plan, s = P && P.SCENES && P.SCENES.find(q => q.id === id), out = []; if (s && P.pieceAt && P.PIECES) { const N = P.PIECES.filter(n => { const q = P.pieceAt(n, id, 0), e = P.pieceAt(n, id, s.seconds); return q && e && Math.max(q.z, e.z) > WW_DOCK.z[0]; });
     for (let t = 0; N.length && t <= s.seconds; t += 0.5) if (N.some(n => { const a = P.pieceAt(n, id, t), b = P.pieceAt(n, id, t + 0.5); return a.z > WW_DOCK.z[0] && a.z < WW_DOCK.z[1] && Math.hypot(a.x - b.x, a.z - b.z) > 1e-3; })) { const q = out[out.length - 1]; if (q && t - q[1] < WW_DOCK.join) q[1] = t; else out.push([t, t]); } for (const q of out) { q[0] -= WW_DOCK.before; q[1] += WW_DOCK.after; } } M.set(id, out); return out;
