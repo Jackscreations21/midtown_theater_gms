@@ -19,17 +19,17 @@ export class Card {
   }
   fresh() { this.layout = Math.floor(Math.random() * 8); this.at = null; this.phase = -1; this.left = 0; this.gone = new Set(); this.key = ''; }
   // where the evening is with it: how many of Cass's four askings have been made by now
-  asked(t) { const c = this.c; return t < c.spell ? -1 : t < c.move2 - 6 ? 0 : t < c.move3 - 8 ? 1 : t < c.move4 - 12 ? 2 : 3; }
+  asked(t) { const c = this.c; return c.spell === undefined || t < c.spell ? -1 : t < c.move2 - 6 ? 0 : t < c.move3 - 8 ? 1 : t < c.move4 - 12 ? 2 : 3; }
   put(i) {
     if (!this.on || i < 0 || i > 8) return; if (this.phase < 0) { this.at = i; this.key = ''; return; }   // (any picture, and he may change his mind until she asks for the spelling)
     if (this.left < 1 || !legal(this.layout, this.at, this.gone).includes(i)) return; this.at = i; this.left--; this.key = '';
   }
   tick(P, uv = 0, here = true) {
-    const t = P - this.it.P, on = this.on = P >= 0 && t > 0 && t < this.it.len, D = this.D; if (P < 0 && this.was >= 0) { this.fresh(); this.back = false; } this.was = P; const show = here && (this.taken || (!this.pocket && P < this.it.P + this.c.spell)); if (this.el.hidden === show) this.el.hidden = !show; if (!show) return;
-    if (on && t < this.c.spell - .5 && this.phase >= 0) { this.phase = -1; this.gone.clear(); this.left = 0; this.key = ''; }   // (the number begun again)
+    const t = P - this.it.P, on = this.on = P >= 0 && t > 0 && t < this.it.len, D = this.D; if (P < 0 && this.was >= 0) { this.fresh(); this.back = false; } this.was = P; const show = here && (this.taken || (!this.pocket && P < this.it.P + (this.c.spell || 0))); if (this.el.hidden === show) this.el.hidden = !show; if (!show) return;
+    if (on && !(t >= this.c.spell - .5) && this.phase >= 0) { this.phase = -1; this.gone.clear(); this.left = 0; this.key = ''; }   // (the number begun again)
     if (on && this.at !== null) { const a = this.asked(t); if (this.phase < 0 && a >= 0) { this.phase = 0; this.left = NAMES[LAYOUTS[this.layout][this.at]].length; this.key = ''; } else if (this.phase >= 0 && this.phase < a && this.left === 0) { for (const g of GONE[this.phase]) this.gone.add(g); this.phase++; this.left = MOVES[this.phase]; this.key = ''; } }
     const lit = this.phase >= 0 && this.phase < 3 && this.left === 0 && on && t > this.c['off' + (this.phase + 1)] ? GONE[this.phase] : [], u = Math.round(uv * 40), key = [this.taken, this.back, this.at, this.phase, this.left, lit.length, u, on].join(); if (key === this.key) return; this.key = key;
-    const word = !this.taken ? 'Take one card. Any card.' : this.back ? (u > 8 ? 'Look at that.' : 'The plain side.') : !on ? (P < this.it.P ? 'Keep it. You will need it.' : 'Keep it all night.') : this.phase < 0 ? (this.at === null ? 'Put a finger on any picture.' : `Your finger is on the ${NAMES[LAYOUTS[this.layout][this.at]]}.`) : this.left ? `${this.phase === 0 ? 'Spell it: ' : ''}${this.left} move${this.left > 1 ? 's' : ''} left` : this.phase === 3 ? 'Stop there. Hold it up.' : 'Wait there.';
+    const word = !this.taken ? 'Take one card. Any card.' : this.back ? (u > 8 ? 'Look at that.' : 'The plain side.') : !on || this.c.spell === undefined ? (P < this.it.P ? 'Keep it. You will need it.' : 'Keep it all night.') : this.phase < 0 ? (this.at === null ? 'Put a finger on any picture.' : `Your finger is on the ${NAMES[LAYOUTS[this.layout][this.at]]}.`) : this.left ? `${this.phase === 0 ? 'Spell it: ' : ''}${this.left} move${this.left > 1 ? 's' : ''} left` : this.phase === 3 ? 'Stop there. Hold it up.' : 'Wait there.';
     this.say.textContent = word; this.cv.hidden = !this.taken; for (const [s, h] of [['.take', this.taken], ['.turn', !this.taken], ['.away', !this.taken]]) this.el.querySelector(s).hidden = h; if (this.taken) this.draw(lit, uv); void D;
   }
   draw(lit, uv) {

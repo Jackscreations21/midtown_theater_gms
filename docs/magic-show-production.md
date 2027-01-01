@@ -13,7 +13,7 @@ Code: `midtown.html`, banner **THE EIGHTH SHOW** (on the sixth's machinery), and
 
 ## The evening
 
-About 81 minutes: Act One 34, the interval 15, Act Two 32. Ids: `fa-preshow`, `fa-01`, `fa-01b` (the four introductions, two and a half minutes to `rush-intro`), `fa-02` to `fa-05`, `fa-splice`, `fa-06`, `fa-intermission`, `fa-07` to `fa-12`, `fa-bows`, `fa-after`.
+About 66 minutes: Act One 19, the interval 15, Act Two 32. Ids: `fa-preshow`, `fa-01`, `fa-01b` (the four introductions, two and a half minutes to `rush-intro`), `fa-02` to `fa-05`, `fa-splice`, `fa-06`, `fa-intermission`, `fa-07` to `fa-12`, `fa-bows`, `fa-after`.
 
 - **Before the show and in the interval**: the long quiet loop of "It's a Seal". Play waits up to a bar, and it goes over into the original on a bar line; Act One's opening is set to that recording.
 - **Act Two**: the loop stops on a bar line, five seconds of sparks up both sides of the arch and across it, everything goes out, and one second later "Circus" starts.
@@ -42,7 +42,7 @@ A number whose music was made for it has its beat in `TEMPO`, and the lamps that
 
 ## The audience's card (`card.js`)
 
-Before the show, and until Cass asks for the first moves, *Take a card* stands in the corner of the picture. The player puts a finger on any picture and makes his own moves (click, or the arrow keys); the card only knows what a
+Before the show *Take a card* stands in the corner of the picture. The player puts a finger on any picture and makes his own moves (click, or the arrow keys); the card only knows what a
 legal move is, and never helps. It can be turned over, or put in the pocket. The check plays 28,800 different ways through it.
 
 ## The music under the show (`underscore.js`)
@@ -85,6 +85,11 @@ Fourteen of the company sit in the house, each in a real seat of the hall's (`ww
 ## Doors
 
 The hall's own doors open for the company as they come to them and shut behind them (`wwDoors`). `await MIDTOWN.fifthAce.ways()` walks every step they take away from the stage against the hall's walls, doors and floors, and lists what is wrong.
+
+## Putting it on
+
+Put on at once, it comes in behind a card ("Putting on Now You See Me Live…"), which carries on from the crossing's own. Its evening is written, its people are made, and every number is drawn once (`wwOnceThrough`, over `visit.full`), so that nothing is made
+for the first time while it plays. `MIDTOWN.fifthAce.state.phase` says `on` when the card is gone. **Add every new number's moments to `visit.full`.** The dock's door opens by itself for whatever the plan sends through it (`wwDockSpans`).
 
 ## Nothing else is built while it plays
 
