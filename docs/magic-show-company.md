@@ -47,7 +47,7 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | F3 | nobody on a table, in a gate's lane or within 33 cm of anybody: twelve nights before the doors, and a full foyer of 900 on paper |
 | F5 | before the doors every table is full, the boxes away, the doors shut and everybody in their places; in the full foyer every later round is finished |
 | R4 | nobody stands or walks in anybody else: in view never nearer than 24 cm middle to middle; out of view never for 1.5 s (a brush in passing in a wing is not counted, and there are some) |
-| R2 | nobody on the forestage is ever lower than the stage |
+| R2 | the orchestra lift is at the seating level: whoever is over it walks on it or on the hall's stair, and through nobody's chair |
 | P1 | every object, 30 times a second at every handing over, under 6 m/s |
 | P7 | no hand or head goes faster than 9 m/s, seen from the body, at any moment a gesture or a reach begins or ends |
 | I1 | the tree is one mesh with the same parts all through, and nothing of it below the rim is ever outside the pot |
