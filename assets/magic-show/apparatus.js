@@ -1,6 +1,6 @@
 /* THE MAGIC SHOW: THE NEW PIECES  (assets/magic-show/apparatus.js)  BUILDERS ONLY. What apparatus-plan.js says is where; this is what each one is. Design frame, as pieces.js: X right, Y up, a piece's front +Z.
    Each is { group, set({ parts }) }; nothing here has a clock. burn(k): its own bulbs, at the last moment before the lamps are written, so that no look or light plot has to know of them; k 0 in a blackout. */
-import { D2R } from './plan.js'; import { pip as pip0 } from './cards.js'; import { emblem } from './foyer.js';
+import { D2R } from './plan.js'; import { pip as pip0 } from './cards.js'; import { emblem } from './foyer.js'; import { buildPlane } from './plane.js'; import { GONE } from './apparatus-plan.js';
 /* these are a metre and more across, so the spade is drawn with a pen (cards.js fills its own in squares, which nobody sees at the size of a hand) */
 const pip = (g, s, x, y, r) => { if (s) return pip0(g, s, x, y, r); g.beginPath(); g.moveTo(x, y - r); g.bezierCurveTo(x + r * .12, y - r * .62, x + r * .92, y - r * .22, x + r * .84, y + r * .24); g.bezierCurveTo(x + r * .76, y + r * .66, x + r * .20, y + r * .62, x + r * .07, y + r * .30); g.quadraticCurveTo(x + r * .10, y + r * .80, x + r * .36, y + r); g.lineTo(x - r * .36, y + r); g.quadraticCurveTo(x - r * .10, y + r * .80, x - r * .07, y + r * .30); g.bezierCurveTo(x - r * .20, y + r * .62, x - r * .76, y + r * .66, x - r * .84, y + r * .24); g.bezierCurveTo(x - r * .92, y - r * .22, x - r * .12, y - r * .62, x, y - r); g.fill(); };
 const PI = Math.PI, hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5; return s - Math.floor(s); };
@@ -14,7 +14,7 @@ export function buildApparatus(K, root) {
   const print = (i, w, h) => { const g = new THREE.PlaneGeometry(w, h), u = g.attributes.uv; for (let k = 0; k < u.count; k++) u.setXY(k, (i % 4 + .003 + u.getX(k) * .994) / 4, 1 - (Math.floor(i / 4) + .003 + (1 - u.getY(k)) * .994) / 3); return g; };
 
   /* ================================================================ THE ROUNDABOUT: the front of one, on a low truck. Four horses on an endless chain go round behind its painted middle and come out again at the other side */
-  make('carousel', p => {
+  if (GONE.has('carousel')) { const g = new THREE.Group(); g.visible = false; g.name = 'carousel'; root.add(g); out.carousel = { group: g, set() {}, burn() {}, bulbs: [] }; } else make('carousel', p => {
     const DK = .45, UP = 1.69, HW = 1.80, PX = 1.36, PZ = -.09, PB = .54, edge = (o = 0) => { const l = [[-HW - o, -.73 - o], [-HW - o, -.10]]; for (let i = 1; i < 24; i++) { const a = PI - i / 24 * PI; l.push([(HW + o) * Math.cos(a), -.10 + (.83 + o) * Math.sin(a)]); } l.push([HW + o, -.10], [HW + o, -.73 - o]); return l; }, E = edge();
     { const s = new THREE.Shape(E.map(([x, z]) => new THREE.Vector2(x, -z))), g = new THREE.ExtrudeGeometry(s, { depth: .035, bevelEnabled: false }); g.rotateX(-PI / 2); p.add('gloss', g, 0x4a2a16, 0, DK - .035, 0); }
     /* the skirt of the truck: panels between brass beads, right down to the deck */
@@ -154,5 +154,6 @@ export function buildApparatus(K, root) {
     const leaves = [-1, 1].map(s => { const g = new THREE.Group(); g.position.set(0, HT, s * d); body.group.add(g); sub(p, id + ' lid', q => { q.add('gloss', box(W - .004, .020, d - .002), VIO, 0, .010, -s * (d / 2)).add('soft', box(W - .04, .003, d - .02), 0x070509, 0, -.001, -s * d / 2); for (const z of [.012, d - .012]) q.add('metal', box(W, .010, .020), BRASS, 0, .024, -s * z); for (const x of [-w + .012, 0, w - .012]) q.add('metal', box(.020, .010, d), BRASS, x, .024, -s * d / 2); q.add('metal', new THREE.SphereGeometry(.014, 6, 5), 0xf0cc7c, 0, .036, -s * (d - .035)); }, g); return { g, s }; });
     return { set(s) { const { lid = 0, stock = 0, bare = 0 } = s.parts; skirt.group.visible = !bare; high.group.position.y = .17 * stock; for (const l of leaves) l.g.rotation.x = l.s * lid * 1.85; } }; });
   halfT('halfA', -1); halfT('halfB', 1);
+  buildPlane(K, make, sub);
   return out;
 }

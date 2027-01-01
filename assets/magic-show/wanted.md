@@ -127,6 +127,20 @@ Built, and in nothing yet. To bring one in: put its name in `IN` and write its m
 
 It is now one mast 0.12 wide on two low runners. At rest (45, 170 and 205 s) it differs from what is behind it by 2 to 7 of 255, always darker, never lighter: an eye does not find that. While somebody lies on it (70 to 140 s) there are points up to 28 of 255 and beyond that close to the lit body and the table, as there were with the Black in. The deck behind is what shows it, most from S10 and S1: the darker, the better. The unlit lenses of the eye and the trusses are grey against the black in that scene, and want to be dark.
 
+## The great piece of the introductions (plane.js; `PLANE` in apparatus-plan.js)
+
+- **`plane`** [x, z]: the front of the propeller's boss; all the rest is upstage of it. Waits at (0, 12.0), out at (0, 6.5). Span 8.9, 2.72 high, 6.57 long, the back edge of the wings 1.8 behind the propeller, wheels 1.70 apart. Turning, the propeller's lower blade comes 0.18 further forward than the boss.
+- **Tracks:** `.prop` turns (the blades blur by themselves from about 3 turns a second and are gone at 5); `.lamps`; `.fold` 1 = 4.0 wide, for which it needs 10 s and nobody within 4 m of a wing tip; `.smoke` 0 to 1 once through, 3 s; `.up` 1 = hung 3.05 m over the dock's floor.
+- **The cockpit** is 2.05 to 2.72 behind the propeller, 0.8 wide, its floor about 0.6 over the deck: whoever stands in it has his head at about 2.4. A step for the foot is on the picture's right side of the body.
+- **`back.low`**: the lower middle of the full black, x -4.9 to 4.9, 3.4 high. Cut out of the same cloth, pleat by pleat, so there is no joint to find. 0 to 1 in 0.6 s (`line`, its own ease is in it).
+- **`dock.mask`** (1 from the start of the evening, 0 from fa-02): a black tunnel in the dock, x -1.67 to 1.67, z 13.9 to 19.3, and black across the rest of the door. Down whenever `back.low` is up; up before the wings fold and before anything else goes through the door. Blacks on the back wall either side stay.
+- **In `plan.js` now, to be changed as you stage it:** whipped up at `appear`, out in 5 s, back from `cloth` + 10 to + 19, `back.low` down at `cloth` + 20; then in the first 32 s of fa-02, behind the full black, folded, rolled in and hung over the middle of the dock. Three hands for the taxi, four for the stowing. Everything else goes its ways under it.
+- **Between numbers 8 and 9:** down in 11.5 s, out through the door in 6, spread in 10: 29 s in all with four hands, the eye cloth in and `dock.mask` 0 until the tail is through the door, then 1. The middle of the dock, x -2.1 to 2.1 and z 15.9 to 22.6, must be empty while it comes down.
+- **The dock plan:** the roundabout is out of it. `houseL` (3.60, 20.50); the lane is at z 23.60: cannon (-1.37, yaw 0, no turning any more), target (-3.30), halves (-5.05, -6.35), time machine (2.60, 4.30).
+- **The roundabout** is in `GONE`: it has its tracks, so that the company's files still run, but it is not built or drawn. Its two riders sit on nothing until they are staged anew. Then take it out of `IN`.
+- **The low step under the eye is gone.**
+- **For the engine:** from before the doors until 21 s into fa-02 the dock's door is open and the house's own black out, and the dock's shutter must really be up, not only the door counted as open: shut, it is a pale square straight behind the piece. No light in the strip behind the black (the house has two low lamps there, at x 2 and -2, z 12.6): out. On it: white and warm from the front, for blue light turns its cream and yellow blue and green. The plot has to leave `plane lamps` alone: they burn by the track.
+
 ## The ushers and the card tables: what the engine must do
 
 Three ushers (`h1`, `h2`, `h3`) fill the six tables before the doors, go round again when one runs low, and look round in the interval. They run on a clock of their own, because the stage's goes round and round until Play.

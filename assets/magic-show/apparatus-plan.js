@@ -1,9 +1,11 @@
 /* THE MAGIC SHOW: THE NEW PIECES, WHERE THEY ARE  (assets/magic-show/apparatus-plan.js)  BUILDERS ONLY. Pure data, in plan.js's contract frame; plan.js takes it in.
    A piece is in the evening only when its name is in IN: until then it is built, stands nowhere, and costs nothing. To bring one in: add its name to IN and write its moves in TRACKS, as plan.js writes
    its own ([first value, [scene, from, to, value, ease, corners between]…]; scenes without their `fa-`). home: where it waits. Every other track is 0 to 1, for you to time. */
-export const IN = new Set(['carousel', 'houseL', 'houseR', 'boothA', 'boothB', 'halfA', 'halfB', 'cannon', 'target', 'timeL', 'timeR']);
+export const IN = new Set(['carousel', 'houseL', 'houseR', 'boothA', 'boothB', 'halfA', 'halfB', 'cannon', 'target', 'timeL', 'timeR', 'plane']);
+/* struck from the show: it still has its tracks, so that nothing that asks for it falls over, but it is not built, drawn, checked or kept in the dock. Take it out of IN when nobody asks any more */
+export const GONE = new Set(['carousel']);
 /* THE SCENE DOCK, behind the back wall: through the roller door (x -3.5 to 3.5, z 13.85 to 15.62), whose floor is 4 cm over the deck. Where each thing stands there, clear of what the hall keeps in it */
-export const DOCK = { door: { x: [-3.5, 3.5], z: [13.85, 15.62] }, lip: .043, /* what the other production keeps there, as measured */ kept: [-4.45, -2.35, 18.05, 21.05], carousel: [2.60, 20.50], houseL: [2.20, 18.55], houseR: [3.78, 18.55], boothB: [3.62, 16.58], boothA: [-3.60, 16.75], timeL: [2.60, 23.40], timeR: [4.30, 23.40], cannon: [-.85, 21.40, -90], target: [-3.00, 23.40], halfA: [-4.90, 23.40], halfB: [-6.30, 23.40] };
+export const DOCK = { door: { x: [-3.5, 3.5], z: [13.85, 15.62] }, lip: .043, /* what the other production keeps there, as measured */ kept: [-4.45, -2.35, 18.05, 21.05], houseL: [3.60, 20.50], houseR: [3.78, 18.55], boothB: [3.62, 16.58], boothA: [-3.60, 16.75], timeL: [2.60, 23.60], timeR: [4.30, 23.60], cannon: [-1.37, 23.60], target: [-3.30, 23.60], halfA: [-5.05, 23.60], halfB: [-6.35, 23.60] };
 const ramp = z => { const u = Math.min(1, Math.max(0, (z - 13.95) / .6)); return DOCK.lip * u * u * (3 - 2 * u); };
 export const NEW = {
   /* the front of a roundabout, two seats on it at x -0.95 and 0.95, its floor 0.45 up. top: the canopy, 2.22 high at 0, 3.90 at 1 (0.8 s). cover: the black over it, on at 0, gone to the loft at 1 (0.6 s).
@@ -25,6 +27,9 @@ export const NEW = {
   /* the two half-tables, end to end: halfA stage right's, openings for a head and two hands at its outer end; halfB stage left's, for two feet. lid: both leaves open; stock: the upper board of the end lifted 0.17; bare: 1 takes the
      short velvet skirt off, so that only the thin edge shows, and the black well under it */
   halfA: { home: DOCK.halfA, meet: [.575, 5.0], foot: [1.17, .74, 1.46, 1], vmax: 1.4, tall: 1.46, parts: ['lid', 'stock', 'bare'] }, halfB: { home: DOCK.halfB, meet: [-.575, 5.0], foot: [1.17, .74, 1.46, 1], vmax: 1.4, tall: 1.46, parts: ['lid', 'stock', 'bare'] },
+  /* the great piece of the introductions (plane.js). Its own middle is under the front of its propeller, and the rest of it is upstage of that: mid. prop: turns; lamps; fold: 1, the wings back along the body, 4.0 wide;
+     smoke: 0 to 1 once through, 3 s; up: 1, hung 3.05 m over the dock's floor. foldFoot: its footprint folded */
+  plane: { home: [0, 12.0], meet: [0, 6.5], mid: [0, 3.3], foot: [8.96, 6.62, 2.75, 3], foldFoot: [4.05, 6.62], vmax: 1.6, tall: 2.75, parts: ['prop', 'lamps', 'fold', 'smoke', 'up'] },
 };
 /* where the cannon's muzzle is, and which way it points: q as pieceAt gives it */
 export const muzzleOf = q => { const a = (q.yaw || 0) * Math.PI / 180, T = (q.parts.tilt || 0) * 35 * Math.PI / 180, u = 2.15 - .16 * (q.parts.run || 0), d = [Math.cos(a) * Math.cos(T), Math.sin(T), -Math.sin(a) * Math.cos(T)]; return { at: [q.x + d[0] * u, 1.25 + d[1] * u, q.z + d[2] * u], dir: d }; };
@@ -34,7 +39,7 @@ export const muzzleOf = q => { const a = (q.yaw || 0) * Math.PI / 180, T = (q.pa
 export const TRACKS = { 'chest.floor': [0], 'chestStand.shelf': [0] };
 for (const [id, p] of Object.entries(NEW)) { TRACKS[id] = [p.home]; for (const k of p.parts) TRACKS[(p.share || id) + '.' + k] = [0]; }
 export const NEW_PIECE = Object.fromEntries(Object.entries(NEW).filter(([id]) => IN.has(id)).map(([id, p]) => [id, g => { const q = g(id); return { x: q[0], y: ramp(q[1]), z: q[1], yaw: q[2] || 0, parts: Object.fromEntries(p.parts.map(k => [k, g((p.share || id) + '.' + k)])) }; }]));
-export const NEW_MID = { cannon: NEW.cannon.mid };
+export const NEW_MID = { cannon: NEW.cannon.mid, plane: NEW.plane.mid };
 const pick = k => Object.fromEntries(Object.entries(NEW).filter(([id]) => IN.has(id)).map(([id, p]) => [id, p[k]]));
 export const NEW_VMAX = pick('vmax'), NEW_FOOT = pick('foot'), NEW_TALL = pick('tall');
 /* where somebody can be inside one: boxes in its own frame, as VOLUMES */
@@ -45,23 +50,30 @@ export const NEW_VOLUMES = { 'seat, stage left': { piece: 'carousel', box: [-1.2
    end 0.6 m, for the one corner the roundabout goes round. `rig.load` lifts the two hung trusses 0.6 more, so that the time machine (2.72) goes under them. hands: how many push */
 const SLIT = [[6.5, 8.62], [6.5, 10.65], [7.3, 10.65], [7.3, 12.85], [0, 12.85]], BACK = l => [...l].reverse();
 export const STRIKE = {
-  carousel: { hands: 4, seg: ['intermission', 16, 44, DOCK.carousel, 'roll', [[-11.75, 10.65], [-11.75, 12.85], [0, 12.85], [0, 18.2]]] },
+  carousel: { hands: 4, seg: ['intermission', 16, 44, [2.60, 20.50], 'roll', [[-11.75, 10.65], [-11.75, 12.85], [0, 12.85], [0, 18.2]]] },
   /* (the house halves and the cabinets go in the evening's own tracks, plan.js) */
   'back.end': { hands: 1, seg: ['intermission', 14, 17, 1, 'move'], back: ['intermission', 46, 49, 0, 'move'] }, 'back.slit': { hands: 1, seg: ['intermission', 55, 57, 1, 'move'], back: ['intermission', 92, 94, 0, 'move'] },
 };
 /* the cabinets wait in the dock: [seconds it takes, the corners], to their places and the same way back */
 export const BRING = { boothA: { hands: 2, seconds: 30, from: DOCK.boothA, to: [-4.5, 6.4], via: [[-1.2, 15.6], [0, 12.85], ...BACK(SLIT).slice(1), [6.5, 7.2], [3.2, 6.4]] }, boothB: { hands: 2, seconds: 24, from: DOCK.boothB, to: [4.75, 8.85], via: [[1.5, 16.2], [0, 14.6], [0, 12.85], ...BACK(SLIT).slice(1)] },
   /* the time machine: out of the dock to the third bay stage right, once the house halves have gone from there (`rig.load` at 1 both times it goes under the trusses: here, and from the bay to its place) */
-  timeL: { hands: 2, seconds: 42, from: DOCK.timeL, to: [12.45, 8.62], via: [[-.6, 23.4], [-.6, 18.0], [0, 17.0], [0, 12.85], ...BACK(SLIT).slice(1)], on: { seconds: 16, to: [-.75, 6.4], via: [[6.5, 8.62], [6.5, 6.4]] } }, timeR: { hands: 2, seconds: 41, from: DOCK.timeR, to: [10.75, 8.62], via: [[-.6, 23.4], [-.6, 18.0], [0, 17.0], [0, 12.85], ...BACK(SLIT).slice(1)], on: { seconds: 13, to: [.75, 6.4], via: [[6.5, 8.62], [6.5, 6.4]] } },
+  timeL: { hands: 2, seconds: 42, from: DOCK.timeL, to: [12.45, 8.62], via: [[-.6, 23.6], [-.6, 18.0], [0, 17.0], [0, 12.85], ...BACK(SLIT).slice(1)], on: { seconds: 16, to: [-.75, 6.4], via: [[6.5, 8.62], [6.5, 6.4]] } }, timeR: { hands: 2, seconds: 41, from: DOCK.timeR, to: [10.75, 8.62], via: [[-.6, 23.6], [-.6, 18.0], [0, 17.0], [0, 12.85], ...BACK(SLIT).slice(1)], on: { seconds: 13, to: [.75, 6.4], via: [[6.5, 8.62], [6.5, 6.4]] } },
   /* THE THREE FOR THE SECOND ACT, in the interval once the strike is over, one behind another as they stand in the lane, so in this order. at: the second of the interval each starts. to: where it waits; on: from there to
      its place, before the house or behind a cloth. The cannon and the tables go the roundabout's way, with `back.end` at 1 from 205 to 286; the target, 2.14 wide, goes through the slit with `back.slit` at 1.15 and
-     `rig.load` at 1, both from 230 to 260, for it is as high as the time machine is. (The cannon cannot go through the slit: end on, it would stand across the line of the legs. It stands in the dock with its mouth
-     upstage, yaw -90, and is turned to yaw 0 inside the door.) */
-  cannon: { hands: 3, at: 200, seconds: 42, from: DOCK.cannon, to: [-11.85, 8.62], via: [[-.9, 18.0, -90], [-.9, 15.2, 0], [-.9, 12.85], [-12.67, 12.85], [-12.67, 10.65], [-6.5, 10.65], [-6.5, 8.62]], on: { seconds: 13, to: [0, 6.4], via: [[-6.5, 8.62], [-3.2, 7.2]] } },
-  target: { hands: 2, at: 220, seconds: 38, slit: 1.15, load: 1, from: DOCK.target, to: [12.55, 8.62], via: [[-.85, 23.4], [-.85, 18.4], [0, 17.2], [0, 12.85], [7.3, 12.85], [7.3, 10.68], [6.2, 10.68], [6.2, 8.62]], on: { seconds: 9, to: [4.75, 8.85], via: [[6.2, 8.62]] } },
-  halfA: { hands: 1, at: 246, seconds: 30, from: DOCK.halfA, to: [-10.60, 10.65], via: [[-.85, 23.4], [-.85, 18.4], [0, 17.2], [0, 12.85], [-10.6, 12.85]], on: { seconds: 15, to: [.575, 5.0], via: [[-6.4, 10.65], [-6.4, 8.0]] } },
-  halfB: { hands: 1, at: 249, seconds: 33, from: DOCK.halfB, to: [-12.00, 10.65], via: [[-.85, 23.4], [-.85, 18.4], [0, 17.2], [0, 12.85], [-12.0, 12.85]], on: { seconds: 15, to: [-.575, 5.0], via: [[-6.4, 10.65], [-6.4, 8.0]] } },
+     `rig.load` at 1, both from 230 to 260, for it is as high as the time machine is. (The cannon cannot go through the slit: end on, it would stand across the line of the legs. It stands in the lane
+     as it is used, yaw 0.) */
+  cannon: { hands: 3, at: 200, seconds: 42, from: DOCK.cannon, to: [-11.85, 8.62], via: [[-.57, 23.6], [-.57, 15.2], [-.57, 12.85], [-12.67, 12.85], [-12.67, 10.65], [-6.5, 10.65], [-6.5, 8.62]], on: { seconds: 13, to: [0, 6.4], via: [[-6.5, 8.62], [-3.2, 7.2]] } },
+  target: { hands: 2, at: 220, seconds: 38, slit: 1.15, load: 1, from: DOCK.target, to: [12.55, 8.62], via: [[-.85, 23.6], [-.85, 18.4], [0, 17.2], [0, 12.85], [7.3, 12.85], [7.3, 10.68], [6.2, 10.68], [6.2, 8.62]], on: { seconds: 9, to: [4.75, 8.85], via: [[6.2, 8.62]] } },
+  halfA: { hands: 1, at: 246, seconds: 30, from: DOCK.halfA, to: [-10.60, 10.65], via: [[-.85, 23.6], [-.85, 18.4], [0, 17.2], [0, 12.85], [-10.6, 12.85]], on: { seconds: 15, to: [.575, 5.0], via: [[-6.4, 10.65], [-6.4, 8.0]] } },
+  halfB: { hands: 1, at: 249, seconds: 33, from: DOCK.halfB, to: [-12.00, 10.65], via: [[-.85, 23.6], [-.85, 18.4], [0, 17.2], [0, 12.85], [-12.0, 12.85]], on: { seconds: 15, to: [-.575, 5.0], via: [[-6.4, 10.65], [-6.4, 8.0]] } },
   /* the time machine straight from the dock to its place, while the eye cloth is in: stage left's half first, the other 8 s behind it; `back.slit` and `rig.load` at 1. Back the same way. For these two alone the dock's
      door is open during a number */
-  straight: { timeL: { hands: 2, after: 0, seconds: 46, from: DOCK.timeL, to: [-.75, 6.4], via: [[-.6, 23.4], [-.6, 18.0], [0, 17.0], [0, 12.85], ...BACK(SLIT).slice(1), [6.5, 6.4]] }, timeR: { hands: 2, after: 8, seconds: 45, from: DOCK.timeR, to: [.75, 6.4], via: [[-.6, 23.4], [-.6, 18.0], [0, 17.0], [0, 12.85], ...BACK(SLIT).slice(1), [6.5, 6.4]] } } };
-for (const k of ['back.end', 'back.slit', 'rig.load']) TRACKS[k] = [0];
+  straight: { timeL: { hands: 2, after: 0, seconds: 46, from: DOCK.timeL, to: [-.75, 6.4], via: [[-.6, 23.6], [-.6, 18.0], [0, 17.0], [0, 12.85], ...BACK(SLIT).slice(1), [6.5, 6.4]] }, timeR: { hands: 2, after: 8, seconds: 45, from: DOCK.timeR, to: [.75, 6.4], via: [[-.6, 23.6], [-.6, 18.0], [0, 17.0], [0, 12.85], ...BACK(SLIT).slice(1), [6.5, 6.4]] } } };
+for (const k of ['back.end', 'back.slit', 'rig.load', 'back.low']) TRACKS[k] = [0];
+/* back.low: the lower part of the full black, x -4.9 to 4.9 and 3.4 high, a cloth of its own: 1, whipped up behind the rest (0.6 s). dock.mask: the black tunnel inside the dock's door and the black across the door,
+   1 down. It has to be down whenever back.low is not at 0, and up before anything else goes through the door */
+TRACKS['dock.mask'] = [1, ['02', 0, 3, 0, 'move']];
+/* THE GREAT PIECE, offered: seconds of fa-01b (and of fa-02, which follows it with no gap). `back.low` up from 100.0 to 100.6; out from 100.6 to 105.6, back behind the eye cloth from 134 to 143, three at the tail; `back.low`
+   down from 144 to 144.6. Then, behind the full black and in the dark: the tunnel up, the wings folded, in through the door, hung up on two hoists over the middle of the dock, under which everything else goes its ways.
+   down: the same backwards, when it is wanted between numbers 8 and 9 (the eye cloth in, `back.low` 1, `dock.mask` 0, then 1 once the tail is through) */
+export const PLANE = { hang: [0, 15.95], out: { from: [0, 12.0], to: [0, 6.5], seconds: 5, hands: 3 }, home: { from: [0, 6.5], to: [0, 12.0], seconds: 9, hands: 3 }, stow: { hands: 4, fold: ['02', 3.5, 13.5], roll: ['02', 14, 20], hoist: ['02', 20.5, 32], door: 21 }, down: { hands: 4, hoist: 11.5, roll: 6, spread: 10, seconds: 29 } };
