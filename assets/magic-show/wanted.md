@@ -81,8 +81,8 @@ Built, and in nothing yet. To bring one in: put its name in `IN` and write its m
 | id | tracks | size (x, z, y) | stands |
 |---|---|---|---|
 | `carousel` | `.top` (0.8 s), `.cover` (0.6 s; 1 = gone), `.turn`; its bulbs burn from the moment the cover goes (`parts.lamps` to hold them) | 3.8 × 1.6; 2.24 high under its cover, 3.90 with its top up; floor 0.45, seats 0.91 at x ±0.95 | home (-11.6, 10.65) |
-| `houseL`, `houseR` | `.seat`, `.fall` (0.7 s, `fall`) | 1.35 × 1.6, 2.1 each | shut at (-0.675, 6.4) and (0.675, 6.4); home (8.42, 8.62) and (9.88, 8.62) |
-| `boothA`, `boothB` | `.seat`, `.open` (0.4 s), `.lamps` | 1.05 × 1.05 on a step 1.66 × 1.66 × 0.12, 2.2 over all | (-4.5, 6.4) and (4.75, 8.85); home (11.50, 8.62) and (13.25, 8.62) |
+| `houseL`, `houseR` | `.seat`, `.fall` (0.7 s, `fall`) | 1.35 × 1.6, 2.1 each | shut at (-0.675, 6.4) and (0.675, 6.4); home (10.70, 8.62) and (12.15, 8.62) |
+| `boothA`, `boothB` | `.seat`, `.open` (0.4 s), `.lamps` | 1.05 × 1.05 on a step 1.66 × 1.66 × 0.12, 2.2 over all | (-4.5, 6.4) and (4.75, 8.85); they wait in the scene dock |
 
 - **`seat`** lets a piece down off its castors: 1 before anything opens under it. 0.3 s is plenty. Until then there is a gap of about a centimetre at the deck.
 - **The house, fallen,** lies from x -3.45 to 3.45 and z 3.5 to 9.3, 9 cm high, its card backs up: nobody and nothing may stand there.
@@ -91,6 +91,41 @@ Built, and in nothing yet. To bring one in: put its name in `IN` and write its m
 - **The mid stage Black is for fa-07 only**: that is a change to `BD.y` in `plan.js`, not made here.
 - **`frame.small`** (0 to 1): a plate in the floor of the frame that drops and slides in under the rest. Its hole is 0.7 square set cornerwise, as the small platform is, and lies over (0, 6.4) when the frame stands at x 1.85. Not together with `frame.panel`: they stow in the same place.
 - **The blades** are cards drawn long, ace to ten, 0.09 wide as before, for the slots are 0.10. A card of true proportions as long would be 0.68 wide and want slots to match.
+
+## Apparatus, batch 2 (apparatus.js, pieces.js, apparatus-plan.js)
+
+- **`boothA.ledge`** (0 folded, 1 level): a plate on its back wall, 0.90 by 0.22, 0.12 up. Both booths have a rail 1.25 up along the back and both sides. From the ledge's edge to the ladder is 0.77 m in a straight line, 0.63 across and 0.44 down: a long stride, holding the side rail.
+- **`chest.floor`** (1 = its two leaves stood up inside it) and **`chestStand.shelf`**: to 0.2 the top of the stand opens under the chest, from there to 1 the shelf rises 0.30 (`sets.pieces.chestStand.shelfAt(u)` is its height over the deck, 0.70 to 1.00). What lies on it: 0.30 by 0.20 and 0.12 high. `floor` must be 1 before `shelf` passes 0.3. The apron of the stand is 8 cm deeper than it was; the rest of its outside is as it was.
+- **The time machine** is two pieces, `timeL` and `timeR` (stage left's half has the dial), that meet at x -0.75 and 0.75, z 6.4. They share four tracks: `time.shut` (0.5 s), `time.ring` (times round, for the outer ring; the inner goes the other way), `time.lamps`, `time.seat`. Floor open 2.6 by 1.4, step 0.12, clear height 2.05. Front and both sides shut; the back is glass, and no seat has a line to it. Sparks on its crown: `sets.sparks('crown', t)` or `C1` to `C4`, for when it stands over the first trap.
+- **`back.slit`** parts the full black at x 7.3, from 6.3 to 8.3. **`back.end`** draws its stage left end in 0.6 m. **`rig.load`** lifts the two hung trusses 0.6 more.
+- **The dock:** `STRIKE` and `BRING` in `apparatus-plan.js` have every way, its time and its hands, and the set's check walks them. All of it behind a front cloth. Nothing of it is in the evening yet.
+- **For the engine: the dock's door.** `vwStore.api.setDoor(k)` up (and the house's own black, `WW.back`, out) while anything goes through, as `wwDock` does for Wrong Way: a visiting show does not get that now. The dock's floor is 4 cm over the deck; the pieces' own y takes it.
+
+### The three pieces of the new numbers 8 and 9 (built, in nothing yet)
+
+- **`cannon`**: stands by its breech. `.tilt` 0 to 1 is 0 to 35 degrees, `.run` springs the barrel back 0.16, `.lamps` the bulbs round its mouth, `.seat`. Place (0, 6.4). Its barrel lies 1.25 up, 0.90 clear under the bore. At yaw 0 its mouth is to +x; `muzzleOf(pieceAt(...))` in `apparatus-plan.js` gives the mouth's place and the way it points. Yaw 27 points it at the target's place. Its footprint is not round its origin: `NEW.cannon.mid` is the middle of it, 0.77 toward the mouth, 3.00 by 1.50, 1.75 high. The set's own collision row does not know `mid` yet, because the piece is not in the evening: say when it goes in.
+  The barrel is open from end to end, 0.70 across. The box of the carriage is open 1.14 by 1.00 inside; the opening in the barrel over it is 0.89 long and 0.61 wide. Level, the way down is straight under the breech. Raised, the breech's back end swings into it: 0.10 to 0.38 m toward the mouth is clear. So: level again, or come down on the mouth's side.
+- **`target`**: `.burst` (0.3 s) tears the paper from the middle outwards, `.lamps`, `.seat`. Over the third trap, (4.75, 8.85). Inside, the floor is open 1.16 by 0.90. The rim's lowest point is 0.24 up: a step over it.
+- **`halfA`** (stage right, a head and two hands) and **`halfB`** (stage left, two feet): `.lid`, `.stock` (the end's upper board up 0.17), `.bare` (1 = without the velvet skirt). End to end at x 0.575 and -0.575. Top of the table 0.72, of the box 1.34.
+  **They fit.** Measured with the bodies of 1.70 m and 1.68 m in the built boxes, every point of them: nothing goes through a side, the lid, the well or the end boards by more than 5 mm. The first takes 0.96 of the 1.13 m of length and comes up to 1.12; the second takes 0.87 and comes up to 1.26, 7 cm under the lid. The two poses are `POSES` in `fold.js`, `fold(body, M, pose)` sets them, `inBox(piece, end)` says where the body goes.
+  Without the skirt the black well is seen from every seat but S8 whenever the deck behind is lit (up to 179 of 255 in `routine`, 58 in `curtain`). With it, nothing of the well is seen. So the skirt is on unless you ask.
+- **From the dock in the interval**, once Act One's strike is over (`BRING`, seconds of the interval; the set's check walks all of it):
+
+  | piece | hands | goes | way | waits at | from there to its place |
+  |---|---|---|---|---|---|
+  | `cannon` | 3 | 200 to 242 | round the stage left end of the black | (-11.85, 8.62), yaw 0 | 13 s |
+  | `target` | 2 | 220 to 258 | through the slit | (12.55, 8.62) | 9 s |
+  | `halfA` | 1 | 246 to 276 | as the cannon | (-10.60, 10.65) | 15 s |
+  | `halfB` | 1 | 249 to 282 | as the cannon | (-12.00, 10.65) | 15 s |
+
+  `back.end` at 1 from 205 to 286, `back.slit` at 1.15 and `rig.load` at 1 from 230 to 260, the dock's door open from 198 to 275, the eye cloth in to 300. Three things are not as asked: the cannon cannot go through the slit (end on it would stand across the line of the legs); it waits 0.6 m further off than (-11.25, 8.62), where its mouth would be seen from S2, S4 and S6, so the lifter, turned, must stand at x -13.1 and no nearer; and the target waits at 12.55, for at 12.9 it is over the stair's hole.
+- **The time machine straight to its place** (`BRING.straight`): `timeL` 46 s, `timeR` 8 s behind it and 45 s, 2 hands each, 53 s in all, `back.slit` and `rig.load` at 1, the dock's door open. The same way back.
+- **The dock again.** The other production keeps a low thing at x -4.4 to -2.4, z 18.1 to 21.0 (`DOCK.kept`), which the ways of batch 2 went over. `houseL` therefore stands at (2.20, 18.55) now, and the time machine at (2.60, 23.40) and (4.30, 23.40). `plan.js` has `houseL`'s new corner.
+- **What is drawn:** a piece past z 11.5, or upstage of the eye cloth for as long as it is in view only then, is not drawn unless `backstage`. `backstage` has to be true for a camera in the dock too; the page sets it from z 0.4 upstage, so it is.
+
+### The lifter with the mid stage Black out (fa-04, the real page, main's light)
+
+It is now one mast 0.12 wide on two low runners. At rest (45, 170 and 205 s) it differs from what is behind it by 2 to 7 of 255, always darker, never lighter: an eye does not find that. While somebody lies on it (70 to 140 s) there are points up to 28 of 255 and beyond that close to the lit body and the table, as there were with the Black in. The deck behind is what shows it, most from S10 and S1: the darker, the better. The unlit lenses of the eye and the trusses are grey against the black in that scene, and want to be dark.
 
 ## The ushers and the card tables: what the engine must do
 
@@ -103,6 +138,32 @@ Three ushers (`h1`, `h2`, `h3`) fill the six tables before the doors, go round a
 - **Waiting places:** leave out every one for which `keep(x, z)` of `foh.js` is true: the strip along each table, a lane in to it, and the cupboard.
 - **The interval:** `company.foh.look(s)` once, a minute in.
 - **Drawing:** the three and their boxes are in `company.fohGroup`. The company's group is not drawn from the foyer, so take `fohGroup` out of it and put it in the scene at (77, 2.557, 0), shown when the foyer is.
+
+## ACT ONE, NEW: what the engine must do (branch magic-act-one-b)
+
+Seconds of each scene; every number's music starts at its second 0 and its hits fall on the cues. `QUIET`: nothing, in any of them. The screen is not used in the act: it stays out from the opening until the interval. **The mid stage black is out all through the act.**
+
+| scene | s | music | cues |
+|---|---|---|---|
+| fa-02 | 140 | swagger | `cloth` 8, `open` 17.14, `shut` 34.29, `burst` 51.43, `rise` 68.57, `burst2` 85.71, `sweep` 102.86, `button` 120, `end` 125 |
+| fa-03 | 116 | trance (from 0, no glass) | `cloth` 19.2, `shut1` 38.4, `open1` 57.6, `shut2` 62.4, `open2` 76.8, `shut3` 81.6, `gone` 88.8, `both` 96, `button` 100.8, `end` 103 |
+| fa-04 | 276 | soar | `ask` 0, `cross` 49.09, `lie` 54.55, `rise1` 76.36, `hoop` 103.64, `down1` 147.27, `silk` 163.64, `rise2` 196.36, `pull` 240, `entrance` 245.45, `set` 256.36, `roll1` 92.36, `tableOff` 201.36, `gone` 211.36 |
+| fa-05 | 160 | swagger (from 0, no stroll) | `cloth` 17.14, `in` 27.86, `wave` 36.43, `shut` 42.86, `open` 94.29, `shut2` 102.86, `lid` 137.14, `end` 150, `blade1` 51.43, `blade10` 90, `out1` 107.14, `out10` 126.43 |
+| fa-splice | 90 | link | `tree` 12, `place` 16, `grow` 20, `grown` 44, `turn` 52, `turned` 55.5, `pluck` 60, `aEnd` 70, `end` 80 |
+| fa-06 | 142 | brink | `volunteer` 11.43, `in` 26.67, `locks` 34.29, `curtain` 53.33, `T0` 60.95, `lift` 68.57, `hang` 80.95, `frantic` 91.43, `still` 104.76, `bang` 106.67, `horn` 110.48, `reveal` 114.29, `button` 129.52 |
+
+Old cues that are gone and are still read: `reveal`, `broom`, `out`, `pick` … (fa-02); `stand`, `one`, `turn` … (fa-03); `choose`, `sign`, `match` … (fa-05). In `light.js`, `screens.js` and `underscore.js`.
+
+**Light**
+- **fa-02:** before the eye cloth to 8; then bright and warm on the two halves, which stand at x -4.5 and 4.5 with their insides to the house from 15 to 30. Hits at `open`, `shut`, `burst`, `rise`, `burst2`, `button`. At `burst` everything up at once on x 0, z 6.4.
+- **fa-03:** two people in dark clothes inside two dark booths, at (-4.5, 6.4) and (4.75, 8.85): a follow spot or a mover straight into each from the front, whenever they are open, or nobody will see who it is. Shut (`shut1` to `open1`, `shut2` to `open2`, `shut3` to `gone` and `both`): down to the booths' own bulbs and a slow pulse on the bar. A hit on each of the other cues.
+- **fa-04:** NOTHING on the deck upstage of z 7, no floor battens, booms or upstage washes, from 30 until `tableOff`: what stands at (0, 8.6) is black on black and only the lit deck behind it gives it away. In the test page's look it can be made out. The sets are measuring it.
+- **fa-05:** the case at (0, 6.3) bright from all sides; a hit on each `blade1` to `blade10` (every two bars) and at `open`, `shut2`, `lid`.
+- **fa-06:** the silk box stands at x 1.85 from the first second, drawn up. NO light on it from behind or above, and none inside, until `reveal`: a shadow on it would tell. Nobody mentions it. Everything is on the cage at (-4.5, 6.4) and up where it hangs. At `bang` a white flash on the cage and a blink of the rest; at `horn` the car's own headlamps; at `reveal` the whole rig.
+
+**Sound:** as the JSON has it. New: `boom` twice in fa-02, `blade` on the bars in fa-05.
+
+**The interval:** the dock's door (`vwStore.api.setDoor`, and the house's own black out) from 14 s to 198 s, behind the eye cloth, for what is struck. The eye cloth is in from 13 s to 300 s.
 
 ## The seats over the pit
 
