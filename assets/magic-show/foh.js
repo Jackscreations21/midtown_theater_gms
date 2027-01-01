@@ -33,7 +33,7 @@ const put = (p, x, z) => { const c = Math.cos(p.yaw), s = Math.sin(p.yaw); retur
 export const WORK = FOYER.tables.map(T => {
   const spots = [...T.bowls.map(b => ({ x: b[0], z: b[1] + 0.12, y: 0.91, n: 3 })), ...(T.stacks.length ? [{ x: mean(T.stacks, 0), z: mean(T.stacks, 1) + 0.05, y: 0.89, n: 2, stacks: 1 }] : [])].sort((a, b) => a.x - b.x), P = [];
   for (const s of spots) { const l = P[P.length - 1]; if (l && s.x - l.x0 < 0.30) { l.do.push(s); l.x = (l.x0 + s.x) / 2; } else P.push({ x0: s.x, x: s.x, do: [s] }); }
-  return { T, stops: P.map(p => ({ at: put(T, p.x, 0.60), do: p.do.map(s => ({ p: put(T, s.x, s.z), y: FLOOR + s.y, n: s.n, stacks: s.stacks || 0 })) })), out: Math.atan2(-T.stand.dir[0], -T.stand.dir[1]) };
+  return { T, stops: P.map(p => ({ at: put(T, p.x, 0.54), do: p.do.map(s => ({ p: put(T, s.x, s.z), y: FLOOR + s.y, n: s.n, stacks: s.stacks || 0 })) })), out: Math.atan2(-T.stand.dir[0], -T.stand.dir[1]) };
 });
 const S0 = FOYER.store, SF = Math.atan2(S0.stand.dir[0], S0.stand.dir[1]), BACK = 1.19, OPEN = 0.74,   // (OPEN: as wide as two arms hold it)
  
