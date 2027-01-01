@@ -14,7 +14,7 @@ and everything wanted-but-not-built is in FUTURE.md. Do not append finished roun
   - **Nobody has watched it move or heard it**, from beginning to end or in part. It was judged from stills and measurements.
   - **His files on the live site** (`docs/show-files.md`): one press on a card. Tried only with a made-up folder; Chrome's real folder window and its question want his click.
   - **Cass's British voice** is Chrome's online one, and the lines of the show go to it to be spoken, unless Windows' own British voice is installed. Computer voices are for now, at his word.
-  - **The stage stands empty** for a few seconds between some numbers, longest after number 7 and number 4. The company's fix is being made.
+  - **Between the numbers** somebody is on before the last has gone; the longest time with nobody there is about 8 s, after number 7, which is not to be changed. The dark before the bows is 3 s.
   - **Load-in and load-out**: not started.
   - **Walking backstage**: both wings are open again, but the last bay stage right is still blocked for whoever walks there.
   - **One long frame**, about 0.17 s, turned up once and is not explained.
