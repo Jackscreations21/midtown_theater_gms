@@ -33,7 +33,7 @@ scene('fa-01', 1, 'Four of a Kind', 52,
       [], [(0, 'open', 0, 49.38, 1)], [(.28, 'lamp'), (2.57, 'lamp'), (4.85, 'lamp'), (7.14, 'lamp'), (27.71, 'cloth'), (27.71, 'spark:2'), (45.99, 'spark:2.2'), (49.4, 'clap:5')], [],
       [(0, 'emblem'), (2.57, 'out')])
 # THE INTRODUCTIONS: one after another to the music, 120 beats a minute, a bar 2.0 s from second 0; every hit on a bar line. Nobody speaks until all four do
-scene('fa-01b', 1, 'The Four', 150,
+scene('fa-01b', 1, 'The Four', 153.5,
       {'card': 6, 'through': 12, 'back': 16, 'spin': 20, 'cEnd': 24,
        'silk': 9, 'shadow': 26, 'lift': 28, 'wave': 32, 'lower': 35, 'stays': 36, 'point': 39, 'bowing': 42, 'snap': 46, 'drop': 52, 'sEnd': 55,
        'board': 58, 'blade1': 62, 'blade2': 63, 'blade3': 64, 'blade4': 65, 'blade5': 67, 'blade6': 67.5, 'blade7': 68, 'blade8': 68.5, 'leap': 72, 'rEnd': 76,
@@ -48,11 +48,11 @@ scene('fa-02', 1, 'The House of Cards', 140,
       [], [[17.2, 'clap:2'], [51.4, 'boom'], [51.9, 'gasp'], [53, 'clap:7'], [85.7, 'boom'], [86.3, 'gasp'], [89, 'laugh'], [120.2, 'clap:7']], [], [])
 # THE TWO BOOTHS, to `trance` from second 0 (100 a minute, a bar 2.4 s): a phrase is 19.2 s. Shut for eight bars, then six, then three and six; the cloth goes at the first phrase
 # TEN TONS, to `iron` from second 0 (96 a minute, a bar 2.5 s): the cloth at 20, a hit every 20 after it; it falls at 100, into silence, and the music comes back at 101.25
-scene('fa-02b', 1, 'Ten Tons', 169,
+scene('fa-02b', 1, 'Ten Tons', 173.5,
       {'cloth': 20, 'posts': 24, 'plate': 40, 'rap': 50, 'up': 60, 'lie': 80, 'fall': 100, 'rise': 109, 'top': 120, 'down': 126, 'button': 140, 'end': 143},
       [(3, 'ren', 'Ten tons. Four metres. I did ask for a pillow.')],
       [], [[7.5, 'laugh'], [50, 'knock'], [52.5, 'knock'], [55, 'knock'], [100.9, 'slam'], [101, 'gasp'], [105, 'knock'], [106.5, 'knock'], [117, 'gasp'], [120.3, 'gasp'], [121, 'clap:6'], [140.3, 'clap:8'], [149, 'laugh']], [], [])
-scene('fa-03', 1, 'A Change of Mind', 116,
+scene('fa-03', 1, 'A Change of Mind', 119,
       {'cloth': 19.2, 'shut1': 38.4, 'open1': 57.6, 'shut2': 62.4, 'open2': 76.8, 'shut3': 81.6, 'gone': 88.8, 'both': 96, 'button': 100.8, 'end': 103},
       [(2.4, 'silas', 'Pip is thinking one thing. I am thinking another. Shall we swap?')],
       [], [[14.6, 'laugh'], [57.8, 'gasp'], [58.6, 'clap:3'], [77, 'gasp'], [77.8, 'clap:3'], [89, 'gasp'], [96.2, 'gasp'], [97, 'clap:8']], [], [])
@@ -68,13 +68,13 @@ scene('fa-04', 1, 'The Lightest Sleeper', 276,
       [(3, 'augustin', 'I require somebody of no importance.'), (9, 'pip', "I'm on my break."), (58, 'augustin', 'Lighter. Lighter. Think of nothing.'), (65, 'pip', 'Easy.'), (246.5, 'pip', 'Has anyone seen my sandwich?')],
       [], [[11, 'laugh'], [67, 'laugh'], [80, 'gasp'], [134, 'clap:4'], [202, 'gasp'], [240.3, 'cloth'], [241, 'gasp'], [250, 'clap:9']], [(24, 24, 'wind'), (57, 101, 'box')], [])
 # THE DARK GLASS, to `mirror` from second 0 (72 a minute, three in a bar, a bar 2.5 s): the cloth at 20, somebody else in the glass at 60, 80, 100 and 120, out of it at 140
-scene('fa-04b', 1, 'The Dark Glass', 173,
+scene('fa-04b', 1, 'The Dark Glass', 175,
       {'cloth': 20, 'on': 30, 'swap1': 60, 'swap2': 80, 'swap3': 100, 'swap4': 120, 'leave': 125, 'step': 140, 'button': 160, 'end': 163},
       [(4, 'silas', 'Look into a glass for long enough, and it looks back.')],
       [], [[60.4, 'gasp'], [80.4, 'gasp'], [81.5, 'clap:3'], [100.4, 'gasp'], [120.4, 'gasp'], [127.5, 'gasp'], [140.5, 'gasp'], [141.5, 'clap:6'], [160.3, 'clap:9']], [], [])
 # TEN CARDS, to `swagger` from second 0 (a bar 2.143 s, a phrase 17.143): the cloth at the first phrase, a card every two bars, the front open on a bar, the lid at the eighth phrase
 B5 = 15 / 7
-scene('fa-05', 1, 'A Full House', 160,
+scene('fa-05', 1, 'A Full House', 163.5,
       dict({'cloth': round(8 * B5, 2), 'in': round(13 * B5, 2), 'wave': round(17 * B5, 2), 'shut': round(20 * B5, 2), 'open': round(44 * B5, 2), 'shut2': round(48 * B5, 2), 'lid': round(64 * B5, 2), 'end': 150},
            **{f'blade{i + 1}': round((24 + 2 * i) * B5, 2) for i in range(10)}, **{f'out{i + 1}': round((50 + i) * B5, 2) for i in range(10)}),
       [(2, 'cass', 'Ren says he can fold himself up smaller than a pack of cards. So I brought some cards.')],

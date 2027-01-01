@@ -46,6 +46,7 @@ show's own characters. The bodies are the Microsoft Rocketbox figures (MIT) alre
 | 4.2 | the hoop's rim never comes within 3.5 cm of the arm: it passes once from each end, and stops at the bend |
 | A.1 | number 2b: the spikes never come within 34 cm of him while they are out; from the moment the plate is down until he comes out of its top he is inside it, and it is shut before it leaves the anvil |
 | A.2 | nobody else is under the plate while he lies there |
+| C.1 | while a cloth is between in and out, no seat sees anybody upstage of it, crew, doubles or company, who was not already in the picture before it came in or is not in it once it is out |
 | E.1 | number 8b: it does not stir before the silk is right down; before the silk falls it, its pilot and everybody who moved it are behind the full black, and that is down |
 | D.1 | number 10b: each of the three is inside a card from before the cloth, the card shut, until it opens |
 | D.2 | number 10b: from none of the twelve seats is any of Cass seen over, past or between the three cards before they part |

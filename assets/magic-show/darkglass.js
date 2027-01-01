@@ -10,7 +10,7 @@ export function darkGlass(X) {
   const { EV, P, e, c, notes } = X, t = (k, d = 0) => c(S, k, d), { silas, sib2, ren, cass, augustin, u2, c5 } = P;
   // ---- the frame: two of them have its ends, all the way; and back
   u2.to(e(S, -40), 6.4, 12.9, { at: 1, v: 1.6 });
-  for (const [p, s, x, z] of [[u2, -1, -10.4, 5.35], [c5, 1, 11.4, 4.75]]) { X.wheel(p, 'glass', S, 0.4, 19.5, [s * 2.42, 0], s < 0 ? F(90) : F(-90)); p.along(p.T + 0.2, [[s * 3.4, 0, 6.6], [s * 5.6, 0, 7.9]], { v: 1.9 }); p.to(p.T, s * 9.9, 8.9, { at: 1, v: 1.7 });
+  for (const [p, s, x, z] of [[u2, -1, -10.4, 5.35], [c5, 1, 11.4, 4.75]]) { X.wheel(p, 'glass', S, 0.4, 16, [s * 2.42, 0], s < 0 ? F(90) : F(-90)); p.along(p.T + 0.2, [[s * 3.4, 0, 6.6], [s * 5.6, 0, 7.9]], { v: 2.5 }); p.to(p.T, s * 9.9, 8.9, { at: 1, v: 2.5 });
     X.wheel(p, 'glass', 'fa-05', 0.3, 19.5, [s * 2.42, 0], s < 0 ? F(90) : F(-90)); if (s < 0) p.along(p.T + 0.5, [[8.0, 0, 12.5], [-10.6, 0, 12.5], [-10.7, 0, 11.4]], { v: 1.6 }); p.to(p.T + 0.4, x, z, { at: 1, v: 1.6 }); }
   // ---- the double comes up while number 4 is on, and the other three go round behind
   { const T = e('fa-04', 150); X.rise(sib2, T); sib2.along(T + 1, X.comeUp('sib2', 1), {}); sib2.to(sib2.T, 13.9, 11.0, { at: 1 }); }
@@ -26,7 +26,7 @@ export function darkGlass(X) {
   const WZ = x => { let lo = -2, hi = 2; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (inGlass([m, 0, NEAR])[0] < x) lo = m; else hi = m; } return inGlass([lo, 0, NEAR])[2]; };
   const IN = 0.24, hit = (k, s) => [when(s * IN)(t(k, -2.4), t(k, 1.0)), when(-s * IN)(t(k, -2.4), t(k, 1.0))];   /* (s: the side she leaves; when the one stops, short of the middle, and when the other goes on from beyond it) */
   sib2.along(Math.max(sib2.T + 0.4, e(S, 12)), [[13.9, 0, 12.3], [10.7, 0, 12.3], [10.7, 0, 11.35], [5.9, 0, 11.3], [5.5, 0, 9.5]], { v: 1.5 }); sib2.along(Math.max(sib2.T, t('cloth', 1)), [at(t('on', -0.8))], { f: face(t('on', -0.8)), v: 1.1 });
-  ren.to(e(S, 4), -10.3, 9.0, { at: 1, f: F(-60), behind: 4.9 }); cass.to(e(S, 6), 10.3, 8.8, { at: 1, f: F(60), behind: 4.9 }); augustin.to(Math.max(augustin.T + 0.3, e(S, 8)), -11.0, 8.6, { at: 1, f: F(-60), behind: 4.9 });
+  ren.to(e(S, 4), -10.3, 9.0, { at: 1, f: F(-60), behind: 4.9 }); cass.to(e('fa-04', 40), 10.3, 8.8, { at: 1, f: F(60), behind: 4.9 }); augustin.to(Math.max(augustin.T + 0.3, e(S, 8)), -11.0, 8.6, { at: 1, f: F(-60), behind: 4.9 });
   const H1 = hit('swap1', 1), H2 = hit('swap2', -1), H3 = hit('swap3', 1), H4 = hit('swap4', -1);
   reflect(sib2, t('on', -0.8), H1[0]); wait(ren, -IN, t('swap1', -13)); reflect(ren, H1[1], H2[0]); back(sib2, 1, 9.0); wait(cass, IN, t('swap2', -13)); reflect(cass, H2[1], H3[0]); back(ren, -1, 9.0); wait(augustin, -IN, t('swap3', -13)); reflect(augustin, H3[1], H4[0]); back(cass, 1, 8.8); wait(sib2, IN, t('swap4', -13)); reflect(sib2, H4[1], t('leave', -0.1)); back(augustin, -1, 9.0);
   // ---- she goes; it does not. And then it comes out

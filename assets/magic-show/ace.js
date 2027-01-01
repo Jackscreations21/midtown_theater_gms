@@ -6,9 +6,9 @@ const PI = Math.PI, S = 'fa-03b', CZ = 4.83;
 export function bigAce(X) {
   const { P, e, c, seat, back } = X, t = (k, d = 0) => c(S, k, d), { cass, nell, otis, c1, c3, v9 } = P, E9 = t('end') - e(S);
   // ---- behind the cloth: two of them push the box by its end, out of its place and into it again
-  for (const [p, z] of [[c1, -0.24], [c3, 0.24]]) { X.wheel(p, 'cardBox', S, 0.3, 13.7, [2.78, z], F(90)); p.along(p.T + 1.7, [[3.3, 0, 7.6 + z], [6.2, 0, 8.9 + z]], { v: 1.9 }); p.to(p.T, 10.6, 8.9 + 1.2 * z, { at: 1, v: 1.7 }); }
+  for (const [p, z] of [[c1, -0.24], [c3, 0.24]]) { X.wheel(p, 'cardBox', S, 0.3, 13.7, [2.78, z], F(90)); p.along(p.T + 0.1, [[3.5, 0, 7.5 + z], [8.9 - z, 0, 8.1 + z]], { v: 2.5 }); }
   // ---- Cass before the cloth, and somebody up from the house
-  cass.to(e(S, -3.4), -0.4, 2.1, { f: PI, front: 4.1, v: 1.9 }); cass.do(cass.T, 'talk').do(e(S, 7.4), 'fa-small').do(e(S, 9.5), 'fa-ask', 'v9'); seat('v9', e(S, -13), -1.9, 2.5, F(-60), { by: e(S, 13.5) }); v9.do(v9.T, 'idle', 'cass'); cass.do(t('cloth', -2.2), 'idle').do(t('cloth', -0.2), 'fa-point-high', null, { k: 0.3 }).do(t('cloth', 4), 'idle', [0, 3.5, CZ]); v9.do(Math.max(v9.T, t('cloth', 0.5)), 'idle', [0, 4, CZ]);
+  cass.to(e(S, -8), -0.4, 2.1, { f: PI, front: 4.1, v: 1.9 }); cass.do(cass.T, 'talk').do(e(S, 7.4), 'fa-small').do(e(S, 9.5), 'fa-ask', 'v9'); seat('v9', e(S, -13), -1.9, 2.5, F(-60), { by: e(S, 13.5) }); v9.do(v9.T, 'idle', 'cass'); cass.do(t('cloth', -2.2), 'idle').do(t('cloth', -0.2), 'fa-point-high', null, { k: 0.3 }).do(t('cloth', 4), 'idle', [0, 3.5, CZ]); v9.do(Math.max(v9.T, t('cloth', 0.5)), 'idle', [0, 4, CZ]);
   nell.to(t('cloth', -3), -3.1, 5.4, { f: F(-60), behind: 4.75, v: 1.7 }); otis.to(t('cloth', -3), 3.1, 5.4, { f: F(60), behind: 4.75, v: 1.7 }); for (const p of [nell, otis]) p.do(t('cloth', 2), 'fa-raise', [0, 5, CZ], { k: 0.8 }).do(t('cloth', 8.5), 'idle', [0, 3, CZ]);
   // ---- it is one card: he goes all the way round it
   cass.along(t('round', -5), [[-3.2, 0, 3.0], [-3.9, 0, 4.4], [-3.4, 0, 6.5], [0, 0, 6.7], [3.4, 0, 6.5], [3.2, 0, 4.2], [0.6, 0, 3.3]], { f: PI, v: 1.55 }); cass.do(cass.T, 'fa-ask-both', null, { k: 0.5 }).do(cass.T + 2, 'idle', 'v9');
