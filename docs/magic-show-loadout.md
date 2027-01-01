@@ -1,6 +1,6 @@
 # Now You See Me Live: the load-out and the load-in
 
-The plan, 2027-01-01. **Nothing of it is built.** Jack: "after the show is in make a load in and out animation for it and store all the stuff in the set store".
+The plan, 2027-01-01. The guard is built, and the set's half; **there is nothing to see yet.** Jack: "after the show is in make a load in and out animation for it and store all the stuff in the set store".
 
 ## What you will see
 
@@ -20,6 +20,8 @@ The same kind of thing as The Understudy's, for this show: the work lights up, t
 - The Understudy works exactly as now. Its set stays on the stage until you press Load out, after its last day too.
 
 ## For you to decide
+
+(Both are being built the recommended way, so that either can be changed.)
 
 1. **Bay 2 is half the size this show needs.** Packed tight, its pieces want about 89 square metres of floor; bay 2 has 45. The choices: **(a)** use bay 3 beside it as well, and stack the house's spare decks that are there now (recommended); **(b)** tall steel racks in bay 2, with a
    forklift putting the light things up high: good to watch, and more work to make.
@@ -89,22 +91,22 @@ Eighteen people, The Understudy's call: eight on the deck in two gangs, two at t
 
 ## 5. What I need
 
-**From the sets helper**
+**From the sets helper: in** (#274; `assets/magic-show/loadout.js`, `strike.js`; written out in `assets/magic-show/wanted.md`). What it is, and what it changes here:
 
-1. `api.loadList()`: every piece and every hung, floor and under-stage part, once: `{ id, object, where: 'deck' | 'hung' | 'under' | 'dock' | 'house' | 'foyer', line, travel: 'push' | 'carry' | 'fold' | 'split' | 'case', crew, size, weight, secret, after: [ids] }`.
-2. How each breaks down: `sections` (boxes in its own frame), `folded` (size, and a shape for the bundle), `onEdge`.
-3. `api.setLoadout(on)`: every part live and by itself, nothing merged, no track running; off again, exactly as it was. The same for `rig` (each truss with its lamps, its cables and its lines).
-4. Covers, lamp cases, hampers, and the floor panels of the openings; each with the closed look and, for the covers, a way on and off.
-5. A packing for bay 2, and bay 3 if Jack says so, with the hall's packer: no more than 2.4 m high, the last thing in at the front.
-6. The bay's sign, and the house stock of bay 3 stacked (`assets/van-wezel/storage.js`).
+- **The strike is 30 steps**, and `strike(n, u)` is pure: the set at step n, u of the way through. What travels is not the pieces but **106 loads**: carts, cases, hampers and covers, each standing ready at a given spot when its step is done. So the plan is: a step worked where it stands, then its loads taken to the store by the
+  engine's own ways, and a step may begin only when the spots it needs are empty.
+- **The swap.** In a step a piece goes and its cart is there. Never in the open: a cloak goes over both, two people, and comes off the cart (or stays on it, for a secret one).
+- **Packed**: 41 loads in bays 2 and 3; 64 smaller ones in the store under the stage, the platform and the lifts among them, so those do not come up on the orchestra lift; the great piece stays hanging in the dock, 2.15 m higher.
+- **One after another the steps take 343 minutes.** With the gangs working side by side it has to come down to something like The Understudy's two and a half hours.
+- **To be measured by me**: whether each load can be got out past the others; the door under the stage (taken to pass 0.97 by 1.98 m); the boxes of the house's decorations against the picture.
 
 **From the company helper**
 
-1. A list of the hand props and costumes that travel: what goes in which case, and where each case stands in the wings at the end of the evening.
-2. `company.clear()`: everybody of the show gone home and every prop at its place in its case, as the show's own people would leave it, and its opposite for the end of a load-in.
-3. Nobody new: the crew is the hall's own.
-
-**From the coordinator**: Jack's two answers.
+1. `company.setLoadout(on)`. On: none of the show's people is there (the ushers too), and every hand prop, costume and card is where it is at the end of the evening, `fa-after` at 599 s, in the wings, the foyer and the dressing rooms. Off: as it was. It has to work with the company just built and no show running.
+2. `company.loadList()`: every hand prop, costume and box of cards: `{ id, object, at: [x, y, z], load }`, `load` one of the set's (`props 1`, `props 2`, `tables`, `chairs`, `small stands`, `foyer cases`), nothing left out. What does not fit in those, and how many hanging rails the costumes want (1.5 by 0.6 by 1.9 m each): say so, and the sets add the loads.
+3. `company.pack(u)`, pure, 0 to 1: during the set's step `props` (780 s, four hands) each of them in turn goes from where it is into its load, carried there and not flying, and is out of sight only once it is in a shut case. Backwards it is the load-in.
+4. For each, who carries it and by what way (`[[t0, t1, hand, path]]`), so that the load-out's own crew can be put at it; the crew are the hall's eighteen, drawn by the engine.
+5. No secret thing uncovered: what gives a trick away is in a closed case before it leaves the wing.
 
 ## 6. The numbers
 
