@@ -91,8 +91,8 @@ scene('fa-07', 2, "Nobody's There", 264,
 B8 = 30 / 13
 scene('fa-08', 2, 'The Two Ends of Pip', 143,
       {'cloth': round(8 * B8, 2), 'lid': round(12 * B8, 2), 'getin': round(15 * B8, 2), 'shut': round(19 * B8, 2), 'feet': round(20 * B8, 2), 'part': round(24 * B8, 2), 'round': round(32 * B8, 2), 'join': 97, 'open': round(44 * B8, 2), 'button': round(48 * B8, 2), 'end': 115},
-      [(2, 'silas', 'I can tell you are in two minds about this.'), (6.5, 'pip', 'I am on my break.'), (50, 'pip', 'Are those mine?'), (82, 'pip', 'Where are they going?')],
-      [], [[9, 'laugh'], [43.6, 'lock'], [46.3, 'gasp'], [52, 'laugh'], [56.5, 'gasp'], [60, 'clap:5'], [84, 'laugh'], [101.6, 'lock'], [103.5, 'clap:4'], [111, 'clap:8']], [], [])
+      [(5.2, 'silas', 'I can tell you are in two minds about this.'), (9.6, 'pip', 'I am on my break.'), (50, 'pip', 'Are those mine?'), (82, 'pip', 'Where are they going?')],
+      [], [[11.2, 'laugh'], [43.6, 'lock'], [46.3, 'gasp'], [52, 'laugh'], [56.5, 'gasp'], [60, 'clap:5'], [84, 'laugh'], [101.6, 'lock'], [103.5, 'clap:4'], [111, 'clap:8']], [], [])
 # THE SHORT WAY, to `brink` from second 0 (a bar 1.905 s, a phrase 15.238): the cloth at the first phrase, in at the third, lit at the fifth, and the bang at the sixth
 scene('fa-09', 2, 'The Short Way Across', 124,
       {'cloth': round(8 * B6, 2), 'show': round(12 * B6, 2), 'climb': round(24 * B6, 2), 'inside': round(28 * B6, 2), 'wave': round(30 * B6, 2), 'tilt': round(32 * B6, 2), 'tilted': round(35 * B6, 2), 'fuse': round(40 * B6, 2), 'bang': round(48 * B6, 2), 'ta': round(50 * B6, 2), 'button': round(56 * B6, 2), 'end': 110},
@@ -103,11 +103,11 @@ scene('fa-10', 2, 'Now, and Over There', 171,
       {'on': 0, 'behind': round(16 * B4, 2), 'in': round(24 * B4, 2), 'T0': round(32 * B4, 2), 'smoke': round(32 * B4 + 1, 2), 'white': round(32 * B4 + 1.8, 2), 'clear': round(32 * B4 + 5.5, 2), 'empty': round(32 * B4 + 7.5, 2), 'spot': round(35 * B4, 2), 'walk': 101, 'bow': round(48 * B4, 2), 'end': round(52 * B4, 2)},
       [(1.5, 'augustin', 'I am told one should never leave a party without saying goodbye.'), (9, 'augustin', 'I disagree.')],
       [], [[10.5, 'laugh'], [95.5, 'bell'], [95.9, 'gasp'], [99, 'clap:14'], [132.5, 'clap:8']], [(87.27, 8, 'rise')], [])
-# THE BOX THAT HAS BEEN THERE ALL NIGHT, to `trance` from second 0 (a bar 2.4 s, a phrase 19.2): the cloth at the third phrase, gone at four and a half, the film from the fifth to the tenth (one round of the music), in at the back a bar after the eleventh, the chest open at the thirteenth
-scene('fa-11', 2, 'The Box That Has Been There All Night', 294,
-      {'ask': 4, 'show': 38.4, 'cloth': 57.6, 'lamps': 69.6, 'in': 79.2, 'shut': 81.6, 'flash': 86.4, 'gone': 87.2, 'film': 96, 'filmEnd': 192, 'back': 213.6, 'lower': 218, 'landed': 234, 'open': 249.6, 'held': 254.4, 'give': 259.2, 'button': 278.4, 'end': 282},
-      [(1.5, 'silas', 'Three things, please. Small ones. Things you would miss.'), (32.5, 'augustin', 'You shall have them back. Nobody has said when.'), (243, 'cass', 'It has been up there all night. You have all been looking at it.')],
-      [], [[36, 'laugh'], [81.6, 'lock'], [86.4, 'spark:3'], [86.5, 'boom'], [88, 'gasp'], [214.2, 'gasp'], [215.9, 'clap:12'], [250.6, 'gasp'], [254.8, 'clap:6'], [278.6, 'clap:8']], [], [(96, 'film'), (192, 'out')])
+# THE BOX THAT HAS BEEN THERE ALL NIGHT, to `trance` from second 0 (a bar 2.4 s, a phrase 19.2): the cloth at the third phrase, gone at four and a half, the film from the fifth to the eleventh (six phrases), in at the back as it ends; then the table, then the chest, open at the fourteenth
+scene('fa-11', 2, 'The Box That Has Been There All Night', 313,
+      {'ask': 4, 'show': 38.4, 'cloth': 57.6, 'lamps': 69.6, 'in': 79.2, 'shut': 81.6, 'flash': 86.4, 'gone': 87.2, 'film': 96, 'filmEnd': 211.2, 'back': 211.2, 'table': 237.6, 'lower': 247.2, 'landed': 261.6, 'open': 268.8, 'held': 273.6, 'give': 278.4, 'button': 297.6, 'end': 301},
+      [(1.5, 'silas', 'Three things, please. Small ones. Things you would miss.'), (32.5, 'augustin', 'You shall have them back. Nobody has said when.'), (262.6, 'cass', 'It has been up there all night. You have all been looking at it.')],
+      [], [[36, 'laugh'], [81.6, 'lock'], [86.4, 'spark:3'], [86.5, 'boom'], [88, 'gasp'], [211.8, 'gasp'], [213.5, 'clap:16'], [269.8, 'gasp'], [274, 'clap:6'], [297.8, 'clap:8']], [], [(96, 'film'), (211.2, 'out')])
 scene('fa-12', 2, 'The Last Card', 320,
       {'gather': 0, 'step': 28, 'silkUp': 44, 'shadows': 51, 'sink1': 94, 'sink2': 98, 'sink3': 102, 'sink4': 105.5, 'swapBack': 108, 'alone': 110, 'tug': 124, 'again': 127.5, 'collar': 137, 'snap': 139, 'cards': 156, 'gap': 176, 'reprise': 190, 'repriseHit': 277.65, 'bonnet': 284, 'black': 306},
       [(8, 'cass', "We came in like this. It's only polite."), (143, 'cass', 'Get your cards out.'), (149, 'cass', 'Look at the plain side.'), (179, 'pip', 'I am on my break.')],
