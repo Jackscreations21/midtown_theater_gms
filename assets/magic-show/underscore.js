@@ -8,7 +8,7 @@
 export const HOME = 'assets/audio/magic-show/underscore.json';
 /* scene: { tied: 1 where the number is staged to the music: the piece begins with the scene, on its top, and is kept in step with it; play: 'a' | 'a|b' (the first there is) | [[from s, 'a'], ...], end: s | 'a cue' | null (left out: the scene's biggest applause), then: what follows it, stings: [[s, id], ...] } */
 export const SCORE = {
-  'fa-01b': { play: 'rush-intro|rush', then: 'sly' }, 'fa-02': { tied: 1, play: 'swagger', end: 'button', then: 'sly' }, 'fa-03': { tied: 1, play: 'trance', end: 'button', then: 'hush' }, 'fa-04': { tied: 1, play: 'soar', end: 'pull', then: 'stroll' }, 'fa-05': { tied: 1, play: 'swagger', end: 'lid', then: 'sly' },
+  'fa-01b': { play: 'rush-intro|rush', then: 'sly' }, 'fa-02': { tied: 1, play: 'swagger', end: 'button', then: 'sly' }, 'fa-02b': { tied: 1, play: 'iron', then: 'hush' }, 'fa-03b': { tied: 1, play: 'brass', then: 'sly' }, 'fa-04b': { tied: 1, play: 'mirror', then: 'hush' }, 'fa-03': { tied: 1, play: 'trance', end: 'button', then: 'hush' }, 'fa-04': { tied: 1, play: 'soar', end: 'pull', then: 'stroll' }, 'fa-05': { tied: 1, play: 'swagger', end: 'lid', then: 'sly' },
   'fa-splice': { play: 'link|sly', then: 'hush' }, 'fa-06': { tied: 1, play: 'brink', end: 'button', then: 'glow' }, 'fa-07': { play: 'glow', end: null }, 'fa-08': { tied: 1, play: 'sly', end: null }, 'fa-09': { tied: 1, play: 'brink', end: 'button', then: 'hush' },
   'fa-10': { tied: 1, play: 'soar', end: 'bow', then: 'glow' }, 'fa-11': { tied: 1, play: 'trance', end: 'button', then: 'glow' }, 'fa-12': { play: [[0, 'hush'], [280, 'glow']], end: null }, 'fa-bows': { play: 'glow', end: null },
 };

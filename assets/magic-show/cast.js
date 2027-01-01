@@ -9,6 +9,7 @@ export const CAST = [
   { id: 'pip',      name: 'Pip Osgood',     body: 'plum',    h: 1.60, sex: 'f', walk: 'walk',       color: '#e9dfc6', head: 1, over: [['blacks', {}], ['headset', {}]] },
   { id: 'nell',     name: 'Nell Abara',     body: 'iris',    h: 1.67, sex: 'f', walk: 'walk',       color: '#33427a', over: [['headset', { small: 1 }]] },
   { id: 'otis',     name: 'Otis Fenn',      body: 'barry',   h: 1.79, sex: 'm', walk: 'walk',       color: '#33427a', over: [['headset', { small: 1 }]] },
+  { id: 'sib2',     name: 'Sibyl Wray',     body: 'flo',     h: 1.70, sex: 'f', walk: 'walk',       color: '#8a6fc0', skin: 'silas', over: [['suit', { color: '#33264a' }]] },
   { id: 'bell2',    name: 'Augustin Bell',  body: 'gerald',  h: 1.80, sex: 'm', walk: 'walk',       color: '#4d66b0', skin: 'augustin', over: [['longcoat', {}], ['scarf', {}]] },
   ...[['c1', 'colin', 1.78, 'm'], ['c2', 'barry', 1.80, 'm'], ['c3', 'mabel', 1.68, 'f'], ['c4', 'sid', 1.75, 'm'], ['c5', 'hattie', 1.70, 'f'], ['c6', 'ted', 1.77, 'm'], ['c7', 'driver', 1.76, 'm'], ['c8', 'crisp', 1.72, 'f']].map(([id, body, h, sex]) => ({ id, name: 'Crew ' + id[1], body, h, sex, walk: 'walk', crew: 1, color: '#2a2c33', over: [['headset', {}]] })),
   ...[['u1', 'arthur', 1.72, 'm'], ['u2', 'pym', 1.80, 'm'], ['u3', 'marjorie', 1.67, 'f']].map(([id, body, h, sex]) => ({ id, name: 'Below ' + id[1], body, h, sex, walk: 'walk', crew: 1, color: '#2a2c33', over: [['headset', {}]] })),
