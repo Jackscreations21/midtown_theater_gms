@@ -101,6 +101,20 @@ Built, and in nothing yet. To bring one in: put its name in `IN` and write its m
 - **The dock:** `STRIKE` and `BRING` in `apparatus-plan.js` have every way, its time and its hands, and the set's check walks them. All of it behind a front cloth. Nothing of it is in the evening yet.
 - **For the engine: the dock's door.** `vwStore.api.setDoor(k)` up (and the house's own black, `WW.back`, out) while anything goes through, as `wwDock` does for Wrong Way: a visiting show does not get that now. The dock's floor is 4 cm over the deck; the pieces' own y takes it.
 
+### The three pieces of the new numbers 8 and 9 (built, in nothing yet)
+
+- **`cannon`**: stands by its breech. `.tilt` 0 to 1 is 0 to 35 degrees, `.run` springs the barrel back 0.16, `.lamps` the bulbs round its mouth, `.seat`. Place (0, 6.4). At yaw 0 its mouth is to +x; `muzzleOf(pieceAt(...))` in `apparatus-plan.js` gives the mouth's place and the way it points. Yaw 27 points it at the target's place. Its footprint is not round its origin: `NEW.cannon.mid` is the middle of it, 0.77 toward the mouth, 3.00 by 1.50. The set's own collision row does not know `mid` yet, because the piece is not in the evening: say when it goes in.
+  The barrel is open from end to end, 0.70 across. Level, the way down is 0.56 wide and more, straight under the breech. Raised, the breech's back end swings into it: 0.10 to 0.38 m toward the mouth is clear. So: level again, or come down on the mouth's side.
+- **`target`**: `.burst` (0.3 s) tears the paper from the middle outwards, `.lamps`, `.seat`. Over the third trap, (4.75, 8.85). Inside, the floor is open 1.16 by 0.90. The rim's lowest point is 0.24 up: a step over it.
+- **`halfA`** (stage right, a head and two hands) and **`halfB`** (stage left, two feet): `.lid`, `.stock` (the end's upper board up 0.17), `.bare` (1 = without the velvet skirt). End to end at x 0.575 and -0.575. Top of the table 0.72, of the box 1.34.
+  **They fit.** Measured with the bodies of 1.70 m and 1.68 m in the built boxes, every point of them: nothing goes through a side, the lid, the well or the end boards by more than 5 mm. The first takes 0.96 of the 1.13 m of length and comes up to 1.12; the second takes 0.87 and comes up to 1.26, 7 cm under the lid. The two poses are `POSES` in `fold.js`, `fold(body, M, pose)` sets them, `inBox(piece, end)` says where the body goes.
+  Without the skirt the black well is seen from every seat but S8 whenever the deck behind is lit (up to 179 of 255 in `routine`, 58 in `curtain`). With it, nothing of the well is seen. So the skirt is on unless you ask.
+- **From the dock:** they stand in the forklift lane one behind another, so they leave in this order, each after the last has gone: `halfA` 30 s, `halfB` 33 s (1 hand each), `cannon` 45 s (3 hands, by the roundabout's way, `back.end` 1), `target` 33 s (2 hands, `back.slit` at 1.15 and `rig.load` 1). `BRING` has the corners. Behind a front cloth, as the rest.
+
+### The lifter with the mid stage Black out (fa-04, the real page, the show's light)
+
+From S1 to S4, S6, S8, S9, S11 and S12 it cannot be told. From S5, S7 and S10 its shape is there at 4 to 5 of 255, which an eye does not find, but for 116 points at S10 before the rise (up to 55, at 90 s). What does tell with that cloth out is the rest: the eye's and the trusses' unlit lenses are grey against the black, and the blue steel is lit. Those have to be dark, or nothing is gained.
+
 ## The ushers and the card tables: what the engine must do
 
 Three ushers (`h1`, `h2`, `h3`) fill the six tables before the doors, go round again when one runs low, and look round in the interval. They run on a clock of their own, because the stage's goes round and round until Play.
