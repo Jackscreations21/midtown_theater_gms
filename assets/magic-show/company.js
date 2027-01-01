@@ -3,7 +3,7 @@
    co.setScene(id, t, S)  everybody and everything they carry, a pure function of the scene and its second · co.update(dt) · co.where(who) → [x, y, z] or null
    co.honest() → [{ id, object, vmax, falls }] · co.check() · co.dispose()
    Everyone is drawn all evening, wherever they are: the camera's own frustum is all that leaves anybody out. Contract frame. */
-import { CAST, BY_ID, EXTRA } from './cast.js'; import { MOVES, moveAt, mixPose } from './moves.js'; import { write } from './evening.js'; import { TAU, cl, sm, ang } from './track.js'; import * as W from './wardrobe.js'; import { propsOf } from './lives.js'; import { FrontOfHouse } from './foh.js';
+import { CAST, BY_ID, EXTRA } from './cast.js'; import { MOVES, moveAt, mixPose } from './moves.js'; import { write } from './evening.js'; import { TAU, cl, sm, ang } from './track.js'; import * as W from './wardrobe.js'; import { propsOf } from './lives.js'; import { FrontOfHouse } from './foh.js'; import { Film } from './film.js';
 export { CAST, BY_ID };
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h / 4294967296; };
 export async function build(ctx) {
@@ -41,6 +41,10 @@ export async function build(ctx) {
   api.walkers = (p, E) => { const q = p.L[idx(p, E)]; if (!q || !q.walks) return 0; const a = EV.piece(q.piece, E - 0.05), b = EV.piece(q.piece, E + 0.05); return Math.hypot(b.x - a.x, b.z - a.z) * 10; }; api.rolled = (p, E) => { const q = p.L[idx(p, E)]; if (!q || !q.walks) return 0; const a = EV.piece(q.piece, q.t0), b = EV.piece(q.piece, E); return Math.hypot(b.x - a.x, b.z - a.z); };
   const idx = (p, E) => { let lo = 0, hi = p.L.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (p.L[m].t0 <= E + 1e-9) lo = m; else hi = m - 1; } return lo; };
   api.placeOf = (look, E) => { if (Array.isArray(look)) return look; const q = LINES[look]; if (!q) return null; const s = q.where(E); return [s.p[0], s.p[1] + BY_ID[look].h * 0.93, s.p[2]]; };
+  /* THE FILM in number 11 (film.js): four figures and three things of their own, in filmGroup, which is hidden: show it only while the film's picture is drawn. film(t), t 0 to 96; filmCamera(t) -> { p, t, fov };
+     the set for it: sets.setScene('fa-film', t). Made the first time it is asked for */
+  const FL = new Film({ THREE, W, mat, bag, EV, make: (id, line) => { const c = BY_ID[id], B = new FIG.Body(THREE, figs[c.body], clips, { height: c.h }), g = B.group; B.mats.body.map = people[id].B.mats.body.map; if (people[id].B.mats.head.map) B.mats.head.map = people[id].B.mats.head.map; g.name = 'mg film: ' + id; g.userData.noCollide = true; g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.isSkinnedMesh) o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.8, 0), 2.1); } }); return { c: { ...c, id: 'film ' + id }, B, line, h: hash(c.id), over: W.wear(THREE, B, c.over, mat, bag), extra: {} }; }, pose: (Q, t) => { const was = api.now; api.now = {}; pose(Q, t); api.now = was; } });
+  api.filmGroup = FL.group; group.add(FL.group); api.film = t => FL.at(t); api.filmCamera = t => FL.camera(t); api.filmSeconds = 96;
   const clothes = E => { for (const [w, Q] of Object.entries(people)) for (const [k, list] of Object.entries(Q.extra)) PR.garment(w, k, list, E); };
   api.pose = E => { for (const Q of Object.values(people)) if (!Q.line.foh) pose(Q, E); group.updateMatrixWorld(true); clothes(E); PR.place(E); };
   api.setScene = (id, t = 0, S) => { api.state = { id, t }; api.S = S || null; api.E = EV.E(id, Math.max(0, t)); api.pose(api.E); return true; };

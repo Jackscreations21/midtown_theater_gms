@@ -9,7 +9,7 @@ export const F = d => ang(Math.PI + d * PLAN.D2R), toward = (x, z, X, Z) => Math
 export const PACE = { walk: 1.35, brisk: 1.75, run: 2.9, crouch: 0.9, crawl: 0.45, stairs: 0.7, ladder: 0.5 };
 
 export class Evening {                                         // the scenes end to end
-  constructor(show) { this.show = show || null; for (const S of PLAN.SCENES) { const q = show && show.scenes.find(x => x.id === S.id); if (q) { S.seconds = q.seconds; Object.assign(S.cues, q.cues || {}); } } PLAN.retime(); let t = 0; this.at = {}; for (const S of PLAN.SCENES) { this.at[S.id] = t; t += S.seconds; } this.end = t; }
+  constructor(show) { this.show = show || null; for (const S of PLAN.SCENES) { const q = show && show.scenes.find(x => x.id === S.id); if (q) { S.seconds = q.seconds; Object.assign(S.cues, q.cues || {}); } } PLAN.retime(); let t = 0; this.at = {}; for (const S of PLAN.SCENES) { this.at[S.id] = t; t += S.seconds; } this.end = t; this.at['fa-film'] = t; }
   E(id, t = 0) { return this.at[id] + t; }
   cue(id, k, d = 0) { const S = PLAN.sceneOf(id), c = S.cues[k]; if (!Number.isFinite(c)) throw new Error(`no cue ${k} in ${id}`); return this.at[id] + c + d; }
   mask(E) { return this.value('FC.y', E) < 1 ? 4.75 : this.value('MB.y', E) < 1 ? 5.45 : this.value('BD.y', E) < 1 ? 8.15 : undefined; }   // upstage of this the house sees nothing
