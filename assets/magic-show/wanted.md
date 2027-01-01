@@ -340,3 +340,20 @@ The cues: `off` 66, `front` 71, `bow` 76, `say` 82, `night` 86, `sparks` 88, `bl
 ## Not built
 
 The clock by the front door, the small door in the skirting (it would stand over an aisle), the big sandwich board outside. No shadows are cast by the rig: its lamps are not lights.
+
+## THE LOAD-OUT AND THE LOAD-IN: the set's half (loadout.js, strike.js; the engine's plan: docs/magic-show-loadout.md)
+
+**Without the set** (`import('./assets/magic-show/loadout.js')`; plan.js's `retime()` first if the set was never built):
+
+- `LOADS`, `LOAD[id]`: the 106 things that roll or are carried: `{ id, name, size: [across, through, high], kg, class, form, to: 'store' | 'under' | 'dock', crew, travel, stack, house, stays }`.
+- `loadList()`: the 86 handles: `{ id, where, line, travel, crew, size, weight, class, secret, cloak, into, seconds, says, step, after, sections }`. `line`: the hall's line set, counted from 1. `sections`: boxes in the piece's own frame, for the trusses and the eye.
+- `steps()`: the strike in 30 steps: `{ n, id, name, lane, kind, gone, makes: { load: [x, z, yaw] }, seconds, hands, after, level }`, contract places. `FLOOR`: the openings and the platform under the stage, step by step.
+- `HOUSE`: the house's decorations, part by part, as boxes in the world's metres (they are painted as one thing: cut by these), and the foyer's tables and cupboard by their ids.
+- `pack()`: `{ homes: { id: { level, x, y, z, yaw, rect, on } }, over, rects }`, the world's metres, y the floor it stands on, `on` what it is stacked on. `pack({ rects, lower })` for other places.
+- `buildLoads(THREE)`: `group`, `loads[id].group` (its middle on the floor, +z its front), `place(id, home)`, `rest(homes)` all at home in one draw, `move()` one draw each again, `cover(id, u)` a cover going on, `cloak(w, d, h)` a cover of any size for what is taken apart under it, `panels` the hall's floor for the five leaves of the openings, `dispose()`. Unlit, 66,000 triangles all told.
+
+**With the set:** `sets.setLoadout(on)`, `sets.strike(n, u)` (pure: steps before n done, step n at u; `{ step, ready, gone }`), `sets.loadoutT()`, `sets.loadoutParts(id)` the objects of a handle, `sets.loadList()`, `sets.loadoutSteps`, `sets.loads`, and its rows in the set's check.
+
+**Not one object each:** the first truss, the overhead and what stands on the stage's floor are one mesh (`rig`), the legs and blacks another (`black`), all lamps five meshes. `strike` takes them down by themselves; who wants them in lengths cuts by `sections`. In the set's own steps a piece goes and its cart is there: put a cloak over the two of them for that moment.
+
+**Where it all goes:** bay 2 and bay 3, whose stock stands stacked against its back wall for it (`assets/van-wezel/storage.js`), nothing in the lane, the spine or the apron; what fits through the door under the stage, and the platform and lifts from there, in the prop store, between The Understudy's own things; the great piece where it always hangs, 2.15 higher.

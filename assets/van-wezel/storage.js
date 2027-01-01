@@ -136,7 +136,7 @@ function build(THREE, opts) {
   cell('cases', 512, 128, stencil('ROAD CASES'));
   cell('lane', 512, 128, stencil('FORKLIFT LANE'));
   cell('board1', 512, 128, board('BAY 1 · THE UNDERSTUDY', 'Van Wezel · in repertory · Trans-Saskatchewan Orchestra', '#1c2a44', '#f2d27a'));
-  cell('board2', 512, 128, board('BAY 2 · REPERTORY', 'next production — keep this bay free', '#2a2b2e', '#e8e8e8'));
+  cell('board2', 512, 128, board('BAYS 2 + 3 · NYSM LIVE', 'now you see me live — and the house’s stock behind', '#2a2b2e', '#e8e8e8'));
   cell('board3', 512, 128, board('BAY 3 · REPERTORY', 'reserved', '#2a2b2e', '#e8e8e8'));
   cell('dock', 512, 96, board('SCENE DOCK', 'stage ↔ store · keep the door clear', '#0f3d22', '#ecf5ee'));
   cell('crew', 384, 96, board('CREW ROOM', 'sign in · hard hats · gloves', '#3a1d10', '#f6e9dc'));
@@ -534,23 +534,22 @@ function build(THREE, opts) {
     // THE REPERTORY BAYS DRESSED (baked, no light of their own): bay 3 the house's stock (steel decks on dollies, chain motors, cable
     // trunks, the black dance floor in rolls, pipe and base), bay 2 kept free for the next production (its back row only: an inbound
     // pallet, empty hampers, a ladder, the sign), hazard tape round both, bulkhead lights over them
-    const rcase = (x0, x1, z0, z1, h, c, lab) => { cb('plastic', c, x0, x1, F + 0.11, F + h, z0, z1, 0.03); small(() => {
+    const rcase = (x0, x1, z0, z1, h, c, lab, F0 = F) => { const F = F0; cb('plastic', c, x0, x1, F + 0.11, F + h, z0, z1, 0.03); small(() => {
         for (const y of [F + 0.11 + (h - 0.11) * 0.5]) box('metal', 0x8a8d92, x0 - 0.004, x1 + 0.004, y - 0.02, y + 0.02, z0 - 0.004, z1 + 0.004, { tess: false });
         for (const [cx, cz] of [[x0 + 0.08, z0 + 0.08], [x1 - 0.08, z0 + 0.08], [x0 + 0.08, z1 - 0.08], [x1 - 0.08, z1 - 0.08]]) cyl('rubber', 0x151515, 0.05, cx, F, F + 0.1, cz, 10);
         if (lab) printed(lab, Math.min(0.5, x1 - x0 - 0.08), 0.19, (x0 + x1) / 2, F + h - 0.16, z1 + 0.004, 0); }); };
-    // bay 3: steel decks, three stacks of ten on dollies
-    for (const [k, z] of [[0, 1.35], [1, 2.85], [2, 4.35]]) { const x0 = 110.8, x1 = x0 + 2.44, z0 = z, z1 = z + 1.22;
+    // bay 3: the house's stock, stacked against its back wall so that the rest of the bay is free (the visiting magic show's set stands there: assets/magic-show/loadout.js, STORE). Steel decks, two stacks of twelve on dollies
+    for (const [k, x] of [[0, 110.8], [1, 113.8]]) { const x0 = x, x1 = x0 + 2.44, z0 = 1.05, z1 = 2.27;
       cb('steel', 0x2b2d31, x0 + 0.1, x1 - 0.1, F + 0.1, F + 0.16, z0 + 0.05, z1 - 0.05, 0.02);
       small(() => { for (const [cx, cz] of [[x0 + 0.25, z0 + 0.2], [x1 - 0.25, z0 + 0.2], [x0 + 0.25, z1 - 0.2], [x1 - 0.25, z1 - 0.2]]) cyl('rubber', 0x151515, 0.05, cx, F, F + 0.1, cz, 10); });
-      for (let i = 0; i < 10 - k * 2; i++) { const y = F + 0.16 + i * 0.105; cb('steel', i % 2 ? 0x41444a : 0x3a3d42, x0, x1, y, y + 0.1, z0, z1, 0.008); cb('deck', 0x1c1c1e, x0 + 0.02, x1 - 0.02, y + 0.098, y + 0.104, z0 + 0.02, z1 - 0.02, 0.003, { kind: 'small' }); }
+      void k; for (let i = 0; i < 12; i++) { const y = F + 0.16 + i * 0.105; cb('steel', i % 2 ? 0x41444a : 0x3a3d42, x0, x1, y, y + 0.1, z0, z1, 0.008); cb('deck', 0x1c1c1e, x0 + 0.02, x1 - 0.02, y + 0.098, y + 0.104, z0 + 0.02, z1 - 0.02, 0.003, { kind: 'small' }); }
       small(() => printed('deckL', 0.6, 0.22, (x0 + x1) / 2, F + 0.5, z1 + 0.006, 0)); }
     // chain motors (six cases), cable trunks (three), stacked two high in places
-    for (let i = 0; i < 6; i++) { const x0 = 114.0 + (i % 3) * 0.78, z0 = 1.3 + Math.floor(i / 3) * 0.72; rcase(x0, x0 + 0.7, z0, z0 + 0.62, 0.78, 0x18191c, 'motor'); }
-    for (let i = 0; i < 3; i++) { const z0 = 6.2 + i * 1.05; rcase(114.0, 116.3, z0, z0 + 0.92, 0.82, i === 1 ? 0x22303e : 0x1a1b1f, 'cable'); }
+    for (let i = 0; i < 6; i++) { const x0 = 110.85 + (i % 3) * 0.78; rcase(x0, x0 + 0.7, 2.42, 3.04, 0.78, 0x18191c, 'motor', F + Math.floor(i / 3) * 0.79); }
+    for (let i = 0; i < 3; i++) { const z0 = i < 2 ? 2.42 : 1.2; rcase(113.9, 116.2, z0, z0 + 0.92, 0.82, i === 1 ? 0x22303e : 0x1a1b1f, 'cable', F + [0, 0.83, 1.43][i]); }
     // the dance floor in rolls on a pallet, pipe and base on an A-frame cart
-    cb('wood', 0x9a7a4c, 110.9, 113.2, F, F + 0.14, 6.2, 8.0, 0.01);
-    small(() => { for (let i = 0; i < 5; i++) { const g = new THREE.CylinderGeometry(0.17, 0.17, 2.0, 16); g.rotateZ(PI / 2); g.translate(112.05, F + 0.31 + (i > 2 ? 0.3 : 0), 6.45 + (i % 3) * 0.36 + (i > 2 ? 0.18 : 0)); add(g, 'rubber', 0x111214); } printed('marley', 0.5, 0.19, 112.05, F + 0.9, 8.02, 0); });
-    { const x0 = 110.9, x1 = 113.2, z0 = 8.4, z1 = 9.4; cb('steel', 0x3f5a78, x0, x1, F + 0.12, F + 0.18, z0, z1, 0.02); small(() => { for (const [cx, cz] of [[x0 + 0.2, z0 + 0.15], [x1 - 0.2, z0 + 0.15], [x0 + 0.2, z1 - 0.15], [x1 - 0.2, z1 - 0.15]]) cyl('rubber', 0x151515, 0.05, cx, F, F + 0.12, cz, 10);
+        small(() => { for (let i = 0; i < 5; i++) { const g = new THREE.CylinderGeometry(0.17, 0.17, 2.0, 16); g.rotateZ(PI / 2); g.translate(112.02, F + 1.60 + (i > 2 ? 0.3 : 0), 1.30 + (i % 3) * 0.36 + (i > 2 ? 0.18 : 0)); add(g, 'rubber', 0x111214); } printed('marley', 0.5, 0.19, 112.02, F + 1.15, 2.277, 0); });
+    { const x0 = 110.9, x1 = 113.2, z0 = 3.18, z1 = 4.18; cb('steel', 0x3f5a78, x0, x1, F + 0.12, F + 0.18, z0, z1, 0.02); small(() => { for (const [cx, cz] of [[x0 + 0.2, z0 + 0.15], [x1 - 0.2, z0 + 0.15], [x0 + 0.2, z1 - 0.15], [x1 - 0.2, z1 - 0.15]]) cyl('rubber', 0x151515, 0.05, cx, F, F + 0.12, cz, 10);
         for (const x of [x0 + 0.1, x1 - 0.1]) { rod('metal', 0x3f5a78, 0.025, [x, F + 0.18, z0 + 0.05], [x, F + 1.6, (z0 + z1) / 2], 6); rod('metal', 0x3f5a78, 0.025, [x, F + 0.18, z1 - 0.05], [x, F + 1.6, (z0 + z1) / 2], 6); }
         for (let i = 0; i < 9; i++) rod('metal', 0xb8bcc2, 0.024, [x0 + 0.05, F + 0.45 + (i % 3) * 0.06, (z0 + z1) / 2 - 0.25 + Math.floor(i / 3) * 0.25], [x1 - 0.05, F + 0.45 + (i % 3) * 0.06, (z0 + z1) / 2 - 0.25 + Math.floor(i / 3) * 0.25], 6, { capped: true });
         for (let i = 0; i < 4; i++) cb('steel', 0x2b2d31, x0 + 0.3 + i * 0.5, x0 + 0.75 + i * 0.5, F + 0.18, F + 0.2, (z0 + z1) / 2 - 0.22, (z0 + z1) / 2 + 0.22, 0.004); }); }
@@ -563,7 +562,7 @@ function build(THREE, opts) {
     small(() => { // a step ladder against the east... the bay's back wall; the A-frame sign at the bay's front
       rod('metal', 0xd0b020, 0.02, [106.4, F, 1.0], [106.6, F + 2.4, 0.86], 6); rod('metal', 0xd0b020, 0.02, [107.1, F, 1.0], [106.9, F + 2.4, 0.86], 6);
       for (let i = 1; i < 8; i++) { const u = i / 8; rod('metal', 0xd0b020, 0.012, [106.4 + 0.2 * u, F + 2.4 * u, 1.0 - 0.14 * u], [107.1 - 0.2 * u, F + 2.4 * u, 1.0 - 0.14 * u], 4); }
-      inFrame(104.3, F, 9.1, 0, () => { for (const s2 of [-1, 1]) { const g = new THREE.PlaneGeometry(0.62, 0.9); g.rotateX(s2 * 0.22); g.translate(0, 0.5, s2 * 0.1); const uv = PR.cells.keepfree, a = g.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, uv[0] + (uv[1] - uv[0]) * a.getX(i), uv[2] + (uv[3] - uv[2]) * a.getY(i)); if (s2 < 0) g.rotateY(PI); add(g, 'print', 0xffffff, { keepUV: true }); } }); });
+      inFrame(107.1, F, 2.0, 0, () => { for (const s2 of [-1, 1]) { const g = new THREE.PlaneGeometry(0.62, 0.9); g.rotateX(s2 * 0.22); g.translate(0, 0.5, s2 * 0.1); const uv = PR.cells.keepfree, a = g.attributes.uv; for (let i = 0; i < a.count; i++) a.setXY(i, uv[0] + (uv[1] - uv[0]) * a.getX(i), uv[2] + (uv[3] - uv[2]) * a.getY(i)); if (s2 < 0) g.rotateY(PI); add(g, 'print', 0xffffff, { keepUV: true }); } }); });
     // hazard tape round the bays' fronts, a taped "next set" outline in bay 2, the house stock's sign
     for (const [x0, x1] of [[101.0, 107.6], [110.4, 116.6]]) { stripe(0xf2c51c, x0, x1, 9.55, 9.62); stripe(0x111111, x0, x1, 9.62, 9.67); }
     for (const [x0, x1, z0, z1] of [[102.2, 106.4, 4.0, 8.6]]) { stripe(0xe86a8a, x0, x1, z0, z0 + 0.05); stripe(0xe86a8a, x0, x1, z1 - 0.05, z1); stripe(0xe86a8a, x0, x0 + 0.05, z0, z1); stripe(0xe86a8a, x1 - 0.05, x1, z0, z1); }
