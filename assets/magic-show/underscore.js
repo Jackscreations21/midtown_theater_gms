@@ -38,9 +38,9 @@ export class Underscore {
   }
   talking(P) { for (const l of this.D.says) { if (l.P - .35 > P) break; if (P < l.P + l.len + .25) return true; } return false; }
   tick(P, dt, playing, host) {
-    if (!this.asked && playing) this.load(); if (!this.list) return; const go = playing && !this.off, w = go ? this.wantAt(P) : { id: null, key: null, level: 0 }, x = go || this.live.size || this.now.size ? host.ctx() : null; if (!x) { this.was = null; return; } const c = x.ctx, was = this.was; this.was = go ? P : null;
-    const down = this.talking(P); this.said += ((down ? TALK : 1) - this.said) * Math.min(1, dt / (down ? .18 : .7)); const full = LEVEL * this.vol * host.level(!!x.routed) * host.volume(), keep = new Set([w.id]);
-    if (go && full > tiny) { keep.add(this.wantAt(P + 12).id); for (const [T, id] of this.shots) if (T > P - 1 && T < P + 12) keep.add(id); for (const id of keep) if (id) this.fetch(id, c); }
+    if (!this.asked) this.load(); if (!this.list) return; if (P < 0 && !this.off) { this.ahead(host); if (!this.live.size && !this.now.size) return; } const go = playing && !this.off, w = go ? this.wantAt(P) : { id: null, key: null, level: 0 }, x = go || this.live.size || this.now.size ? host.ctx() : null; if (!x) { this.was = null; return; } const c = x.ctx, was = this.was; this.was = go ? P : null;
+    const down = this.talking(P); this.said += ((down ? TALK : 1) - this.said) * Math.min(1, dt / (down ? .18 : .7)); const full = LEVEL * this.vol * host.level(!!x.routed) * host.volume(), keep = new Set([w.id, ...(this.early && P < 80 ? this.early : [])]);
+    if (go && full > tiny) { { const n = this.wantAt(P + 12); if (n.level > 0) keep.add(n.id); } for (const [T, id] of this.shots) if (T > P - 1 && T < P + 12) keep.add(id); for (const id of keep) if (id) this.fetch(id, c); }
     const have = id => { const b = this.bufs.get(id); return b && b.buf; }; if (w.id && w.level > 0 && full > tiny && have(w.id)) { const L = this.live.get(w.key), q = this.list.all[w.id]; if (!L) this.begin(w, c, x.input); else if (q.cue && Math.abs(L.pos + c.currentTime - L.t0 - w.pos) > STEP) { this.end(w.key); this.begin(w, c, x.input, 1); } }   // (a cue out of step with the stage is put back in it)
     for (const [key, L] of this.live) {
       const on = key === w.key, stop = !go; L.k = on && !stop ? Math.min(1, L.k + dt / (L.cue ? .05 : OVER)) : Math.max(0, L.k - dt / (stop ? .4 : L.ended ? .12 : OVER)); if (on) L.last = w.level;
@@ -49,6 +49,9 @@ export class Underscore {
     if (go && was !== null && P > was && P - was < .6) for (const [T, id] of this.shots) if (T >= was && T < P && have(id) && this.wantQuiet(T) > .5) { for (const L of this.live.values()) if (!/^sting/.test(id)) L.ended = true; this.shot(id, c, x.input, full); }
     if (!go) this.hush(); for (const id of [...this.bufs.keys()]) if (!keep.has(id) && have(id) && ![...this.live.values()].some(L => L.id === id)) this.bufs.delete(id);
   }
+  /* the house is open: what the first numbers need is read and decoded now, not in the first seconds of the show */
+  ahead(host) { if (this.early) return; const x = host.ctx(); if (!x) return; this.early = new Set(); for (let P = 0; P < 75; P += 5) { const id = this.loopAhead(P); if (id) this.early.add(id); } for (const id of this.early) this.fetch(id, x.ctx); }
+  loopAhead(P) { const { seg, t } = this.at(this.D, P); if (seg.k !== 'scene') return null; let id = null; for (const p of this.of(seg.scene.id).parts) if (p[0] <= t) id = p[1]; return this.wantAt(P).level > 0 ? id : null; }
   wantQuiet(P) { const { seg, t } = this.at(this.D, P); return this.D.clips.some(r => P > r.P0 - 1 && P < r.P0 + r.len) || this.quiet.some(([s, a, b]) => seg.scene && s === seg.scene.id && t >= a && t < b) ? 0 : 1; }
   fetch(id, ctx) {
     if (this.bufs.has(id)) return; const b = { buf: null }; this.bufs.set(id, b);

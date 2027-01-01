@@ -34766,7 +34766,7 @@ function sideArriveTick(dt) {
   if (WCLK.ready && (SIDES.lineAcc += dt) > 0.5) { SIDES.lineAcc = 0; sideCardSet(null, sideLines(SIDES.side), null); }   // (the live clock's own words, once it has landed)
   if (!g.open && !cap) { sideCardSet(null, null, g.why, g.frac); return; }
   SIDES.arriving = false; SIDES.gate = cap && !g.open ? `gave up waiting after ${SIDES.waitCap} s (${g.why})` : 'ready, landed, warmed'; SIDES.crossMs = Date.now() - SIDES.rec.ts;
-  SIDES.el.hidden = true; requestRender();
+  if (!wwCardSoon()) SIDES.el.hidden = true; requestRender();   // (a show he asked for is about to be put on: the card stays for it)
   if (SIDES.rec.panels && SIDES.rec.panels.t2 && T2S.btn && (!T2S.el || T2S.el.hidden)) T2S.btn.click();
   if (walking) { hint.textContent = `${SIDES.side === 'vw' ? 'The Van Wezel' : 'Midtown'} — click the view to look around again (and to hear the show, if the browser held it)`; }
   console.info(`sides: arrived at ${SIDES.name[SIDES.side]} — ${(SIDES.crossMs / 1000).toFixed(1)} s from the click (${SIDES.gate})`);
@@ -46635,10 +46635,21 @@ function wwStrike() {                                         // Wrong Way off: 
   if (now) loRelease('a1'); else loIn(LO.speed);
   requestRender(); wwUI();
 }
+/* THE CARD WHILE A SHOW IS PUT ON. Its people's whole evening is written in one go (some three seconds), its bodies are made and its programs compiled: behind the crossing's own card, never as a picture that
+   stands still. It stays up till nothing is left to prepare, so that nothing is prepared after Play either. Only where it is put on at once; put on by the crew, it comes in behind the curtain */
+const WWC = { on: false, t: 0 };
+function wwCard(what, frac) {
+  if (what === null) { if (WWC.on) { WWC.on = false; if (!SIDES.arriving && !SIDES.leaving) sideCard().hidden = true; requestRender(); } return; }
+  if (!WWC.on) { WWC.on = true; keys.clear(); } WWC.t = 0; sideCardSet(`Putting on ${wwName()}\u2026`, ['At the Van Wezel'], what, frac);
+}
+// the crossing is over and a show is waiting to be put on: one card for both. Given up after ten seconds if nothing comes of it (wwTick)
+function wwCardSoon() { let k = null; try { k = !WW.restored && sessionStorage.getItem(WW.key); } catch (e) { /* none */ } if (!VW_NATIVE || !(k || WW.auto || WW.phase === 'loading' || (WW.want === 'on' && WW.now))) return false; if (!WWC.on) { if (k && PRODUCTIONS[k]) WW.which = k; wwCard('The stage\u2026', 0.05); } return true; }
+// two frames: the card is on the screen before the long work
+const wwPainted = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 async function wwBuild() {
   WW.on = true; WW.phase = 'loading'; WW.err = null; wwSave(); wwUI(); wwBtnText(); wwSay(`${wwName()} is coming in…`);
-  const t0 = performance.now(), note = {};
-  try {
+  const t0 = performance.now(), note = {}, card = WW.now ? async (w, f) => { wwCard(w, f); await wwPainted(); } : async () => {};
+  try { await card('The set\u2026', 0.1);
     const get = u => import(new URL(u, location.href).href), J = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(new Error(`${u}: HTTP ${r.status}`)));
     const P = PRODUCTIONS[WW.which], V = P.visit, two = !!V, M = WW.M = await get(P.engine), D = M.compile(await J(P.playlist), P.mods.plan ? await get(P.mods.plan) : undefined), ctx = { THREE, textureLoader: new THREE.TextureLoader(), assetBase: `assets/${P.key}/`, stage: { deck: VWS.deck, x: UAIR_OFF.x, z: UAIR_OFF.z }, quality: { level: UAIR.q, shadows: false }, renderer, show: D.raw, D };
     WW.D = D;
@@ -46648,6 +46659,7 @@ async function wwBuild() {
     if (two) await wksMods(mod, M, D, ctx);                     // THE SIXTH SHOW: its own two sets
     else { WW.api.act1 = await mod('act1', () => M.stubSet(ctx, 1, D)); WW.api.act2 = await mod('act2', () => M.stubSet(ctx, 2, D));
       ctx.marks = { act1: WW.api.act1.marks, act2: WW.api.act2.marks }; ctx.sets = { act1: WW.api.act1, act2: WW.api.act2 }; }
+    await card('The company\u2026', 0.35);
     WW.api.company = await mod('company', () => M.stubCompany()); { const E = WW.api.company.evening; if (E && E.seats && M.keptOf) WW.kept = M.keptOf(E); }
     if (P.mods.crew && (!two || P.crewPlan)) { if (two) { const C = await get('assets/wrong-way/company.js'), JC = C.costumesJSON(), only = (o, re) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => re.test(k))); WW.coMod = { costumesJSON: () => ({ costumes: only(JC.costumes, /^ww-crew/), bodies: only(JC.bodies, /^crew/), plot: only(JC.plot, /^crew/) }), seatSkirt: null }; ctx.people = await wwPeople(WW.coMod); ctx.crew = await J(P.crewPlan); ctx.max = 34; }   // (the deck crew: the page's own people in Wrong Way's blacks)
       ctx.seconds = id => two && id === V.pre + '-intermission' ? 0 : (D.byId.get(id) || { len: 0 }).len; WW.api.crew = await mod('crew'); if (P.mods.portal) { WW.api.portal = await mod('portal'); WW.portK = 0; } }
@@ -46670,13 +46682,16 @@ async function wwBuild() {
     if (WW.which === WKS && WW.api.indoors.events && WW.api.indoors.events.login) WW.show.setNoises(q => WW.api.indoors.events.login(q), WW.api.indoors.events.opening);
     if (WW.coMod && WW.people) await wwDressAll(WW.coMod); if (WW.api.crew && !two) WW.api.crew.setScene('intermission', 120);   // (the crew drawn once with everybody else in the warm-up)
     // THE WARM-UP: every program of the show compiled off the frame, hidden, before it is seen (TRAPS: the load clock round)
+    await card('The light\u2026', 0.7);
     wwDrive(true); const vis = []; g.traverse(o => { if (!o.visible) { vis.push(o); } }); for (const o of vis) o.visible = true; g.visible = false;
     await t2Warm(); for (const o of vis) o.visible = false; WW.scene = null;
     for (const k of ['act1', 'act2', ...(two ? V.sets : [])]) { const m = WW.api[k]; if (m && m.warm) await m.warm(renderer, camera); }
     if (two && V.pit) WW.pitMod = await get(V.pit); if (two && V.foh) WWF.mod = await get(V.foh); wwFoyer(true); WW.phase = 'on'; WW.dirty = true; WW.loadMs = Math.round(performance.now() - t0); g.visible = true; colliderStale();
     wwSay(`${wwName()} is on the stage, set for Act One${two ? ', its screen in' : ', the curtain in'} (${Object.entries(note).map(([k, v]) => `${k}: ${v}`).join(', ')}; ${WW.loadMs} ms)`);
     if (WW.panel) WW.show.panel(true);
+    if (WW.now) { await card('Nearly there\u2026', 0.9); PERF_WARM.settled = false; PERF.scan = 0; for (let i = 0; i < 900 && !perfWarmReady(); i++) { if (!PERF_WARM.busy && PERF.scan > 0.2) PERF.scan = 0.2; await new Promise(q => requestAnimationFrame(q)); } }   // (what the last pass found is ready: the next ones wait for the show, perfTick)
   } catch (e) { WW.err = e; console.error(wwName() + ': it did not load —', e); WW.now = true; WW.phase = 'on'; wwStrike(); wwSay(wwName() + ' did not load: ' + (e && e.message || e) + ' — The Understudy is back'); }
+  finally { wwCard(null); }
   wwUI(); wwBtnText(); requestRender();
 }
 /* THE CARD TABLES IN THE FOYER, for a visiting show that brings some (visit.foh; the house dressing's `foyer`, the company's `foh`: assets/magic-show/foh.js). Its ushers fill them before the doors and
@@ -47008,6 +47023,7 @@ function wwTick(dt) {
   if (!WW.restored && wwReady() && LO.restored && !BOOT.on) { WW.restored = true; let k = null; try { k = sessionStorage.getItem(WW.key); } catch (e) { /* none */ } if (k || WW.auto) { WW.which = WW.auto || (PRODUCTIONS[k] ? k : 'wrong-way'); WW.auto = null; try { if (sessionStorage.getItem(WW.key + '-panel')) { sessionStorage.removeItem(WW.key + '-panel'); WW.panel = true; } } catch (e) { /* none */ } WW.want = 'on'; WW.now = true; if (!LO.mode && !LO.pend) wwStrikeNow(); } }
   if (!WW.ui && document.getElementById('lo-speed')) wwButtons();
   if (WW.on && wwVisit() && WW.phase === 'on' && !WW.still && undShowRunning()) { showStop(false); if (UDAY.mode === 'schedule') UDAY.mode = 'manual'; WW.dirty = true; }   // (its own matinee came round on the clock with the visiting show on its stage: as the button does)
+  if (WWC.on && WW.phase !== 'loading' && (WWC.t += dt) > 10 && !(WW.phase === 'on' && WW.show)) wwCard(null);
   if (WW.asked && wwReady() && WW.restored) { const k = WW.asked; WW.asked = null; wksPress(k); }
   // going on: The Understudy struck → the curtain in → the build behind it; coming off: the curtain in → the swap → the curtain out, the load-in
   if (WW.want === 'on' && !WW.on && !LO.mode && !LO.pend) { WW.want = null; wwSave(); wwUI(); }   // (the load-out was cancelled)
@@ -48804,7 +48820,7 @@ function perfTick(dt, drew) {
   if (PERF.acc >= 0.5) { PERF.fps = PERF.drawn / PERF.acc; PERF.frames0 = PERF.frames; perfUI(); PERF.frames = PERF.drawn = 0; PERF.acc = 0; }
   if (goPending) { goWaited += dt; requestRender(); if (PERF.scan > 2) PERF.scan = 2; if (perfWarmReady() || goWaited > 60) { const id = goPending; go(id, true); perfUI(); } }   // (THE EARLY BOOTH)
   if (BOOT.on) bootTick(dt);                                  // THE START-UP: the warm-up again and again behind the loading screen
-  else if ((PERF.scan -= dt) <= 0 && ready) { PERF.scan = 10; perfWarm(); }   // (then every 10 s: only what is new is compiled)
+  else if ((PERF.scan -= dt) <= 0 && ready && !wwShowing()) { PERF.scan = 10; perfWarm(); }   // (not while a visiting show plays in front of him: each pass walks the whole scene)   // (then every 10 s: only what is new is compiled)
   if (PERF_WARM.texQ && PERF_WARM.texQ.length) { const t0 = performance.now(), q = PERF_WARM.texQ, budget = BOOT.on ? 30 : 3;   // the queued textures, sent a few a frame (THE TEXTURES, in perfWarm); behind the loading screen, as many as fit 30 ms
     while (q.length && performance.now() - t0 < budget) { const t = q.shift(); if (!renderer.properties.get(t).__webglInit) { try { renderer.initTexture(t); } catch (e) {} } }
     PERF_WARM.texN = (PERF_WARM.texN || 0) + 1; }
