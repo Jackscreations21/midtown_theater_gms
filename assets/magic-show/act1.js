@@ -1,7 +1,7 @@
 /* THE FIFTH ACE: THE BLOCKING, ACT ONE  (assets/magic-show/act1.js). BUILDERS ONLY. Who goes where, when, by which way, and what their hands do: written as code against the sets' marks and
    the engine's cues, so new timings move it. X: { EV, P (the lines), e(scene, t), c(scene, cue, d), prop(name, …) } from evening.js. */
 import { F, toward, downTo, upFrom, seatWay, DESK, PACE } from './track.js';
-import * as PLAN from './plan.js'; import { intro, link } from './intro.js';
+import * as PLAN from './plan.js'; import { intro, link } from './intro.js'; import { cardHouse } from './house.js';
 const D2 = PLAN.DIM.deck2.y, U = -5.34, PI = Math.PI;
 export const BELOW = x => [[x, U, 15.0], [11.8, U, 15.0], [11.8, U, 7.4], [11.46, U, 7.4], [6.6, D2, 7.4], [6.1, D2, 7.4]];
 export const ON_T1 = { silas: 0.95, cass: 0.32, augustin: -0.32, ren: -0.95 };
@@ -24,16 +24,12 @@ export function act1(X) {
   // ---- 1b: intro.js
   intro(X, X.night, X.opt);
   // ---- 2
-  const s2 = 'fa-02'; cass.to(e(s2, 1), 1.0, 2.0, { f: PI }); cass.do(c(s2, 'pick'), 'talk').do(c(s2, 'neighbour'), 'fa-ask-both').do(c(s2, 'spell'), 'talk-proud'); for (const k of ['move1', 'move2', 'move3', 'move4']) cass.do(c(s2, k), 'fa-ask', 'v1').do(c(s2, k, 7), 'idle2', 'v1'); for (const k of ['off1', 'off2', 'off3']) cass.do(c(s2, k, -1), 'fa-hush').do(c(s2, k, 5), 'talk-easy'); cass.do(c(s2, 'hold', -2), 'fa-point-high').do(c(s2, 'reveal'), 'fa-ask-both').do(c(s2, 'broom', -1), 'talk-proud').do(c(s2, 'broom', 9), 'fa-ask', 'pip').do(c(s2, 'broom', 14), 'laugh').do(e(s2, 300), 'talk');
-  seat('v1', e(s2, 4), -1.4, 2.0, F(-15)); P.v1.do(P.v1.T, 'fa-count', 'cass');
-  { const T = P.v1.T; X.take('the big card', 'otis', e(s2, 8), 'both', 0, 0.8); otis.to(Math.max(otis.T, e(s2, 9)), -2.1, 2.45, { f: F(-60), front: 4.3 }); otis.do(e(s2, 7), 'fa-tray', null, { k: 1 }); X.give('the big card', 'v1', Math.max(T, otis.T) + 0.5, [0, 0.12, 0.1], 0.9); otis.do(Math.max(T, otis.T) + 1.5, 'idle'); otis.to(Math.max(T, otis.T) + 2, -8.6, 2.2, { front: 4.3 }); cass.to(e(s2, 313), -0.35, 2.0, { f: F(-80) }); X.give('the big card', 'cass', e(s2, 316), [0, 0.1, 0.12], 0.9); }
-  back('v1', e(s2, 318)); cass.do(e(s2, 312), 'clap', 'v1').do(e(s2, 322), 'idle'); cass.do(e(s2, 316), 'fa-tray').to(c(s2, 'out', -6), 8.4, 1.9, { front: 4.4 }); X.put('the big card', 'cass', cass.T + 0.3, 0.9); cass.do(cass.T + 0.6, 'idle');
-  pip.do(c(s2, 'reveal', -9), 'fa-broom-carry'); pip.to(c(s2, 'reveal', -9), -4.8, 3.2, { f: F(-30), front: 4.4 }); pip.do(pip.T, 'fa-sweep'); pip.do(c(s2, 'broom', 10), 'fa-broom-lean', [0, 1.4, -8]); pip.do(c(s2, 'broom', 20), 'fa-sweep'); pip.do(e(s2, 306), 'fa-broom-carry'); pip.to(e(s2, 306), -8.5, 3.0, { front: 4.4 });
+  cardHouse(X);
   // ---- 3
   const s3 = 'fa-03'; silas.to(e(s3, 1.5), 0.08, 1.9, { f: PI, front: 4.3 }); silas.do(silas.T, 'talk').do(c(s3, 'stand'), 'fa-ask-both').do(c(s3, 'one', -12), 'fa-listen-far', 'v2').do(c(s3, 'one'), 'fa-ask', 'v2').do(c(s3, 'oneGiver', -8), 'fa-listen-far', 'v2').do(c(s3, 'oneGiver'), 'talk', 'v2').do(c(s3, 'oneGiver', 9), 'fa-small', 'v2').do(c(s3, 'two', -10), 'fa-listen-far', 'v3').do(c(s3, 'two'), 'fa-ask', 'v3').do(c(s3, 'twoFix', -4), 'think', 'v3').do(c(s3, 'twoFix', 2), 'fa-ask', 'v3').do(c(s3, 'twoGiver'), 'talk', 'v3').do(c(s3, 'three', -8), 'fa-small', 'v4').do(c(s3, 'three', 4.6), 'fa-stoop', null, { k: 0.8 }).do(c(s3, 'draw', -2), 'fa-sign').do(c(s3, 'describe', -3), 'fa-small', 'v4').do(c(s3, 'turn', -0.5), 'fa-tray', 'v4').do(c(s3, 'end', 4), 'fa-bow-big').do(c(s3, 'end', 9), 'idle'); silas.turn(c(s3, 'end', 12.6), F(-90), 1.2); silas.to(c(s3, 'end', 14), 8.7, 2.7, { front: 4.3 });
   for (const [v, a, b] of [['v2', 'one', 'oneGiver'], ['v3', 'two', 'twoGiver'], ['v4', 'three', 'turn']]) X.stand(v, c(s3, a, -14), c(s3, b, 14));
   // ---- 4
-  const s4 = 'fa-04', TB = PLAN.PLACE.tableHome; augustin.to(e('fa-02', 60), 8.5, 2.3, { behind: 5.45 }); augustin.to(e(s4, 1), 1.7, 3.0, { f: PI, front: 4.2 }); augustin.do(e(s4, 3.5), 'fa-ask-both').do(e(s4, 9), 'fa-ask', 'pip').do(e(s4, 24), 'talk-proud', 'pip').do(e(s4, 40), 'fa-ask', 'pip');
+  const s4 = 'fa-04', TB = PLAN.PLACE.tableHome; augustin.to(e(s4, 1), 1.7, 3.0, { f: PI, front: 4.2 }); augustin.do(e(s4, 3.5), 'fa-ask-both').do(e(s4, 9), 'fa-ask', 'pip').do(e(s4, 24), 'talk-proud', 'pip').do(e(s4, 40), 'fa-ask', 'pip');
   pip.do(e(s4, -3), 'fa-hang-l', null, { k: 1.6 }); pip.to(e(s4, 0.5), -3.2, 3.3, { f: F(-30), front: 4.2 }); pip.do(pip.T, 'fa-eat', 'augustin', { k: 1.0 }).do(e(s4, 22), 'shrug', 'augustin').do(e(s4, 27), 'fa-eat', 'augustin').do(e(s4, 40), 'idle'); pip.to(e(s4, 41), -0.1, TB[1] - 0.72, { f: PI, skip: ['table'] });
   pip.do(pip.T + 0.5, 'sit', 'augustin', { k: 1.2 }); pip.move(pip.T + 0.4, 1.4, [-0.1, 0.0, TB[1] - 0.36], PI); pip.sit.push([pip.T - 1.2, c(s4, 'lie', -3.6), 0.62]); const LIE = [-0.80, 0.60, TB[1]]; pip.do(c(s4, 'lie', -3.4), 'fa-lie', null, { k: 2.6 }); pip.move(c(s4, 'lie', -3.4), 3.0, LIE, -PI / 2); pip.do(c(s4, 'lie', 18), 'fa-lie-droop', null, { k: 2.0 });
   pip.ride(c(s4, 'rise1', -0.2), c(s4, 'down1', 8.2), 'lifter'); pip.do(c(s4, 'down1', 2), 'fa-lie', null, { k: 2 }); const bed = c(s4, 'rise2', -20); pip.ride(bed - 0.2, c(s4, 'gone', 2.0), 'bed'); pip.do(bed - 0.1, 'fa-fold', null, { k: 1.6 });

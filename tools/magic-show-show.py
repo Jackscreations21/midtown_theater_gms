@@ -40,15 +40,12 @@ scene('fa-01b', 1, 'The Four', 150,
        'bare': 82, 'roll': 84, 'raise': 96, 'appear': 100, 'aEnd': 110, 'line': 114, 'say': 118, 'hit': 122, 'cloth': 124, 'welcome': 125},
       [(118, 'cass', 'This is Now You See Me Live.'), (125, 'cass', "Good evening. I'm Cass Tolliver. That's Ren, that's Sibyl, and Augustin does everything too big for a pocket."), (135, 'cass', "You've each a card. Look after it. And mind that box up there: it was here before you were.")],
       [], [[12, 'whoosh'], [16, 'whoosh'], [22, 'clap:3'], [36, 'gasp'], [52, 'cloth'], [52.6, 'gasp'], [53.4, 'clap:4']] + [[t, 'blade'] for t in (62, 63, 64, 65, 67, 67.5, 68, 68.5, 72)] + [[72.3, 'gasp'], [73, 'clap:5'], [100, 'cloth'], [100, 'spark:3'], [100.5, 'gasp'], [101.5, 'clap:10'], [122, 'spark:2.4'], [122.4, 'clap:6']], [], [(136, 'game')])
-scene('fa-02', 1, 'Everyone Pick a Picture', 370,
-      {'pick': 6, 'neighbour': 24, 'spell': 38, 'move1': 52, 'off1': 78, 'move2': 100, 'off2': 116, 'move3': 144, 'off3': 164, 'move4': 192, 'hold': 210, 'reveal': 224, 'broom': 250, 'out': 352},
-      [(6, 'cass', "Everybody has a card. Nine pictures. Put a finger on one. Any one. I don't mind."), (24, 'cass', "Look at your neighbour's. It's not the same as yours. Good."),
-       (38, 'cass', 'Now spell it, one move for each letter. Up, down, left or right. Never slantwise.'), (78, 'cass', "I don't think anyone's on the key."), (94, 'cass', 'Three more moves.'),
-       (114, 'cass', 'Not one of you is on the dove. Or the bell.'), (136, 'cass', 'Five moves. Go where you like.'), (162, 'cass', 'Hat. Clock. Gone.'), (180, 'cass', 'Three more, then stop.'),
-       (208, 'cass', 'Hold it up. High. Now look around you.'), (250, 'cass', 'A whole magic show to choose from.'), (256, 'cass', 'And you all picked the broom.')],
-      [], ticks(52, 6) + ticks(100, 3) + ticks(144, 5) + ticks(192, 3) + [[78, 'bell'], [116, 'bell'], [164, 'bell'], [224, 'bell'], [228, 'gasp'], [259, 'laugh'], [262, 'clap:7']], [(0, 280, 'room')],
-      [(0, 'game'), (300, 'emblem'), (352, 'out')])
-SCENES[-1]['seconds'] = 370
+# THE CARD HOUSE, to `swagger` from second 0 (112 a minute, a bar 2.143 s): every phrase of eight bars begins with a hit, at 17.143, 34.286 ... and the button at 120
+H = 120 / 7
+scene('fa-02', 1, 'The House of Cards', 140,
+      {'cloth': 8, 'open': round(H, 2), 'shut': round(2 * H, 2), 'burst': round(3 * H, 2), 'rise': round(4 * H, 2), 'burst2': round(5 * H, 2), 'sweep': round(6 * H, 2), 'button': 120, 'end': 125},
+      [(2, 'cass', 'Where I come from, people will tell you never to build on cards.')],
+      [], [[17.2, 'clap:2'], [51.4, 'boom'], [51.9, 'gasp'], [53, 'clap:7'], [85.7, 'boom'], [86.3, 'gasp'], [89, 'laugh'], [120.2, 'clap:7']], [], [])
 scene('fa-03', 1, 'What You Nearly Said', 310,
       {'stand': 12, 'one': 48, 'oneGiver': 78, 'two': 112, 'twoFix': 126, 'twoGiver': 150, 'three': 184, 'draw': 192, 'describe': 236, 'turn': 252, 'end': 280},
       [(10, 'silas', "Some of you thought about this tonight. You haven't told me. Please don't start now."), (24, 'silas', 'Stand up, if you like. Think of the one thing you would save.'),
