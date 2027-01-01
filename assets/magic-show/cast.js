@@ -2,13 +2,13 @@
    Pure data, no three.js. `body` is a figure of assets/worst-kept-secret/people/ (Microsoft Rocketbox, MIT); the clothes painted on it are people/<skin>.jpg here
    (tools/magic-show/repaint.py); `over` is what goes on top (wardrobe.js). h: metres. Everyone here is somebody the whole evening long. */
 export const CAST = [
-  { id: 'cass',     name: 'Cass Tolliver',  body: 'flo',     h: 1.70, sex: 'f', walk: 'walk-proud', star: 1, color: '#d9a441', over: [['trim', {}]] },
+  { id: 'cass',     name: 'Cass Tolliver',  body: 'winston', h: 1.81, sex: 'm', walk: 'walk-proud', star: 1, color: '#d9a441', over: [['trim', {}]] },
   { id: 'augustin', name: 'Augustin Bell',  body: 'gerald',  h: 1.80, sex: 'm', walk: 'walk',       star: 1, color: '#4d66b0', over: [['longcoat', {}], ['scarf', {}]] },
-  { id: 'ren',      name: 'Ren Kestrel',    body: 'nora',    h: 1.66, sex: 'f', walk: 'walk',       star: 1, color: '#c4202a', over: [['racing', {}]] },
-  { id: 'silas',    name: 'Silas Wray',     body: 'winston', h: 1.81, sex: 'm', walk: 'walk',       star: 1, color: '#8b90a0', over: [['suit', {}]] },
+  { id: 'ren',      name: 'Ren Kestrel',    body: 'tom',     h: 1.66, sex: 'm', walk: 'walk',       star: 1, color: '#c4202a', over: [['racing', {}]] },
+  { id: 'silas',    name: 'Sibyl Wray',     body: 'flo',     h: 1.70, sex: 'f', walk: 'walk',       star: 1, color: '#8a6fc0', over: [['suit', { color: '#33264a' }]] },
   { id: 'pip',      name: 'Pip Osgood',     body: 'plum',    h: 1.60, sex: 'f', walk: 'walk',       color: '#e9dfc6', head: 1, over: [['blacks', {}], ['headset', {}]] },
   { id: 'nell',     name: 'Nell Abara',     body: 'iris',    h: 1.67, sex: 'f', walk: 'walk',       color: '#33427a', over: [['headset', { small: 1 }]] },
-  { id: 'otis',     name: 'Otis Fenn',      body: 'tom',     h: 1.79, sex: 'm', walk: 'walk',       color: '#33427a', over: [['headset', { small: 1 }]] },
+  { id: 'otis',     name: 'Otis Fenn',      body: 'barry',   h: 1.79, sex: 'm', walk: 'walk',       color: '#33427a', over: [['headset', { small: 1 }]] },
   { id: 'bell2',    name: 'Augustin Bell',  body: 'gerald',  h: 1.80, sex: 'm', walk: 'walk',       color: '#4d66b0', skin: 'augustin', over: [['longcoat', {}], ['scarf', {}]] },
   ...[['c1', 'colin', 1.78, 'm'], ['c2', 'barry', 1.80, 'm'], ['c3', 'mabel', 1.68, 'f'], ['c4', 'sid', 1.75, 'm'], ['c5', 'hattie', 1.70, 'f'], ['c6', 'ted', 1.77, 'm'], ['c7', 'driver', 1.76, 'm'], ['c8', 'crisp', 1.72, 'f']].map(([id, body, h, sex]) => ({ id, name: 'Crew ' + id[1], body, h, sex, walk: 'walk', crew: 1, color: '#2a2c33', over: [['headset', {}]] })),
   ...[['u1', 'arthur', 1.72, 'm'], ['u2', 'pym', 1.80, 'm'], ['u3', 'marjorie', 1.67, 'f']].map(([id, body, h, sex]) => ({ id, name: 'Below ' + id[1], body, h, sex, walk: 'walk', crew: 1, color: '#2a2c33', over: [['headset', {}]] })),

@@ -1,7 +1,7 @@
 /* THE FIFTH ACE: THE BLOCKING, ACT ONE  (assets/magic-show/act1.js). BUILDERS ONLY. Who goes where, when, by which way, and what their hands do: written as code against the sets' marks and
    the engine's cues, so new timings move it. X: { EV, P (the lines), e(scene, t), c(scene, cue, d), prop(name, …) } from evening.js. */
 import { F, toward, downTo, upFrom, seatWay, DESK, PACE } from './track.js';
-import * as PLAN from './plan.js'; import { intro } from './intro.js';
+import * as PLAN from './plan.js'; import { intro, link } from './intro.js';
 const D2 = PLAN.DIM.deck2.y, U = -5.34, PI = Math.PI;
 export const BELOW = x => [[x, U, 15.0], [11.8, U, 15.0], [11.8, U, 7.4], [11.46, U, 7.4], [6.6, D2, 7.4], [6.1, D2, 7.4]];
 export const ON_T1 = { silas: 0.95, cass: 0.32, augustin: -0.32, ren: -0.95 };
@@ -50,8 +50,7 @@ export function act1(X) {
   seat('v5', e(s5, 8), -0.86, 2.15, F(-70)); P.v5.do(P.v5.T, 'idle', 'cass').do(c(s5, 'choose', 1), 'fa-table').do(c(s5, 'choose', 8), 'fa-count').do(c(s5, 'sign', 3), 'fa-sign').do(c(s5, 'sign', 20), 'fa-count', 'cass').do(c(s5, 'back', 1), 'idle', 'cass').do(c(s5, 'bury', 2), 'fa-table').do(c(s5, 'bury', 9), 'idle', 'cass').do(c(s5, 'open', 6), 'fa-count').do(c(s5, 'match', 5), 'laugh', 'cass').do(c(s5, 'match', 20), 'fa-count'); back('v5', c(s5, 'out', -16));
   pip.do(c(s5, 'spread', -12), 'fa-tray'); pip.to(c(s5, 'spread', -12), 1.6, 3.1, { f: F(60), front: 4.5, skip: ['camera'] }); pip.to(c(s5, 'tray', 1.6), -10.9, 2.3, { front: 4.5, v: 2.0, max: 2.4, by: c(s5, 'tray', 9.6), at: 1, f: 0 }); pip.do(pip.T - 0.2, 'fa-stoop', null, { k: 0.8 }).do(pip.T + 2.6, 'fa-count', null, { k: 0.8 }).do(pip.T + 5.5, 'fa-table').do(pip.T + 10, 'fa-hang-l', null, { k: 1.4 }); pip.to(c(s5, 'lunch', -6), -2.3, 3.0, { f: F(-20), front: 4.5 }); pip.do(pip.T, 'fa-hang-l', 'cass'); pip.to(c(s5, 'cut', -7.5), -1.0, 2.95, { f: F(-80), front: 4.5 }); pip.do(c(s5, 'cut', -5), 'fa-hang-l', [0, 0.9, 2.2]).do(c(s5, 'match', 12), 'fa-hang-l', 'cass'); pip.to(c(s5, 'out', -10), -8.4, 3.2, { front: 4.4 });
   // ---- the link
-  const sp = 'fa-splice'; cass.to(e(sp, 6), 0.5, 2.1, { f: PI, front: 4.3 }); cass.do(cass.T, 'fa-rope').do(c(sp, 'ask', 6), 'fa-rope-wide').do(c(sp, 'ask', 14), 'fa-rope', 'pip').do(c(sp, 'silence', 3), 'fa-rope-wide').do(c(sp, 'silence', 7), 'fa-rope', 'pip').do(c(sp, 'tie'), 'fa-rope').do(c(sp, 'trim1', -2), 'fa-snip', null, { rate: 0.5 }).do(c(sp, 'trim3', 6), 'fa-rope').do(c(sp, 'pull', -2), 'fa-rope-wide', null, { k: 0.8 }).do(c(sp, 'end', -4), 'fa-bow-big').do(c(sp, 'end', 1), 'idle'); cass.to(c(sp, 'end', 3), 8.6, 2.0, { front: 4.3 });
-  pip.do(e(sp, 8), 'fa-hang-r'); pip.to(c(sp, 'ask', -5), -0.62, 2.35, { f: toward(-0.62, 2.35, 0.5, 2.1), front: 4.3 }); pip.do(pip.T, 'idle', 'cass').do(c(sp, 'cut', -3), 'fa-snip', null, { rate: 0.7 }).do(c(sp, 'cut', 1.2), 'idle', 'cass').do(c(sp, 'silence', 6), 'shrug', 'cass').do(c(sp, 'pull', 4), 'fa-count').do(c(sp, 'end', -2), 'fa-hang-r'); pip.to(c(sp, 'end', 1), -8.4, 3.0, { front: 4.3 });
+  link(X);
   // ---- 6
   const s6 = 'fa-06', T0 = c(s6, 'T0'), C = PLAN.PLACE.cage; ren.to(e(s6, -20), -8.5, 5.0, { behind: 4.75 }); ren.to(e(s6, 3), -2.6, 4.7, { f: PI }); ren.do(ren.T, 'talk-excited').do(e(s6, 14), 'fa-ask', [0, 1, 6.4]).do(e(s6, 24), 'talk-excited').do(c(s6, 'volunteer'), 'fa-wrists', 'v6').do(e(s6, 74), 'fa-cuff-high').do(e(s6, 80), 'fa-wrists', 'v6');
   seat('v6', e(s6, 22), -2.0, 4.0, F(100)); P.v6.do(c(s6, 'volunteer', 2), 'fa-wrists', 'ren').do(e(s6, 74), 'idle', 'ren'); ren.along(c(s6, 'in', -28), [[-4.5, 0, 5.35], [-4.5, 0.04, 5.9], [-4.5, 0.04, 6.45]], { f: PI, v: 1.0 }); ren.do(ren.T, 'fa-wrists', 'v6');

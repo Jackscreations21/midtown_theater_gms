@@ -25,7 +25,7 @@ export { toWorld, toPiece };
    leg: at x 11 the first bay hides z under 2.6, the second under 6.0.) Places written as x 8.2 to 9.4 are only `just off`: this says where that is. */
 export const off = (x, z) => { const a = Math.abs(x); return a < 8.2 || a > 9.4 || z > 7.6 || z < 1 ? [x, z] : [Math.sign(x) * (a + 2.5), z < 4.2 ? 1.66 + (z - 1.7) * 0.30 : 4.62 + (z - 4.6) * 0.14]; };
 /* THE DECK'S WAYS: a grid of 0.2 m over the stage and its wings; what stands there (legs, the holes of the stairs, the pieces as they are at that second) is walked round. */
-const GX0 = -16.4, GZ0 = 0.5, GD = 0.2, NX = 181, NZ = 67, HOLES = [[-15.2, -14.0, 5.3, 8.9], [14.0, 15.2, 5.3, 8.9], [-10.95, -10.15, 1.3, 1.58]];
+const GX0 = -16.4, GZ0 = 0.5, GD = 0.2, NX = 181, NZ = 67, HOLES = [[-15.2, -14.0, 5.3, 8.9], [14.0, 15.2, 5.3, 8.9], [-12.4, -11.6, 1.36, 1.60], [-11.4, -10.0, 1.58, 2.10]];
 export const rectOf = (n, P) => { const f = PLAN.FOOT[n]; if (!f || !P) return null; const q = (Math.abs(Math.round(P.yaw / 90)) + (n === 'car' ? 1 : 0)) % 2, w = q ? f[1] : f[0], d = q ? f[0] : f[1]; return [P.x - w / 2, P.x + w / 2, P.z - d / 2, P.z + d / 2]; };
 /* THE RIG AS IT STANDS at a second: whatever of it comes low enough to walk into, [name, x0, x1, z0, z1, how high it hangs]. The towers and the eye by their own tracks; the lamps on the deck and the
    booms where they are. What hangs higher than HEAD is walked under. */
