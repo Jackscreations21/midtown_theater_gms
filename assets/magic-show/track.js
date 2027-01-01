@@ -1,7 +1,7 @@
 /* THE FIFTH ACE: WHERE EVERYBODY IS  (assets/magic-show/track.js; docs/magic-show-company.md). BUILDERS ONLY.
    One line a person from the doors opening to the last light out: a list of legs in the EVENING's seconds (E: the scenes end to end), each a wait, a walk along corners, or a
    ride on a piece of the sets' (plan.js pieceAt). Every leg begins where the last one ended, so nobody can be put anywhere: they have to get there. Pure; no three.js. */
-import * as PLAN from './plan.js';
+import { PIT } from './pit.js'; import * as PLAN from './plan.js';
 export const TAU = Math.PI * 2, cl = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, sm = u => (u = cl(u), u * u * (3 - 2 * u)), ang = a => { a = (a + Math.PI) % TAU; return (a < 0 ? a + TAU : a) - Math.PI; };
 const lerp = (a, b, k) => a + (b - a) * k, lerpA = (a, b, k) => a + ang(b - a) * k, dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 /* a facing: radians about y for a body whose front is +z. house = PI. PLAN's degrees (0 the house, 90 stage left) → f */
@@ -51,17 +51,23 @@ function way_(EV, E, a, b, o = {}) {
 // ---- the ways that are not on the deck
 const U = -5.34, room = (x, s) => [[s * 14.6, 0, 4.9], [s * 14.6, U, 13.0], [s * 14.3, U, 14.9], [x, U, 15.0], [x, U, 18.75]];
 export const downTo = (x, s) => room(x, s), upFrom = (x, s) => room(x, s).reverse();
-/* THE FORESTAGE (the hall's orchestra lift, from the model): level with the stage all evening, so 1.07 m over the stalls all round. Its front is an arc, its end a straight edge. The one way up is the
-   show's own set of TREADS (treads.js) against its house-right end, at the foot of the aisle: `top` on the edge, `foot` down the aisle, n risers. */
+/* THE ORCHESTRA LIFT (from the model): down at the seating level all evening, level with the front of the stalls, the hall's own wagon of chairs on it (pit.js). Its front is an arc, its end a straight
+   edge. The one way up is the hall's own STAIR at house right: its foot on the lift, its top at the stage's lip. */
 const ARC = [[0, -5.49], [2.11, -5.37], [4.2, -5.01], [6.23, -4.43], [8.19, -3.62], [9.13, -3.14], [10.04, -2.6]];
 export const onFore = (x, z) => { x = Math.abs(x); if (z > -0.15 || x > 10.04 || x > 8.41 + (-0.15 - z) * 1.63 / 2.45) return false; let i = 0; while (i < ARC.length - 2 && ARC[i + 1][0] < x) i++; const [a, b] = [ARC[i], ARC[i + 1]]; return z > a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]); };
-export const STALLS = -1.067, TREADS = { top: [-9.46, -2.94], foot: [-10.03, -3.91], n: 5, w: 0.92 };
+export const STALLS = -1.067, STAIR = { x: -7.75, lip: -0.15, foot: -1.95, half: 0.7 };
+/* how high the floor is over the lift: the lift itself, or the stair */
+export const pitY = (x, z) => Math.abs(x - STAIR.x) < STAIR.half && z > STAIR.foot ? STALLS * Math.min(1, (STAIR.lip - z) / (STAIR.lip - STAIR.foot)) : STALLS;
+/* a chair on the wagon, as the rest of the seats are written: row 1 is the furthest from the stage, place 0 the one on the aisle */
+export const wagonSeat = (row, n) => { const q = PIT.rows[row - 1].seats[n]; return { x: q.x - 77, y: q.y - 2.557, z: q.z, row, wagon: q.R ?? PIT.rows[row - 1].R }; };
 export const DESK = { cass: 14.0, augustin: 10.6, bell2: 3.9, ren: 5.0, silas: 2.9, pip: -8.7, nell: -4.7, otis: -5.7, c1: -9.6, c2: -7.6, c3: -0.5, c4: 0.6, c5: 1.4, c6: -12.2, c7: -11.1, c8: -13.3, u1: -16.3, u2: -17.4, u3: -15.2, sm: 9.2 };
 /* from a seat { x, y (its cushion), z, row } along the row to the house-right aisle, down it, over the lift and up the stair to the deck */
-export function seatWay(s) {   // along the row, down the house-right aisle, up the treads, over the forestage
-  const fl = s.y - 0.44, near = !s.X && s.row <= 4, X = near ? 9.05 + 0.52 * (s.row - 1) : s.X ?? 8.7 + 16.6 * s.row / 30 + 0.5, P = [], n = 5, bow = near ? 0.0263 : 2.1 / (X * X); for (let i = 0; i <= n; i++) { const x = lerp(s.x, -X, i / n); P.push([x, fl, s.z + 0.44 + bow * (x * x - s.x * s.x)]); }
-  const { top: t, foot: f } = TREADS; if (near) for (let r = s.row; r > 2; r--) P.push([-9.68 - 0.51 * (r - 1), STALLS + [0, 0, 0.08, 0.2, 0.33][r], -3.17 - 0.8 * (r - 1)]); else { const a = P[n], m = Math.max(1, Math.round((-4.9 - a[2]) / 2)); for (let i = 1; i <= m; i++) { const k = i / m; P.push([lerp(a[0], -10.7, k), lerp(fl, -0.867, k), lerp(a[2], -4.9, k)]); } }
-  return [...P, [f[0] - 0.12, -0.987, f[1] - 0.2], [f[0], -0.987, f[1]], [t[0], 0, t[1]], [-9.2, 0, -2.5], [-7.75, 0, 0.9]];
+export function seatWay(s) {   // along the row, down the house-right aisle, over the lift and up the stair to the deck
+  const UP = [[STAIR.x, STALLS, -2.35], [STAIR.x, STALLS, STAIR.foot], [STAIR.x, 0, STAIR.lip], [STAIR.x, 0, 0.9]], fl = s.y - 0.44, P = [], n = 5;
+  if (s.wagon) { const R = s.wagon - 0.46, a = Math.asin(s.x / s.wagon), b = Math.asin(-6.75 / R); for (const i of [0, 0, 1, 2, 3]) { const t = lerp(a, b, i / 3); P.push([R * Math.sin(t), STALLS, 13.41 - R * Math.cos(t)]); } return [...P, [-6.75, STALLS, Math.min(-2.5, P[4][2])], ...UP]; }
+  const near = !s.X && s.row <= 4, X = near ? 9.05 + 0.52 * (s.row - 1) : s.X ?? 8.7 + 16.6 * s.row / 30 + 0.5, bow = near ? 0.0263 : 2.1 / (X * X); for (let i = 0; i <= n; i++) { const x = lerp(s.x, -X, i / n); P.push([x, fl, s.z + 0.44 + bow * (x * x - s.x * s.x)]); }
+  if (near) for (let r = s.row; r > 2; r--) P.push([-9.68 - 0.51 * (r - 1), STALLS + [0, 0, 0.08, 0.2, 0.33][r], -3.17 - 0.8 * (r - 1)]); else { const a = P[n], m = Math.max(1, Math.round((-4.9 - a[2]) / 2)); for (let i = 1; i <= m; i++) { const k = i / m; P.push([lerp(a[0], -10.7, k), lerp(fl, -0.867, k), lerp(a[2], -4.9, k)]); } }
+  return [...P, [-10.1, -0.987, -4.0], [-9.5, STALLS, -3.2], [-8.5, STALLS, -2.6], ...UP];
 }
 /* out by the stage door, round the hall and in: the areaway's stair, the yard, the pavement, a street door, the foyer's ring, the house-right side gallery, its sixth door, the end of row 14 */
 const ringPt = (r, d, y = -1.69) => [r * Math.sin(d * Math.PI / 180), y, 13.41 - r * Math.cos(d * Math.PI / 180)], port = (k, o) => [-10.686 - 1.2953 * k - 0.847 * o, [-0.987, -0.658, -0.257, 0.19, 0.672, 1.183][k] ?? -1.69, -3.633 - 2.066 * k + 0.531 * o];

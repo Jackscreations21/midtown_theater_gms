@@ -10,6 +10,7 @@
 import { ramp, CHANNELS } from '../visiting-show/light-kit.js';
 import { Player } from '../visiting-show/player.js';
 import { night, fill, seatOf } from './night.js'; import { LATE } from './track.js'; import { Speech } from './speech.js'; import { hit, HOUSE, Beds } from './sfx.js';
+import { Underscore, checkUnderscore } from './underscore.js';
 import { Card, checkCard } from './card.js'; import { lightAt as light, sourcesOf, applyLamps, checkLight } from './light.js';
 import { buildStub, stubCompany } from './stub.js';
 export { CHANNELS, seatOf, sourcesOf, applyLamps, stubCompany }; export const stubSet = (ctx, D) => buildStub({ THREE: ctx.THREE, D });
@@ -59,25 +60,29 @@ export function pictureAt(D, P) {
 export const lightAt = (D, P, opt) => light(D, P, opt, { at, pictureAt });
 
 // ---------------------------------------------------------------- THE SHOW
+/* where the music under the show keeps out of the way, over what the company asks for: the start of Act Two, up to its recording (he loves it: nothing is added to it), and the last sparks and the dark */
+const QUIET = [['fa-07', 0, 8, 'out'], ['fa-bows', 88, 101.8, 'out']];
 const SPEC = { key: 'fifth-ace', folder: 'worst-kept-secret', at, curtainAt, after: TIMES.after, full: 'The two recordings are here. The people speak with this browser\'s own voices for now, and their words are over the stage.', hint: 'it has 00-login.mp3 and 04-ive-got-a-clipboard.mp3 in it', skip: 'Straight to Act Two' };
 export class Show extends Player {
-  constructor(D, host) { super(D, host, Object.assign({ title: D.title }, SPEC)); this.speech = new Speech(D.says, () => host.level(false) * host.volume()); this.beds = new Beds(D.beds); this.hits = []; const it = D.byId.get('fa-01b'); if (it && host.strokes) { D.fx = D.fx.filter(q => q.what !== 'stroke').concat(host.strokes().map(t => ({ P: it.P + t, what: 'stroke' }))).sort((a, b) => a.P - b.P); } this.card = new Card({ D, stage: host.stage }); }
+  constructor(D, host) { super(D, host, Object.assign({ title: D.title }, SPEC)); this.speech = new Speech(D.says, () => host.level(false) * host.volume()); this.beds = new Beds(D.beds); this.under = new Underscore(D, at, [...QUIET, ...((host.quiet && host.quiet()) || [])]); try { const v = localStorage.getItem('midtown-magic-music'); if (v !== null && +v >= 0 && +v <= 1) this.under.vol = +v; this.under.off = localStorage.getItem('midtown-magic-music-off') === '1'; } catch (e) { /* none */ } this.hits = []; const it = D.byId.get('fa-01b'); if (it && host.strokes) { D.fx = D.fx.filter(q => q.what !== 'stroke').concat(host.strokes().map(t => ({ P: it.P + t, what: 'stroke' }))).sort((a, b) => a.P - b.P); } this.card = new Card({ D, stage: host.stage }); }
   noises(P0, P1) {                                             // the made-up sounds between two moments of the clock; the audience's are the audience's own where there is one
     if (P1 <= P0 || P1 - P0 > .6) return; for (const e of this.D.fx) { if (e.P < P0) continue; if (e.P >= P1) break; const k = e.what.split(':'), crowd = HOUSE.has(k[0]); if (crowd && this.host.house && this.host.house(k[0], +k[1] || 1)) continue; const x = this.host.ctx(); if (!x) continue; const h = hit(x, e.what, this.host.level(!!x.routed) * this.host.volume() * (crowd ? (this.host.crowd ? this.host.crowd() : 0) : 1)); if (h) { this.played = (this.played || 0) + 1; this.hits.push(h); } }
   }
   setNoises() {}                                              // (its sounds are in the timing file)
   quiet() { for (const h of this.hits) { const t = h.out.context.currentTime; if (h.till > t) h.out.gain.setTargetAtTime(0, t, .03); } this.hits = []; }
-  tick(dt) { if (this.waiting && this.D.idle >= PRE.busy[1]) this.play(); const r = super.tick(dt), on = this.mode === 'play'; if (this.waiting) this.note = 'clearing the stage: the show starts in a moment'; this.card.tick(this.P, this.host.uv ? this.host.uv() : 0, this.host.level(false) > .3); this.speech.tick(this.P, on); this.beds.tick(this.P, on, this.host); if (!on && this.hits.length) this.quiet(); if (this.hits.length > 40) { const t = this.hits[0].out.context.currentTime; this.hits = this.hits.filter(h => h.till > t); } return r; }
+  tick(dt) { if (this.waiting && this.D.idle >= PRE.busy[1]) this.play(); const r = super.tick(dt), on = this.mode === 'play'; if (this.waiting) this.note = 'clearing the stage: the show starts in a moment'; this.card.tick(this.P, this.host.uv ? this.host.uv() : 0, this.host.level(false) > .3); this.speech.tick(this.P, on); this.beds.tick(this.P, on, this.host); this.under.tick(this.P, Math.min(dt, .25), on, this.host); if (!on && this.hits.length) this.quiet(); if (this.hits.length > 40) { const t = this.hits[0].out.context.currentTime; this.hits = this.hits.filter(h => h.till > t); } return r; }
   play() {                                                    // (from the top: once nobody is halfway across the stage)
     if (this.P <= 0 || this.mode === 'after') { const D = this.D, [a, b] = PRE.busy; if (this.mode === 'after' || this.P === 0) this.stop(); if (D.idle > a && D.idle < b) { this.waiting = true; this.ui(true); return this.state(); } D.idle = PRE.go; } this.waiting = false; return super.play();
   }
   stop() { this.waiting = false; if (this.D.idle > PRE.loop[1]) this.D.idle = PRE.busy[1]; return super.stop(); }
   // THE WORK LIGHT (Jack: "a button that puts it into work mode which turns off all the stage lights and just turns on the work light"): the show's own light out, a plain one on; its clock goes on
   setWork(on) { this.work = on === undefined ? !this.work : !!on; if (this.work) this.quiet(); const b = this.el && this.el.querySelector('.wl'); if (b) { b.textContent = this.work ? 'Work light: on' : 'Work light: off'; b.setAttribute('aria-pressed', String(this.work)); } this.host.changed(); return this.work; }
-  build() { super.build(); const b = document.createElement('button'); b.className = 'wl'; b.title = 'All the show\'s light out and a plain work light on the stage; press again for the show\'s own'; b.addEventListener('click', () => this.setWork()); this.el.querySelector('.vw').after(b); this.setWork(!!this.work); }
-  seek(P) { this.waiting = false; this.quiet(); this.speech.cut(); this.beds.cut(); return super.seek(P); }
-  skipInterval() { this.quiet(); this.beds.cut(); return super.skipInterval(); }
-  dispose() { this.quiet(); this.speech.dispose(); this.beds.cut(); this.card.dispose(); super.dispose(); }
+  build() { super.build(); const b = document.createElement('button'); b.className = 'wl'; b.title = 'All the show\'s light out and a plain work light on the stage; press again for the show\'s own'; b.addEventListener('click', () => this.setWork()); this.el.querySelector('.vw').after(b); this.setWork(!!this.work);
+    const m = document.createElement('label'); m.className = 'row um'; m.innerHTML = '<span>How loud</span><input type="range" min="0" max="1" step="0.05" aria-label="How loud the music under the show is">'; const i = m.lastChild; i.style.width = '150px'; i.value = String(this.under.vol); i.addEventListener('input', () => { this.under.vol = +i.value; try { localStorage.setItem('midtown-magic-music', i.value); } catch (e) { /* this visit only */ } }); b.after(m);
+    const o = document.createElement('button'), say = () => { o.textContent = this.under.off ? 'Music under the show: off' : 'Music under the show: on'; o.setAttribute('aria-pressed', String(!this.under.off)); m.hidden = this.under.off; m.style.display = this.under.off ? 'none' : ''; }; o.className = 'uo'; o.title = 'The music under the talk and the numbers. His own recordings are not touched by it'; o.addEventListener('click', () => { this.under.off = !this.under.off; try { localStorage.setItem('midtown-magic-music-off', this.under.off ? '1' : ''); } catch (e) { /* this visit only */ } say(); this.host.changed(); }); b.after(o); say(); }
+  seek(P) { this.waiting = false; this.quiet(); this.speech.cut(); this.beds.cut(); this.under.cut(); return super.seek(P); }
+  skipInterval() { this.quiet(); this.beds.cut(); this.under.cut(); return super.skipInterval(); }
+  dispose() { this.quiet(); this.speech.dispose(); this.beds.cut(); this.under.cut(); this.card.dispose(); super.dispose(); }
 }
 
 // ---------------------------------------------------------------- THE SHOW'S OWN CHECK (pure: no page needed)
@@ -85,6 +90,7 @@ export function check(D) {
   const fails = [], bad = (ok, s) => { if (!ok) fails.push(s); }; bad(D.items.length === 15, `${D.items.length} numbers (15 expected, the link and the bows among them)`);
   for (const s of D.scenes) for (const [k, v] of Object.entries(s.cues)) bad(v >= 0 && v <= s.seconds, `${s.id}: cue ${k} outside it`);
   for (const c of D.clips) bad(D.clips.every(o => o === c || o.P0 >= c.P0 + c.len - .001 || o.P0 + o.len <= c.P0 + .001), `${c.id}: two recordings at once`); for (let i = 1; i < D.says.length; i++) bad(D.says[i].P >= D.says[i - 1].P + D.says[i - 1].len - .001, `two people speak at once at ${D.says[i].P.toFixed(0)} s`);
+  { const q = checkUnderscore(D, at, QUIET); bad(q.pass, `the music under the show: ${q.fails.join('; ')}`); }
   { const q = checkCard(); bad(q.pass, `the audience's card: ${q.bad.join('; ') || 'not everybody comes to the same picture'}`); }
   const L = checkLight(D, { at, pictureAt }); fails.push(...L.fails);
   const it = D.byId.get('fa-07'), c = D.scenes.find(s => s.id === 'fa-07').cues, o = lightAt(D, it.P + (c.dark + c.music) / 2); bad(o.level < 1e-6 && o.house === 0 && pictureAt(D, it.P + c.dark + .1).level === 0, 'Act Two: the dark before the band is not dark'); bad(D.clips.some(q => Math.abs(q.P0 - it.P - c.dark - 1) < .01), 'Act Two: the band does not come in a second after the dark');
