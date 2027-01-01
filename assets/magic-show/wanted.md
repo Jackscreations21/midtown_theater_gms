@@ -15,8 +15,8 @@ World = (77 + x, 2.557 + y, z). Positions here are the contract frame of plan.js
   there: hide what stands inside x 71.4 to 88.6 (world), z 5.1 to 10.3, below y 0.7 (world), while the show is in. The walk needs the platform, both flights and the ladder at (-4.5, z 6.02).
 - **The house's four pairs of legs fly out** (sets 1, 13, 25, 37): ours stand at z 1.25, 4.22, 7.62 and 9.62. Its borders and electrics stay.
 - The shells stay up. **No cyc:** the pale one the load-out leaves on set 29 hangs exactly where our Black does.
-- **The forestage lift** stands at STAGE from the doors to the last light out: nobody crosses it lower any more. The hall's own stair rolls away with it up, so the company brings its own treads (`treads.js`, in `co.group`): five risers against its house-right end at the foot of the aisle, from (-9.46, z -2.94) to (-10.03, z -3.91). Keep the audience off the 1.3 m of aisle in front of them.
-- **Seats to keep free** (the company's own people sit there; hall frame): v7 (-6.2, z -6.68) and v12 (-5.0, z -7.05), third row; v8 (-7.4, z -5.24) and v13 (-4.4, z -6.18), second row; and the seats `night.js` draws. The first row has only 15 cm before it with the forestage up.
+- **The orchestra lift** stands at SEATING from the doors to the last light out, the wagon of chairs on it ("The seats over the pit", below), **and the hall's own stair rolled out** at house right: everybody who comes up from the house walks along their row, down the house-right aisle, over the lift and up that stair (x -7.75, foot z -1.95, top at the lip). The company's own treads are gone.
+- **Seats to keep free** (the company's own people sit there): `keptOf()` has them, from `co.evening.seats`. Four are on the wagon, each the chair on the aisle of its row: v12 row 1 (j -9), v8 row 2 (j -9.5), v7 row 3 (j -9), v13 row 4 (j -7.5). The rest are `night.js`'s, in the stalls. So of the 85 chairs on the lift, 81 are for the audience.
 
 ### Checked against the model and the page's code
 - The understage columns (`stage: tex 46`, 0.31 square) stand at x 0, 3.66, 7.31, 10.97 either side and z 2.13, 5.49, 8.84, 12.19. No hole, lift, ladder or stair meets one; the nearest is 6 cm downstage of the first hole. They
@@ -111,7 +111,6 @@ Nothing to build: the hall keeps a wagon of 85 of its own stalls seats, four row
 - **Stop holding the lift at the stage's height** (`wksLift`, for this show): with the wagon on and the show in, the lift was put back up to y 2.557 each time.
 - **Where the seats are:** `PIT_SEATS` in `pit.js`, world metres, `{ row, j, x, y, z, th, yaw }`, y the top of a cushion; by rows in `PIT.rows`. The aisle is house right's, clear from x 66.99 to 70.75 (contract -10.0 to -6.25); nothing stands within 0.87 m of the stage.
 
-## The end of the evening (fa-bows, 116 s): what the engine must do
 ## The end of the evening (fa-bows, 118 s): what the engine must do
 
 The cues: `off` 66, `front` 71, `bow` 76, `say` 82, `night` 86, `sparks` 88, `black` 92.4, `up` 102.9, `house` 104.4. The JSON already has the two lines, the music's last chord, the sparks' sound and the applause.
