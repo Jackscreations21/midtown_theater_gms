@@ -197,9 +197,9 @@ Built, and in nothing yet: put their names in `IN` and write their moves. What h
 ## Walking about with the show on
 
 - **Cloth is nothing to walk into.** The page makes walls out of every mesh of the set that is shown, except those with certain words in their names (`wwSolid` in `midtown.html`; `decal` is one). Every leg, black, front cloth, silk and curtain of ours carries the word: `sets.drapes` is the list, `DRAPE` in `scenery.js` the rule. A new cloth has to be added to it by name. Towers, pieces and boxes are hard.
-- **A floor over every shut trap,** and in the platform of the frame: plates named `walk floor`, in no layer, so that they are never drawn. What is drawn there is instanced, or has a hair's breadth in it, and the walk went through.
+- **A floor over every trap for the player, open or shut,** and in the platform of the frame (while it is shut; under it is the trap's own): plates named `walk floor`, in no layer, so that they are never drawn. What is drawn there is instanced, or has a hair's breadth in it, and the walk went through.
 - The set's check walks from the stage to both wings and their stairs and round behind, in eight scenes.
-- **The traps:** the check names, scene by scene, every trap a number has open; everywhere else there must be a floor. In fa-10 the first hole has the small platform's plate in it and only the diamond is open, 33.4 to 94, with the cabinet over it. In the rest of the number it is shut and holds.
+- **The traps:** the player never falls through one, for there is no way out for him under the stage. The plates are in no layer: nothing is hidden by them, no check's ray meets them, and nobody of the company's stands on them. The check wants a plate over every trap at all times, and names, scene by scene, the ones a number has open. In fa-10 the first hole has the small platform's plate in it and only the diamond is open, 33.4 to 94, with the cabinet over it.
 - **Before the show** the great piece fills the dock's door: nobody gets into the dock past it with its wings out. From side to side there is a way between it and the black, at z 11.25.
 - The table in the last bay stage right (about x 14.7 to 15.6, z 11) is the hall's own prop table, not ours.
 
