@@ -192,6 +192,12 @@ Built, and in nothing yet: put their names in `IN` and write their moves. What h
 - **Whoever goes from stage right to behind the black** cannot pass at x 8.6 to 13.6 any more: the box and the frame fill it. Round by stage left, or through the slit.
 - **The house's own black** hangs at z 12.77, between the box and the frame: it has to be out when the frame is fetched. The two low lamps of the house at (2, 12.6) and (-2, 12.6), 0.30 high, stand in the way of everything that goes along behind the black.
 
+## Walking about with the show on
+
+- **Cloth is nothing to walk into.** The page makes walls out of every mesh of the set that is shown, except those with certain words in their names (`wwSolid` in `midtown.html`; `decal` is one). Every leg, black, front cloth, silk and curtain of ours carries the word: `sets.drapes` is the list, `DRAPE` in `scenery.js` the rule. A new cloth has to be added to it by name. Towers, pieces and boxes are hard.
+- **A floor over every shut trap,** and in the platform of the frame: plates named `walk floor`, in no layer, so that they are never drawn. What is drawn there is instanced, or has a hair's breadth in it, and the walk went through.
+- The set's check walks from the stage to both wings and their stairs and round behind, in eight scenes.
+
 ## The ushers and the card tables: what the engine must do
 
 Three ushers (`h1`, `h2`, `h3`) fill the six tables before the doors, go round again when one runs low, and look round in the interval. They run on a clock of their own, because the stage's goes round and round until Play.
