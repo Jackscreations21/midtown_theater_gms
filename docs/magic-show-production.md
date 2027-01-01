@@ -13,7 +13,7 @@ Code: `midtown.html`, banner **THE EIGHTH SHOW** (on the sixth's machinery), and
 
 ## The evening
 
-About 58 minutes: Act One 19, the interval 15, Act Two 24. Ids: `fa-preshow`, `fa-01`, `fa-01b` (the four introductions, two and a half minutes to `rush-intro`), `fa-02` to `fa-05`, `fa-splice`, `fa-06`, `fa-intermission`, `fa-07` to `fa-12`, `fa-bows`, `fa-after`.
+About 66 minutes: Act One 27, the interval 15, Act Two 24. Ids: `fa-preshow`, `fa-01`, `fa-01b` (the four introductions, two and a half minutes to `rush-intro`), `fa-02`, `fa-02b`, `fa-03`, `fa-03b`, `fa-04`, `fa-04b`, `fa-05`, `fa-splice`, `fa-06`, `fa-intermission`, `fa-07` to `fa-12`, `fa-bows`, `fa-after`.
 
 - **Before the show and in the interval**: the long quiet loop of "It's a Seal". Play waits up to a bar, and it goes over into the original on a bar line; Act One's opening is set to that recording.
 - **Act Two**: the loop stops on a bar line, five seconds of sparks up both sides of the arch and across it, everything goes out, and one second later "Circus" starts.
@@ -113,3 +113,6 @@ The design is a file outside the repository, and stays there. In this repository
 - A lamp or cloth whose shader moves its own corners is marked `lxShape`: the page's light pass then draws it where it is.
 - **The end of fa-01b.** `visit.dock` in `midtown.html` lists when the dock's door, its shutter and the house's own black stand open although nothing passes: from before the doors to 32 s into fa-02. Every light box but the house's stops at z 11.8, just upstage of the full black, except `great`, which only the looks from `appear` on may use.
   `veil` (from 2 s before `roll`) is the fore light and the follow spot only. Upstage is dark again under `frontLast`, until 1 s into fa-02. The sound is made in `sfx.js` (`readyEngine`), worked out once when the sound starts; its entry is at 97 in `tools/magic-show-show.py` and it is out by 112.
+- **fa-02b, fa-03b, fa-04b.** `frontDark` is the front of a number with nothing lit upstage of the eye cloth. In fa-04b nothing may be lit but the looks called `mirror…`: their two pools (`glassL`, `glassR`) keep to boxes of their own, and the strip between them is where people wait. Do not widen either, nor give those looks ambient, rim or air.
+  In fa-02b nothing lights the top of the plate from `rise` to `top` (`foot` stops at 5.35 m). `L.dust` and `L.shake` are the blow (`dust.js`). Every sound in the running order has to be in `SOUNDS`: the show's check looks.
+- **The dock:** the house's own black goes out for whatever passes z 12.3, the door only for what passes z 13.6.

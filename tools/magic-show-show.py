@@ -51,7 +51,7 @@ scene('fa-02', 1, 'The House of Cards', 140,
 scene('fa-02b', 1, 'Ten Tons', 173.5,
       {'cloth': 20, 'posts': 24, 'plate': 40, 'rap': 50, 'up': 60, 'lie': 80, 'fall': 100, 'rise': 109, 'top': 120, 'down': 126, 'button': 140, 'end': 143},
       [(3, 'ren', 'Ten tons. Four metres. I did ask for a pillow.')],
-      [], [[7.5, 'laugh'], [50, 'knock'], [52.5, 'knock'], [55, 'knock'], [100.9, 'slam'], [101, 'gasp'], [105, 'knock'], [106.5, 'knock'], [117, 'gasp'], [120.3, 'gasp'], [121, 'clap:6'], [140.3, 'clap:8'], [149, 'laugh']], [], [])
+      [], [[7.5, 'laugh'], [50, 'knock'], [52.5, 'knock'], [55, 'knock'], [100.9, 'slam'], [101, 'gasp'], [105, 'knock'], [106.5, 'knock'], [117, 'gasp'], [120, 'spark:3'], [120.3, 'gasp'], [121, 'clap:6'], [140.3, 'clap:8'], [149, 'laugh']], [], [])
 scene('fa-03', 1, 'A Change of Mind', 119,
       {'cloth': 19.2, 'shut1': 38.4, 'open1': 57.6, 'shut2': 62.4, 'open2': 76.8, 'shut3': 81.6, 'gone': 88.8, 'both': 96, 'button': 100.8, 'end': 103},
       [(2.4, 'silas', 'Pip is thinking one thing. I am thinking another. Shall we swap?')],
