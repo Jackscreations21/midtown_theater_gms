@@ -13,11 +13,11 @@ Code: `midtown.html`, banner **THE EIGHTH SHOW** (on the sixth's machinery), and
 
 ## The evening
 
-About 86 minutes: Act One 38, the interval 15, Act Two 32. Ids: `fa-preshow`, `fa-01`, `fa-01b` (the four introductions), `fa-02` to `fa-05`, `fa-splice`, `fa-06`, `fa-intermission`, `fa-07` to `fa-12`, `fa-bows`, `fa-after`.
+About 81 minutes: Act One 34, the interval 15, Act Two 32. Ids: `fa-preshow`, `fa-01`, `fa-01b` (the four introductions, two and a half minutes to `rush-intro`), `fa-02` to `fa-05`, `fa-splice`, `fa-06`, `fa-intermission`, `fa-07` to `fa-12`, `fa-bows`, `fa-after`.
 
 - **Before the show and in the interval**: the long quiet loop of "It's a Seal". Play waits up to a bar, and it goes over into the original on a bar line; Act One's opening is set to that recording.
 - **Act Two**: the loop stops on a bar line, five seconds of sparks up both sides of the arch and across it, everything goes out, and one second later "Circus" starts.
-- **The end**: after the bows the four come to the front, say good night (in the owner's own words), sparks from the arch, everything out for nine seconds, and then the stage and the house lights come up.
+- **The end**: after the bows the four come to the front, say good night (in the owner's own words), sparks from the arch, everything out for ten seconds, and then the stage and the house lights come up.
 - Everything else: our own music under it (THE MUSIC UNDER THE SHOW, below), and sounds made in the page. When there are recordings for the other numbers they go into `music` and a scene's `clips` in the tool.
 
 ## The seconds: `assets/magic-show-show.json`
@@ -38,7 +38,7 @@ Over the table there is a real camera: the page draws the stage a second time fr
 
 The rig is the set: every lamp on it belongs to the light plot. `SRC` soft sources for the page's air pass, `LOOKS` with a level, colour and beam for each group of lamps, `CUES` written against each number's own cue names, `applyLamps`
 which writes them to the set. His photographs set the look. The hall's own lamps are not used. A look's `out: 0` takes the house all the way down; what the hall paints with its own light goes with it (`wwUnlit`), the step lights to a tenth.
-At most three flashes a second (the check counts them; it is one), and nothing flat white.
+A number whose music was made for it has its beat in `TEMPO`, and the lamps that run and pulse go by it. At most three flashes a second (the check counts them; it is one), and nothing flat white.
 
 ## The audience's card (`card.js`)
 
@@ -76,7 +76,7 @@ are across, at most about a minute, and says so; then the last of it is played o
 
 Room is made in the hall's floor and understage for the set (`visit.cuts`, `visit.clear`) and put back afterwards. The walls and the arch are dressed (`house-dressing.js`, `docs/magic-show-scenery.md`); in a blackout its glimmer goes out too.
 
-The forestage lift stands level with the stage (`visit.forestage`), its stair rolled in. Four pairs of the hall's legs fly out to their high trims and come back afterwards (`visit.flies`). The street signs name the show.
+The orchestra lift stands at the stalls' level with the hall's own seating wagon on it and the stair to the stage rolled out (`visit.pit`, `wwPit`): four rows more, 85 chairs, 81 of them the audience's. Put back as it was after the show. Four pairs of the hall's legs fly out to their high trims and come back afterwards (`visit.flies`). The street signs name the show.
 
 ## The audience and the company's own seats
 
@@ -85,6 +85,11 @@ Fourteen of the company sit in the house, each in a real seat of the hall's (`ww
 ## Doors
 
 The hall's own doors open for the company as they come to them and shut behind them (`wwDoors`). `await MIDTOWN.fifthAce.ways()` walks every step they take away from the stage against the hall's walls, doors and floors, and lists what is wrong.
+
+## Nothing else is built while it plays
+
+A minute or so after the page comes in the town builds the Trapdoor and its people in the background, a quarter of a second in one frame at worst. While a visiting show plays in front of him that waits (`wwShowing`, `midtownHoldWork`); before the show, in the
+intermission and once he leaves the hall it goes on.
 
 ## Checks
 
