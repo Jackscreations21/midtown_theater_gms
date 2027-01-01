@@ -539,7 +539,7 @@
       "button"
      ]
     ],
-    "lufs": -17.0
+    "lufs": -17.8
    },
    "link": {
     "for": "the short number before the last of Act One (fa-splice), from its first second",
@@ -553,6 +553,59 @@
     ],
     "end": 84,
     "lufs": -18.9
+   },
+   "iron": {
+    "for": "iron and machinery, heavier and heavier; danger",
+    "key": "D minor",
+    "beatsPerBar": 4,
+    "barSeconds": 2.5,
+    "biggest": 120,
+    "button": 140,
+    "silence": [
+     100,
+     101.25
+    ],
+    "lufs": -17.4
+   },
+   "mirror": {
+    "for": "glassy, slow, uneasy; three beats to the bar",
+    "key": "D minor, wandering",
+    "beatsPerBar": 3,
+    "barSeconds": 2.5,
+    "biggest": 140,
+    "button": 160,
+    "lufs": -17.5
+   },
+   "brass": {
+    "for": "bright and cheeky",
+    "key": "D major",
+    "beatsPerBar": 4,
+    "barSeconds": 2.0,
+    "biggest": 96,
+    "button": 124,
+    "lufs": -17.4
+   },
+   "court": {
+    "for": "a dance, swung; a short tag after the button",
+    "key": "D minor",
+    "beatsPerBar": 4,
+    "barSeconds": 1.81818,
+    "biggest": 101.82,
+    "button": 116.36,
+    "lufs": -17.4
+   },
+   "sky": {
+    "for": "wide and rising",
+    "key": "D major",
+    "beatsPerBar": 4,
+    "barSeconds": 2.22222,
+    "biggest": 106.67,
+    "button": 124.44,
+    "air": [
+     107.5,
+     124.44
+    ],
+    "lufs": -19.0
    }
   }
  },
@@ -593,6 +646,69 @@
     48,
     64,
     80
+   ]
+  },
+  "iron": {
+   "file": "assets/audio/magic-show/iron.mp3",
+   "seconds": 150.0,
+   "bpm": 96,
+   "hits": [
+    20,
+    40,
+    60,
+    80,
+    100,
+    120
+   ]
+  },
+  "mirror": {
+   "file": "assets/audio/magic-show/mirror.mp3",
+   "seconds": 170.0,
+   "bpm": 72,
+   "hits": [
+    20,
+    60,
+    80,
+    100,
+    120,
+    140
+   ]
+  },
+  "brass": {
+   "file": "assets/audio/magic-show/brass.mp3",
+   "seconds": 130.0,
+   "bpm": 120,
+   "hits": [
+    16,
+    48,
+    56,
+    64,
+    72,
+    96,
+    112
+   ]
+  },
+  "court": {
+   "file": "assets/audio/magic-show/court.mp3",
+   "seconds": 130.0,
+   "bpm": 132,
+   "hits": [
+    14.55,
+    43.64,
+    58.18,
+    72.73,
+    101.82
+   ]
+  },
+  "sky": {
+   "file": "assets/audio/magic-show/sky.mp3",
+   "seconds": 140.0,
+   "bpm": 108,
+   "hits": [
+    17.78,
+    53.33,
+    88.89,
+    106.67
    ]
   }
  }

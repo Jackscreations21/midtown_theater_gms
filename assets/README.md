@@ -119,7 +119,7 @@ What is in them:
   `midtown.html`; `docs/understudy-show-format.md`, `closing.note`).
 - No lyric text is in any data file (the spec, `docs/superpowers/specs/2026-12-19-the-understudy-design.md`).
 
-## The magic show's music (`audio/magic-show/`, 20 files)
+## The magic show's music (`audio/magic-show/`, 25 files)
 
 **Made for this project with Claude**, and committed (`.gitignore` names each file). Every one is an **original composition**: no
 existing tune, score or recording is used, quoted or arranged. No voices, no words. How they were made and how to use them:
